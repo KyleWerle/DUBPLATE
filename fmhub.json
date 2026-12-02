@@ -1,9 +1,14 @@
 {
-  "what": "Dubstep firmware for the FM-1: ten styles, 100 pieces, from heavy halftime and grime to footwork, dub roots and a dawn house tilt. An auto-DJ plays a set on its own, with drops, breakdowns and builds; FLIP and CHANGE move every part within the style. Record into any part, or turn the composer off and build a piece from nothing. Each power-on presses a new record: the same piece grows its own way, and saves replay exactly. Works on older and newer FM-1s (both flash chips).",
+  "what": "Dubstep groovebox firmware: ten styles and 100 pieces, from heavy halftime and grime to footwork, dub roots and a dawn house tilt. An auto-DJ plays a set with drops, breakdowns and builds. Record into any part, or turn the composer off and build a piece from nothing. Works on old and new FM-1s.",
   "author": "KyleWerle",
   "kinds": [
     "groove"
   ],
+  "devices": [
+    "m-vave-fm-1"
+  ],
   "image": "docs/card.png",
-  "play": "https://kylewerle.github.io/DUBPLATE/emu/"
+  "color": "#D71926",
+  "play": "https://kylewerle.github.io/DUBPLATE/emu/",
+  "editor": "https://kylewerle.github.io/DUBPLATE/editor/"
 }
