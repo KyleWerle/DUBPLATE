@@ -1,0 +1,175 @@
+# Dynamics from the step. The keys have no velocity: a note from the keys takes the accent its step and the style give it,
+# as the composer's own notes do. The step is the sixteenth nearest the key. A drum hit plays at the step's level, a lead
+# note takes the line's accent on its step (a step that rests: accented on the quarters), a pluck note the loop's level
+# in its slot (a slot that rests: the style's level for the place in the bar), a bass note the role of its place (the
+# phrase's first beat the drop, else a riff note), held while the key is. A take keeps each note's accent as it played.
+# (Each key a little into its step, past the screen's next frame, so a take writes the step the key played on.)
+seed 0
+wait 3000
+expect playing 1
+# the drums: the snare on its accented step (8, HEAVY's half-time backbeat) at the full hit, on the next step at the plain one
+spin K3 -10
+spin K3 4
+expect jamv 4
+until drumpos 7 3000
+until drumpos 8 3000
+wait 20
+key w1 down
+wait 10
+key w1 up
+expect keyst5 8
+expect keymark1 3
+expect keylvl5 >95
+until drumpos 9 3000
+wait 20
+key w1 down
+wait 10
+key w1 up
+expect keyst5 9
+expect keymark1 0
+expect keylvl5 <92
+# the lead: a step the line plays takes the line's accent, whatever its place (7 accented; the quarter 0 not)
+spin K3 -10
+spin K3 2
+expect jamv 2
+expect acgate 24721
+expect acacc 19110
+until acpos 6 3000
+until acpos 7 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst2 7
+expect keyacstep 3
+expect keylvl2 100
+until acpos 0 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst2 0
+expect keyacstep 1
+expect keylvl2 0
+# a step that rests: the quarters' accent (step 1 is marked accented, but rests)
+until acpos 1 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst2 1
+expect keyacstep 0
+expect keylvl2 0
+# a take (the line emptied): the quarter accented, the sixteenth after it not; the take keeps each as it played
+tap REC
+wait 50
+expect recparts 4
+until rec 5 5000
+until acpos 3 3000
+until acpos 4 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst2 4
+expect keylvl2 100
+until acpos 5 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst2 5
+expect keylvl2 0
+tap REC
+wait 50
+expect rec 0
+expect takeac 48
+expect acgate 48
+expect acacc 16
+until acpos 3 3000
+until acpos 4 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyacstep 3
+expect keylvl2 100
+until acpos 5 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyacstep 1
+expect keylvl2 0
+# the pluck, in a take (the loop emptied): the bar's first note at the head's level, the beat after it softer; the take
+# keeps each at the level it played
+spin K3 -10
+expect jamv 0
+tap REC
+wait 50
+until rec 5 5000
+until drumpos 0 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keylvl3 >80
+expect keyslot >80
+until drumpos 4 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keylvl3 <80
+expect keyslot <80
+tap REC
+wait 50
+expect rec 0
+# the bass: on the phrase's first beat the drop, elsewhere a riff note
+spin K3 -10
+spin K3 3
+expect jamv 3
+until phrasebar 3 8000
+until phrasebar 0 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst1 0
+expect keylvl1 1
+until drumpos 4 3000
+wait 20
+key w2 down
+wait 10
+key w2 up
+expect keyst1 4
+expect keylvl1 0
+# a held key holds its note past Length; let go, it falls
+key w2 down
+wait 700
+expect bltop >10
+key w2 up
+wait 150
+expect bltop <3
+# a bass take: each note the role of its place, so the line's phrase opens on a drop
+tap REC
+wait 50
+until rec 5 5000
+until drumpos 0 3000
+wait 20
+key w0 down
+wait 400
+key w0 up
+wait 100
+key w4 down
+wait 10
+key w4 up
+tap REC
+wait 50
+expect rec 0
+expect bassline 1
+expect bassnotes 2
+expect basssteps 33
+hitszero
+wait 7000
+expect bldrops >0

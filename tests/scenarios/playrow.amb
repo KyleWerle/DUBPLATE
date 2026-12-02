@@ -1,0 +1,11 @@
+# The Play screen while it plays: the section row and its step timer.
+splash 3000
+seed 0
+reboot
+wait 5000
+tap PLAY
+wait 2000
+expect playing 1
+shot t1.png
+wait 333
+shot t2.png

@@ -1,0 +1,85 @@
+# The Play screen and GLOBAL in each style: the city must sit in the same place on both.
+seed 0
+wait 9000
+tap PLAY
+wait 3000
+tap GLO
+wait 900
+shot s0_glo.png
+tap HOME
+wait 900
+shot s0_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s1_glo.png
+tap HOME
+wait 900
+shot s1_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s2_glo.png
+tap HOME
+wait 900
+shot s2_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s3_glo.png
+tap HOME
+wait 900
+shot s3_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s4_glo.png
+tap HOME
+wait 900
+shot s4_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s5_glo.png
+tap HOME
+wait 900
+shot s5_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s6_glo.png
+tap HOME
+wait 900
+shot s6_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500
+tap GLO
+wait 900
+shot s7_glo.png
+tap HOME
+wait 900
+shot s7_home.png
+tap GLO
+wait 300
+spin K4 1
+wait 1500

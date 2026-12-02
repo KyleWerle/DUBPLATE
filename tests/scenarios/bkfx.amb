@@ -1,0 +1,119 @@
+# The black keys while the keys play: each holds its effect while it is down, the header names the latest one held (on the
+# Play screen and the sound pages), and CHANGE's own effect on a turn gives way while the player holds one.
+seed 0
+wait 9000
+expect playing 1
+# F#3 to D#5, each key's effect only while it is down (HEAVY's pump stays latched beside it: bit 23)
+key b0 down
+wait 100
+expect fxmask 8519680
+expect hdrfx 17
+shot bk_throw.png
+key b0 up
+wait 100
+expect fxmask 8388608
+expect hdrfx -1
+# SPIRAL, SPLASH and SUB OUT: bits 39, 40 and 38
+key b1 down
+wait 100
+expect fxmaskhi 128
+expect hdrfx 39
+key b1 up
+wait 100
+expect fxmaskhi 0
+key b2 down
+wait 100
+expect fxmaskhi 256
+expect hdrfx 40
+key b2 up
+wait 100
+expect fxmaskhi 0
+key b3 down
+wait 100
+expect fxmaskhi 64
+expect hdrfx 38
+shot bk_subout.png
+key b3 up
+wait 100
+expect fxmaskhi 0
+expect hdrfx -1
+# HIPASS, RPT 1/4, RPT 1/8, RPT 1/16, TAPESTP, SPIN BK: bits 13, 1, 3, 4, 7, 28
+key b4 down
+wait 100
+expect fxmask 8396800
+key b4 up
+wait 100
+expect fxmask 8388608
+key b5 down
+wait 100
+expect fxmask 8388610
+key b5 up
+wait 100
+key b6 down
+wait 100
+expect fxmask 8388616
+key b6 up
+wait 100
+key b7 down
+wait 100
+expect fxmask 8388624
+key b7 up
+wait 100
+key b8 down
+wait 100
+expect fxmask 8388736
+key b8 up
+wait 100
+key b9 down
+wait 100
+expect fxmask 276824064
+key b9 up
+wait 100
+expect fxmask 8388608
+# two held: the latest named; it let go, the other one again
+key b5 down
+wait 50
+key b7 down
+wait 100
+expect hdrfx 4
+key b7 up
+wait 100
+expect hdrfx 1
+key b5 up
+wait 100
+expect hdrfx -1
+# a sound page (the pad): the effect's name where the page's stands
+tap ENV
+wait 300
+key b0 down
+wait 200
+expect hdrfx 17
+shot bk_page.png
+key b0 up
+wait 200
+expect hdrfx -1
+tap HOME
+wait 300
+# CHANGE at 100 with the auto-DJ's 8-bar grooves: its effect comes on the turns
+tap HOME
+wait 900
+expect view 34
+spin K3 -100
+spin K3 100
+expect par6 100
+spin K2 -4
+expect djlen 0
+spin K1 1
+expect djon 1
+hitszero
+wait 40000
+expect afframes >0
+# one comes on; a black key held stops it at once, and none comes while the key stays down
+until afon 1 60000
+key b4 down
+wait 50
+expect afon 0
+hitszero
+wait 40000
+expect afframes 0
+key b4 up

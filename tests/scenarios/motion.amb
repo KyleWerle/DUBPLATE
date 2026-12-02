@@ -1,0 +1,24 @@
+# the lead an octave up and the pad turned down, stop, and power-on: the voices start fresh, the changes not kept (seed 0: the first piece, exact)
+wait 2000
+adv 1
+wait 4000
+# OCT+ on an Acid page: the acid an octave up
+tap EDIT
+tap OCT+
+expect par45 1
+tap ENV
+spin K1 -20
+expect par0 28
+tap PLAY
+wait 50
+expect playing 0
+wait 50000
+expect pad_level <1
+shot stopped.png
+wait 5000
+reboot
+adv 1
+wait 300
+expect par0 48
+expect par45 0
+expect playing 1

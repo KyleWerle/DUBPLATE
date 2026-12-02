@@ -1,0 +1,66 @@
+# SEL held is a shift. In the sequencer white keys 1-6 pick the pattern edited (and played, on the bar) and black keys 1-6
+# copy the pattern there; elsewhere SEL + a key does nothing. In the FX menu SEL + a key opens the effect's settings page.
+wait 500
+adv 1
+expect pat 0
+# on the Play screen SEL + white key 3 is no pattern
+press SEL
+tapkey w2
+release SEL
+wait 20
+expect par48 0
+expect patnext 0
+expect view 0
+# the sequencer (SEQ held): SEL + white key 3, pattern 3, on the bar
+press SEQ
+wait 500
+release SEQ
+expect view 33
+expect lane0 0x1101
+press SEL
+tapkey w2
+expect par48 2
+wait 20
+expect patnext 2
+leds
+shot shift_pattern.png
+release SEL
+wait 2500
+expect pat 2
+expect view 33
+# the key was a pattern, not a step: pattern 3's kick as written
+expect lane0 0x81
+expect pats2_0 0x81
+expect pats2_1 0x4100
+expect pats2_3 0x5149
+expect pats4_0 0x1101
+# SEL + black key 5: pattern 3 copied into pattern 5
+press SEL
+tapkey b4
+release SEL
+expect pats4_0 0x81
+expect pats4_1 0x4100
+expect pats4_3 0x5149
+# OCT+: the next drum
+expect seqlane 0
+tap OCT+
+expect seqlane 1
+# SEL + white key 1 here: the pattern edited (and played) is 1
+press SEL
+tapkey w0
+release SEL
+expect par48 0
+expect lane0 0x1101
+expect view 33
+# in FX, a key pressed with SEL held is not an effect, and not a pattern either: it opens the effect's settings page (ring mod, G3: page 16); only HEAVY's latched pump plays
+tap SEQ
+tap FX
+press SEL
+key 2 down
+wait 20
+expect fxmask 8388608
+expect par48 0
+expect fxpage 16
+key 2 up
+release SEL
+expect fxon 1

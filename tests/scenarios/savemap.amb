@@ -1,0 +1,61 @@
+# SAVE's sections. A tap queues the next section on the ring for the next bar; held, SAVE puts a map on the keys:
+# the white keys the sections, the black keys the fills and the specials. Part: 0 intro, 1 A, 2 B, 3 C, 4 outro.
+seed 0
+wait 9000
+expect playing 1
+expect part 1
+expect sec 0
+shot play_a.png
+# a tap: B on the next bar
+tap SAVE
+wait 100
+shot play_b_queued.png
+wait 2500
+expect part 2
+expect sec 0
+# two taps: C, then BREAK queued; the breakdown comes
+tap SAVE
+wait 50
+tap SAVE
+wait 2500
+expect sec 1
+shot play_break.png
+# held: the map; white key 3 (B3) is C, out of the breakdown by way of the drop
+press SAVE
+wait 600
+shot map.png
+tapkey w3
+wait 100
+shot map_c.png
+release SAVE
+wait 2500
+expect sec 0
+expect part 3
+shot play_c.png
+# held, a black key: a special (the riser) plays for its beats, beside HEAVY's latched pump; the white key 0 is the intro
+press SAVE
+tapkey b7
+wait 100
+expect fxmask 25165824
+tapkey w0
+release SAVE
+wait 2500
+expect part 0
+shot play_intro.png
+# FLIP works in every section, and on the map: F#5 (black key 10) flips with SAVE held, in a breakdown
+press SAVE
+tapkey w4
+release SAVE
+wait 2500
+expect sec 1
+# (no check that FLIP is off here: a NEW BASS drop on the way in keeps its bass as a FLIP's)
+press SAVE
+tapkey b10
+wait 100
+shot map_flip.png
+release SAVE
+expect dice 1
+# and without SAVE, in the breakdown
+tapkey b10
+wait 100
+expect dice 1

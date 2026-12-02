@@ -1,0 +1,31 @@
+# help cards and the knobs (X0X's ways): a held button shows its card and then does nothing; a few
+# quick clicks are exact, a quick spin sweeps
+wait 300
+adv 1
+expect par0 48
+press ARP
+wait 1000
+shot help_arp.png
+release ARP
+wait 200
+expect view 0
+tap ENV
+turn K1 3 10
+expect par0 51
+wait 500
+turn K1 -3 30
+expect par0 48
+wait 500
+turn K1 -12 10
+expect par0 0
+wait 500
+turn K1 2 100
+expect par0 2
+wait 1500
+press LFO
+wait 1000
+shot help_lfo.png
+release LFO
+wait 200
+expect par0 2
+expect view 1

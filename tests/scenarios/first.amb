@@ -1,0 +1,72 @@
+# a first look and listen: it plays from power-on (HEAVY's first piece, F# Dorian); every page; half a minute of it
+wav first.wav
+wait 200
+adv 1
+expect playing 1
+expect pool 0x6AD
+wait 6000
+shot flow.png
+expect pad_level >20
+wait 30000
+shot flow30.png
+expect sixteenths >40
+expect acidnotes >0
+wavstop
+expect peak_db_max -0.5
+expect peak_db_min -30
+# the buttons' pages: ENV the pad (again: its envelope, its LFO, the chords), LFO the bass (again: its filter, its envelope,
+# its LFO), EDIT the lead (and its envelope, its line), SEQ the drums, GLO global
+tap ENV
+expect view 1
+shot pad.png
+tap ENV
+expect view 2
+shot pad_env.png
+tap ENV
+expect view 3
+shot pad_lfo.png
+tap ENV
+expect view 4
+shot chords.png
+tap ENV
+expect view 1
+tap LFO
+expect view 5
+shot drone.png
+tap LFO
+tap LFO
+tap LFO
+expect view 8
+shot drone_lfo.png
+tap EDIT
+expect view 10
+shot acid.png
+tap EDIT
+tap EDIT
+expect view 12
+shot acid_line.png
+tap SEQ
+expect view 19
+shot drums.png
+tap GLO
+expect view 31
+shot global.png
+# SELECT: the pages in order (past Drum drift, which has no page), Space and the Master (compressor, limiter) among them
+turn SELECT -1 100
+expect view 30
+shot mixer.png
+turn SELECT -1 100
+expect view 29
+shot master.png
+turn SELECT -1 100
+expect view 28
+shot reverb.png
+turn SELECT -1 100
+expect view 27
+shot space.png
+turn SELECT -21 100
+expect view 5
+shot bass.png
+turn SELECT -5 100
+expect view 0
+tap HOME

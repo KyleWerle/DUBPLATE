@@ -1,0 +1,20 @@
+# A fill is a gesture, not a row of sixteenths (fill_plan): a RUSH (SAVE held, G#3) and a DRAG (A#3) from SAVE's map, in
+# HEAVY, each bring hits off the sixteenths' grid.
+seed 0
+wait 3000
+expect genre 0
+expect playing 1
+hitszero
+press SAVE
+tapkey 3
+release SAVE
+wait 6000
+expect fillhits >2
+expect filloff >0
+hitszero
+press SAVE
+tapkey 5
+release SAVE
+wait 6000
+expect fillhits >1
+expect filloff >0

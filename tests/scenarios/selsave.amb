@@ -1,0 +1,17 @@
+# SEL + SAVE stores the piece from any page (here the Play page, playing): no section queued; after a restart it is there.
+seed 0
+wait 3000
+adv 1
+setpar 94 2
+wait 100
+expect saved 0
+press SEL
+tap SAVE
+release SEL
+wait 4000
+expect saved 1
+expect sec 0
+reboot
+adv 1
+wait 500
+expect par94 2

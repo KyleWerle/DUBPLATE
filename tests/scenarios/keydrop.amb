@@ -1,0 +1,41 @@
+# The key change on the drop: the AUTO DJ settings page's Key (SAME, +2, +3, +5, +7, WALK) sets it; when a breakdown or a build gives
+# way to the groove the engine's root rises; the next breakdown puts it back. The piece's own root is left alone.
+seed 0
+wait 3000
+adv 1
+# HOME held: the Settings page; one page back, AUTO DJ
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin SELECT -1
+wait 100
+expect fxpage 17
+spin K4 1
+wait 50
+expect keyset 1
+tap FX
+wait 100
+expect keyon 0
+# a breakdown, a build, the drop (SAVE's map): the key goes up by two
+press SAVE
+tapkey w4
+release SAVE
+wait 3000
+expect sec 1
+expect keyon 0
+press SAVE
+tapkey w5
+release SAVE
+until sec 0 20000
+wait 200
+expect keyon 1
+shot keydrop_on.png
+# the next breakdown: back
+press SAVE
+tapkey w4
+release SAVE
+wait 3000
+expect sec 1
+expect keyon 0

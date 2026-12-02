@@ -1,0 +1,51 @@
+# The take on the screen. The Play screen shows the five parts over the scene; a take covers the scene from the count-in until
+# REC again: the count-in, then the part the keys play (the lead and the pluck as notes on rows, the drums as lanes), the
+# steps this take wrote lit. On a part's own page the take folds to a band under the header. After the take the recorded
+# parts carry a red dot, and the parts in hand a frame.
+seed 0
+wait 3000
+expect playing 1
+spin K3 -10
+spin K3 2
+expect jamv 2
+shot parts_none.png
+tap REC
+wait 50
+expect rec 7
+expect takesteps 0
+shot count_in.png
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+tapkey w4
+wait 200
+expect takesteps >1
+shot lead.png
+# the pluck's page: the take goes on there, folded to a band
+tap ARP
+wait 100
+tapkey w0
+wait 300
+tapkey w3
+wait 200
+expect takesteps >3
+shot band_pluck.png
+tap HOME
+wait 200
+shot pluck.png
+# KEYS to the drums: a snare and a clap into the pattern playing
+spin K3 4
+expect jamv 4
+tapkey w1
+wait 300
+tapkey w2
+wait 300
+expect takesteps >5
+shot drums.png
+tap REC
+wait 200
+expect rec 0
+shot parts_after.png

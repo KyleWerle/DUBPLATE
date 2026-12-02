@@ -1,0 +1,33 @@
+# The Bass page (LFO): its third knob is Sub move, the piece's own. 60 set there, the piece stored on Global, and after a power
+# cycle the piece comes back with 60 (kept in the style's recordings object). An object written before the sub motion (678
+# bytes) loads with the style's whole motion, 100.
+seed 0
+wait 3000
+adv 1
+expect playing 1
+expect subm 100
+tap LFO
+wait 100
+expect view 5
+shot submove_100.png
+spin K3 -40
+wait 100
+expect subm 60
+shot submove_60.png
+tap GLO
+wait 100
+expect view 31
+tap SAVE
+wait 4000
+expect saved 1
+expect recslen 688
+seed 0
+reboot
+wait 3000
+expect subm 60
+recscut 678
+seed 0
+reboot
+wait 3000
+expect saved 1
+expect subm 100

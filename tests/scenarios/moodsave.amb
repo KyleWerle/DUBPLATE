@@ -1,0 +1,36 @@
+# SAVE with the mood off 50 stores the settings it moves as the piece plays them and sets the mood back to 50: the piece sounds the
+# same, and the same after a reboot (the mood is 50 at power-on). Here mood 80: the acid's density 28 + 30 x 30 / 50 = 46, the reverb
+# moved down, the climb mark lit until SAVE.
+seed 0
+wait 3000
+adv 1
+expect par41 28
+tap HOME
+wait 100
+expect view 34
+turn ALGO 15
+wait 100
+expect mood 80
+expect enpar41 46
+expect par41 28
+expect par69 30
+expect enpar69 21
+expect edited 1
+press SEL
+tap SAVE
+release SEL
+wait 4000
+expect saved 1
+expect mood 50
+expect par41 46
+expect enpar41 46
+expect enpar69 21
+expect edited 0
+reboot
+wait 500
+expect piece 0
+expect mood 50
+expect par41 46
+expect enpar41 46
+expect par69 21
+expect enpar69 21

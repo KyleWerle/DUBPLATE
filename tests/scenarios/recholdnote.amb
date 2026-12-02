@@ -1,0 +1,70 @@
+# A key held during a take writes its note on over the steps it passes: the lead slides into the same note (no new attack), the
+# bass ties. REC held a second during a take clears the keys' part and the take goes on with no count-in; the part is the
+# composer's until a key plays into it, which makes it a first take (empty, then the new note).
+seed 0
+wait 3000
+expect playing 1
+# the lead: one key held about five sixteenths, a note and the steps after it sliding on
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 4000
+expect rec 5
+key w0 down
+wait 650
+key w0 up
+wait 50
+expect takeac >7
+expect acidslide >0
+# the bass: one key held, one note and its ties
+spin K3 1
+expect jamv 3
+key w0 down
+wait 650
+key w0 up
+wait 50
+expect bassnotes 1
+expect bassline 1
+# REC held on the bass during the take: cleared, the composer's, recording on with no count-in
+press REC
+wait 1200
+release REC
+wait 50
+expect rec 5
+expect bassline 0
+expect bassnotes 0
+# a key into it: a first take again
+tapkey w2
+wait 300
+expect bassline 1
+expect bassnotes 1
+tap REC
+wait 50
+expect rec 0
+expect bassline 1
+# the pluck: notes on steps 1 to 4, then a key held from step 0 past step 5 rests the steps it passes
+spin K3 -3
+expect jamv 0
+tap REC
+until rec 5 4000
+until cmpos 1 8000
+tapkey w0
+until cmpos 2 2000
+tapkey w2
+until cmpos 3 2000
+tapkey w4
+until cmpos 4 2000
+tapkey w2
+wait 50
+expect pluckhead 4
+until cmpos 15 8000
+until cmpos 0 2000
+key w0 down
+until cmpos 6 4000
+key w0 up
+wait 50
+expect pluckhead 1
+tap REC
+wait 50
+expect rec 0

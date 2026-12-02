@@ -1,0 +1,12 @@
+# GRIME's first piece for 32 bars: the bass line's MIDI (channel 3) shows how often its bar figure changes (tools/measure/bass_bars.py).
+seed 0
+wait 9000
+tap PLAY
+wait 300
+expect playing 0
+spin K4 -2
+wait 300
+expect genre 7
+tap PLAY
+wait 56000
+expect playing 1

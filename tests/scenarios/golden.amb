@@ -1,0 +1,49 @@
+# Every save form a released firmware wrote loads for good (project.c, THE FORMS KEPT). v1: HEAVY's bank and recordings
+# with H01 (root 9; its recipe 6) and H04 (chord length 50; its recipe 60) stored, frozen in tests/golden/. Then the bank
+# in a form this firmware does not know (a later firmware's): the style is locked, its pieces play as recipes, and a store
+# says to back up and writes nothing over it.
+objload 5 tests/golden/v1_bank_heavy.bin
+objload 21 tests/golden/v1_recs_heavy.bin
+seed 0
+reboot
+adv 1
+wait 300
+expect locked 0
+expect saved 9
+expect piece 0
+expect par71 9
+# H01 has one bass figure pair (a v1 record: blf bit 14 clear): part A and part B both open on its figures, as v1 played them
+expect blf 32800
+until part 1 30000
+until blpair0 136 8000
+tap SAVE
+until part 2 4000
+until blpair1 136 4000
+turn PRESET 3
+until piece 3 10000
+expect par8 50
+# a later firmware's form
+objver 5 2
+reboot
+adv 1
+wait 300
+expect locked 1
+expect saved 0
+expect bankver 2
+expect par71 6
+tap GLO
+wait 100
+spin K1 2
+tap SAVE
+wait 400
+shot golden_locked.png
+expect saved 0
+expect bankver 2
+expect locked 1
+# another style is not locked
+tap HOME
+wait 100
+expect view 0
+spin K4 1
+until genre 3 10000
+expect locked 0

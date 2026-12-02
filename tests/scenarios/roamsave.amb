@@ -1,0 +1,372 @@
+# FLIP and SAVE, thirty times running (BATTLE, 158-162 BPM): the tempo stays the piece's (FLIP leaves it) and every knob FLIP moves
+# stays inside its style's range, off its ends; a SAVE makes the moved values the piece's without walking them out.
+seed 0
+wait 3000
+pick 4 0
+wait 2000
+expect playing 1
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+wait 300
+expect tempoheard >157
+expect tempoheard <163
+expect roamout 0
+expect tempo >157
+expect tempo <163
+expect roamends <6
+expect spaceok 1
+expect owndrums 1

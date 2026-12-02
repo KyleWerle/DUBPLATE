@@ -1,0 +1,83 @@
+# The settings' memory: a setting changed (here the key change and the saver on the SETTINGS page: HOME held; then AUTO-DJ and the
+# KEYS page's arp) is written to flash once the music stops, a moment after, and is back at the next power-on. MIX is not kept. While the music plays nothing is written
+# (a write would dip the audio), so a power-off mid-set loses what changed since the last stop.
+seed 0
+wait 3000
+adv 1
+expect playing 1
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K1 1
+spin SELECT -1
+wait 100
+spin K4 2
+wait 6000
+expect keyset 2
+# still playing: not written, so a power-off now loses it
+reboot
+adv 1
+wait 6500
+expect keyset 0
+# changed again, then stopped: written
+press HOME
+wait 900
+release HOME
+wait 100
+spin K1 1
+spin SELECT -1
+wait 100
+spin K4 2
+wait 100
+tap PLAY
+wait 300
+expect playing 0
+wait 3000
+reboot
+adv 1
+wait 6500
+expect keyset 2
+expect saver 1
+# AUTO-DJ on (PERFORM's first knob), the arp's pattern and rate (the KEYS page), MIX moved: stopped, written; MIX comes back in the middle
+tap HOME
+wait 900
+expect view 34
+spin K1 1
+wait 100
+expect djon 1
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+turn SELECT 3
+wait 100
+expect fxpage 25
+spin K1 2
+spin K3 1
+wait 100
+expect uiv28 2
+expect uiv29 3
+tap HOME
+wait 300
+expect view 34
+tap HOME
+wait 300
+expect view 0
+spin K2 -5
+wait 100
+expect mix 45
+tap PLAY
+wait 300
+expect playing 0
+wait 3000
+reboot
+adv 1
+wait 6500
+expect djon 1
+expect uiv28 2
+expect uiv29 3
+expect mix 50
+expect keyset 2

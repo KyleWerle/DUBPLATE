@@ -1,0 +1,32 @@
+# HOME out of the settings (HOME held) goes back to the home screen last on: Play, or Perform. On a home screen, HOME goes to the
+# other one; out of a page, to Play.
+seed 0
+wait 2000
+expect view 0
+# from Play: the settings, then HOME back to Play
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+tap HOME
+wait 100
+expect fxpage -1
+expect view 0
+# from Perform: the settings, then HOME back to Perform
+tap HOME
+wait 100
+expect view 34
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+tap HOME
+wait 100
+expect fxpage -1
+expect view 34
+# a home screen: HOME goes to the other
+tap HOME
+wait 100
+expect view 0

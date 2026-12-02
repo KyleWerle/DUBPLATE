@@ -1,0 +1,16 @@
+# FLIP rolls pattern 1's top: each tap that lands does by a chance of 50 %, a move of its own beside the sequence moves, and the FLIP card
+# says GROOVE, NEW TOP. Its kick, snare and clap stay. (Seed 0: the first flip misses, the second rolls.)
+seed 0
+wait 3000
+expect playing 1
+expect rolled 0
+tapkey 25
+wait 4000
+expect flipgroove 0
+patmark
+tapkey 25
+wait 4000
+expect flipgroove 1
+expect marktop >0
+expect markspine 0
+expect rolled 1

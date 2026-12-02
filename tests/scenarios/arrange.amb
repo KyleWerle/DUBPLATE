@@ -1,0 +1,84 @@
+# Arrange: a lane's density (the pattern as written is never edited; 50 plays it as written), a lane's own source pattern (from the next bar),
+# a pattern key held in the sequencer (plays that pattern only while down), the progression loop.
+seed 0
+wait 3000
+adv 1
+# the Groove page (the SEQ button's fourth page): the kick lane (the first), its density
+turn SELECT 22 100
+wait 300
+expect view 23
+expect lanemask0 0x1101
+spin K2 -25
+wait 100
+expect par138 25
+# a quarter of the way down: the hits of least importance go first, the downbeat stays
+expect lanemask0 0x0001
+expect lanewrit0 0x1101
+shot groove.png
+# up past 50: hits arrive on the most important empty steps
+spin K2 50
+wait 100
+expect par138 75
+expect lanemask0 0x1515
+# back: as written
+spin K2 -25
+wait 100
+expect lanemask0 0x1101
+# all lanes at once
+spin K4 -10
+wait 100
+expect par141 40
+spin K4 10
+wait 100
+expect par141 50
+# the snare lane's source: pattern 2, from the next bar
+spin K1 1
+spin K3 2
+wait 100
+expect par145 2
+wait 4000
+expect lanesrc1 1
+spin K3 -2
+wait 4000
+expect lanesrc1 0
+# a pattern key held in the sequencer (SEQ held; SEL + white 3): that pattern while it is down, then back to the one before
+press SEQ
+wait 500
+release SEQ
+expect view 33
+press SEL
+key w2 down
+wait 100
+expect par48 2
+expect patkey 1
+wait 200
+expect pat 0
+key w2 up
+release SEL
+wait 20
+# let go before it came: it waits to play, then the one before comes back
+expect patkey 2
+wait 5000
+expect par48 0
+expect patkey 0
+# a tap keeps it
+press SEL
+tapkey w3
+release SEL
+wait 5000
+expect par48 3
+# the progression loop (the Chords page's K4): the first piece loops two chords, so they alternate, A B A B, a chord eight bars (13.5 s at 142)
+turn SELECT -100 10
+turn SELECT 4 100
+expect view 4
+expect par150 1
+until chordroot 6 30000
+until chordroot 8 20000
+wait 6700
+expect chordroot 8
+wait 13500
+expect chordroot 6
+wait 13500
+expect chordroot 8
+wait 13500
+expect chordroot 6

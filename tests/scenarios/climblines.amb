@@ -1,0 +1,28 @@
+# The climb mark counts new lines from FLIP or CHANGE (a lead or pluck line, a chord walk, bass figures) as one change: SAVE stores
+# them. It goes out with SAVE, and a piece taken again starts with none.
+seed 0
+wait 500
+adv 1
+expect playing 1
+expect far 0
+# a new lead line: one change, two segments
+seqmove 5
+expect linesmoved 1
+expect far 2
+press SEL
+tap SAVE
+release SEL
+wait 4000
+expect saved 1
+expect linesmoved 0
+expect far 0
+# a new chord walk; the piece left and taken again: none
+seqmove 9
+expect linesmoved 1
+expect far 2
+turn PRESET 1
+until piece 1 10000
+expect linesmoved 0
+turn PRESET -1
+until piece 0 10000
+expect linesmoved 0

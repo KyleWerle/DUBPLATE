@@ -1,0 +1,54 @@
+# Pieces saved before pressings were kept: the style's recordings object holds the records alone (408 bytes; the bank is as it
+# was). Each loads with its material and plays, with a pressing from the session's root and its place, the same at every load
+# until the power goes. Saved again, it keeps that pressing, and another power-on on another root plays from it.
+seed 0
+root 5
+reboot
+adv 1
+wait 500
+spin PRESET 1
+until piece 1 8000
+setpar 0 40
+wait 100
+expect par0 40
+tap GLO
+tap SAVE
+wait 500
+expect saved 2
+expect recslen 688
+# the object as a firmware before pressings wrote it
+oldrecs
+expect recslen 408
+seed 3
+reboot
+wait 500
+expect piece 1
+expect saved 2
+expect par0 40
+expect playing 1
+expect pressed 1
+expect presssession 0
+expect pressstored 0
+pressmark
+peakreset
+wait 4000
+expect peak_db_min -30
+# loaded again in this session: the same pressing
+pick 0 0
+wait 500
+pick 0 1
+wait 500
+expect par0 40
+expect presskept 1
+# saved again: the pressing goes with it, and the next power-on on another root plays from it
+tap GLO
+tap SAVE
+wait 500
+expect recslen 688
+expect pressstored 1
+root 6
+reboot
+wait 500
+expect piece 1
+expect par0 40
+expect presskept 1

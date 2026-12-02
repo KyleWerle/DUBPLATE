@@ -1,0 +1,27 @@
+# The links: the drums into the voices. SEQ again from Drums: the Links page. Its four amounts are the switch: all at 0 the
+# links are off, any one up and that link plays. Stored with the piece.
+wait 500
+adv 1
+expect par78 0
+expect par79 0
+expect par80 0
+expect par81 0
+tap SEQ
+expect view 19
+tap SEQ
+expect view 20
+shot links_off.png
+# the kick into the bass: up to 60
+spin K1 60
+expect par78 60
+expect edited 1
+wait 2000
+shot links_on.png
+# the perc as the acid's clock
+spin K4 1
+expect par81 1
+# SEQ held: still the sequencer
+press SEQ
+wait 500
+release SEQ
+expect view 33

@@ -1,0 +1,25 @@
+# The Bass filter page (LFO, then LFO again): its first knob is the filter's type, the piece's own. LP 48 set there, the piece
+# stored on Global, and after a power cycle the piece comes back with LP 48 (kept in the style's recordings object).
+seed 0
+wait 3000
+adv 1
+expect playing 1
+expect bft 0
+tap LFO
+tap LFO
+wait 100
+expect view 6
+spin K1 2
+wait 100
+expect bft 2
+shot bassfilter_lp48.png
+tap GLO
+wait 100
+expect view 31
+tap SAVE
+wait 4000
+expect saved 1
+seed 0
+reboot
+wait 3000
+expect bft 2

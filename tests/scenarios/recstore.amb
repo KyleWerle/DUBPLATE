@@ -1,0 +1,93 @@
+# A recording is stored with the piece. The pluck records over its own loop, here 32 steps (the record keeps sixteen; the
+# steps past them live in the style's recordings object), and the drums' recorded mark comes back too. SAVE on Global
+# stores the piece; after a power cycle the pluck is still frozen at 32 with its notes past the sixteenth, and FLIP and
+# CHANGE still leave the drums alone.
+seed 0
+wait 3000
+adv 1
+expect playing 1
+tap ARP
+tap ARP
+tap ARP
+wait 100
+expect view 17
+spin K2 1
+expect par157 3
+tap HOME
+wait 300
+expect view 0
+spin K3 -10
+expect jamv 0
+tap REC
+wait 4000
+expect rec 5
+expect par175 1
+expect par157 3
+tapkey w0
+wait 230
+tapkey w2
+wait 230
+tapkey w4
+wait 230
+tapkey w1
+wait 230
+tapkey w3
+wait 230
+tapkey w5
+wait 230
+tapkey w0
+wait 230
+tapkey w2
+wait 230
+tapkey w4
+wait 230
+tapkey w1
+wait 230
+tapkey w3
+wait 230
+tapkey w5
+wait 230
+tapkey w0
+wait 230
+tapkey w2
+wait 230
+tapkey w4
+wait 230
+tapkey w6
+wait 230
+tapkey w4
+wait 230
+tapkey w2
+wait 230
+tap REC
+wait 400
+expect rec 0
+expect plucktail >0
+# the drums
+spin K3 4
+expect jamv 4
+tap REC
+wait 4000
+tapkey w0
+wait 300
+tap REC
+wait 50
+expect recdrums 1
+tap HOME
+wait 300
+expect view 34
+shot perform_recorded.png
+# stored, and back after a power cycle
+tap GLO
+wait 100
+expect view 31
+tap SAVE
+wait 4000
+expect saved 1
+seed 0
+reboot
+wait 3000
+expect par175 1
+expect par157 3
+expect plucktail >0
+expect recdrums 1

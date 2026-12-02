@@ -1,0 +1,58 @@
+# the voice bank: SEL + ALGORITHM changes the sound of the voice on screen (pad, bass, lead, pluck; on the drums'
+# pages the whole kit); each voice's Sound knob; the Kit page (SEQ three times), a sound for each drum.
+wait 500
+adv 1
+expect par10 7
+# the pad: SEL + ALGORITHM, then its Sound knob (KNOB 3)
+tap ENV
+press SEL
+turn ALGO 1
+release SEL
+expect par10 8
+expect edited 1
+turn K3 1
+expect par10 9
+wait 1500
+shot sound_pad.png
+# the bass: one sound back; its Sound knob is KNOB 2
+tap LFO
+expect par84 20
+press SEL
+turn ALGO -1
+release SEL
+expect par84 19
+turn K2 -3
+expect par84 16
+wait 1500
+shot sound_drone.png
+# the lead: its Sound is KNOB 4 on Lead env (EDIT twice)
+tap EDIT
+tap EDIT
+expect view 11
+expect par40 3
+turn K4 2
+expect par40 5
+# the kit: SEQ three times; one drum, then all four at once with SEL + ALGORITHM
+tap SEQ
+tap SEQ
+tap SEQ
+expect view 21
+turn K1 1
+expect par85 14
+expect par86 13
+press SEL
+turn ALGO 2
+release SEL
+expect par85 16
+expect par86 16
+expect par87 16
+expect par88 16
+wait 1500
+shot kit.png
+# a page with no voice: nothing changes
+tap HOME
+press SEL
+turn ALGO 1
+release SEL
+expect par10 9
+expect par84 16

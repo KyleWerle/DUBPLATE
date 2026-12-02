@@ -1,0 +1,19 @@
+# The settings pages' walk: HOME held opens SETTINGS (page 18); the dial walks on to USB & MIDI, CHANGE, KEYS and
+# FLEX, the last, and stops there; back the other way it stops at the first page, the gate (a step past the
+# last page went to an empty page)
+wait 3000
+adv 1
+press HOME
+wait 900
+release HOME
+wait 200
+expect fxpage 18
+turn SELECT 4 150
+wait 300
+expect fxpage 19
+turn SELECT 3 150
+wait 300
+expect fxpage 19
+turn SELECT -40 150
+wait 300
+expect fxpage 1

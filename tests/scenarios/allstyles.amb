@@ -1,0 +1,136 @@
+# Every style's bank is its own: piece 1 saved in each style with its own pluck sound (20 + the style's number), a restart, and each
+# comes back as its style saved it (no style's bank or recordings land on another's). STYLE walks right from HEAVY, round the knob.
+# A style change while playing locks after 2 s of rest and comes on its 2-bar line: each turn of STYLE waits until it comes.
+seed 0
+wait 3000
+adv 1
+setpar 99 20
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 3 10000
+setpar 99 23
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 4 10000
+setpar 99 24
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 6 10000
+setpar 99 26
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 8 10000
+setpar 99 28
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 9 10000
+setpar 99 29
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 2 10000
+setpar 99 22
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 1 10000
+setpar 99 21
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 7 10000
+setpar 99 27
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
+until genre 5 10000
+setpar 99 25
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+reboot
+adv 1
+wait 500
+expect genre 0
+expect par99 20
+spin K4 1
+until genre 3 10000
+expect par99 23
+spin K4 1
+until genre 4 10000
+expect par99 24
+spin K4 1
+until genre 6 10000
+expect par99 26
+spin K4 1
+until genre 8 10000
+expect par99 28
+spin K4 1
+until genre 9 10000
+expect par99 29
+spin K4 1
+until genre 2 10000
+expect par99 22
+spin K4 1
+until genre 1 10000
+expect par99 21
+spin K4 1
+until genre 7 10000
+expect par99 27
+spin K4 1
+until genre 5 10000
+expect par99 25

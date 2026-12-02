@@ -1,0 +1,162 @@
+# FLIP's sequence moves reach the drum lanes the style lets move (held on another of the piece's patterns, on some bars, thinned
+# or filled inside 25 .. 75), the lead's answer and length and the pluck's character (0 .. 80), all inside the style. ATMOS
+# has no lanes to move. A lane CHANGE holds for a part comes back at the next turn.
+seed 0
+wait 3000
+pick 2 0
+wait 2000
+expect playing 1
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+expect wseqs >2
+expect chlanes 0
+pick 6 0
+wait 2000
+expect wseqs 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect roamout 0
+expect wseq5 -1
+expect wseq6 -1
+expect wseq7 -1
+expect wseq8 -1
+expect wseq9 -1
+expect wseq10 -1
+expect wseq11 -1
+expect wseq12 -1

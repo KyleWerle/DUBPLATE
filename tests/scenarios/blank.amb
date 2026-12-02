@@ -1,0 +1,102 @@
+# The composer off (SETTINGS' Composer, the player's own, kept in the glob). Every part is empty until the player records into it: no
+# drum hits, no bass, no lead or pluck, the pad silent, the harmony on the piece's home chord. The setting takes effect from the next bar
+# line and does not light the climb mark. A take fills a part (the drums start from empty slots), and the recorded part plays. The setting
+# holds over a power cycle; on again, the composer plays.
+seed 0
+wait 3000
+expect playing 1
+expect blank 0
+# SETTINGS (HOME held): Composer off
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 1
+wait 100
+expect blank 1
+expect edited 0
+tap HOME
+wait 300
+wait 300
+expect view 0
+# from the next bar line: nothing plays, the chord holds at home
+wait 2500
+hitszero
+wait 8000
+expect drumhits 0
+expect acidfired 0
+expect deg 0
+expect bass_level <2
+expect pad_level <2
+expect edited 0
+shot blank_empty.png
+# a drum take: every slot emptied, the take's hits the only ones, and they play
+spin K3 -10
+spin K3 4
+expect jamv 4
+tap REC
+wait 50
+expect recd 1
+expect patbits 0
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w1
+wait 300
+tap REC
+wait 200
+expect rec 0
+expect patbits >0
+expect edited 1
+hitszero
+wait 6000
+expect drumhits >2
+expect acidfired 0
+expect deg 0
+# a lead take: it starts empty and plays what was played
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+tap REC
+wait 200
+hitszero
+wait 4000
+expect acidfired >0
+# stored: over a power cycle the composer stays off
+seed 0
+reboot
+wait 3000
+expect blank 1
+hitszero
+wait 6000
+expect drumhits 0
+expect deg 0
+# on again: the composer plays (its own setting stored too)
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 -1
+wait 100
+expect blank 0
+tap HOME
+wait 300
+tap HOME
+wait 2500
+hitszero
+wait 6000
+expect drumhits >10
+seed 0
+reboot
+wait 3000
+expect blank 0

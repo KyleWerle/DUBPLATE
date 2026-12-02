@@ -1,0 +1,43 @@
+# The chords stored with a piece come back in order. The piece plays long enough to hear eight chords (Global's chord length
+# at its shortest), SAVE on Global stores them, and after a power cycle the piece plays them again from the first.
+# (chl: the stored chords, a nibble each; chl_prefix: the chords heard since the piece began that match them, in order.)
+# The Chords page's Loop is 8, so the piece plays all eight back. A stored set that lost chords 3 and 4 on the way to the
+# engine (they came back as the home chord) matches only two. The last check comes before the eighth chord, while the ring
+# of chords heard still starts at the first.
+# HEAVY's piece 6, by STYLE from the ROOTS piece a first power-on starts on (stopped, it comes at once).
+splash 3000
+seed 5
+reboot
+wait 5000
+spin K4 5
+wait 300
+expect genre 0
+tap PLAY
+wait 300
+expect playing 1
+tap ENV
+tap ENV
+tap ENV
+tap ENV
+wait 100
+expect view 4
+spin K4 -10
+spin K4 3
+wait 100
+tap GLO
+wait 100
+expect view 31
+spin K4 -100
+wait 40000
+tap SAVE
+wait 4000
+expect saved >0
+expect chl_n 8
+seed 77
+reboot
+wait 300
+expect playing 1
+expect chl_n 8
+expect chl_prefix >0
+wait 20000
+expect chl_prefix >4

@@ -1,0 +1,78 @@
+# The MIX fader, the Play screen's second knob: 50 the full mix; to the right the tonal parts fade while the drums hold, to the left the
+# drums fade while the tonal parts hold; (1 - d)^2, silent at the end stops. The faded parts play on. It is kept across pieces, and the
+# pluck is a tonal part in every style.
+seed 0
+wait 2500
+expect playing 1
+expect view 0
+expect mix 50
+# HEAVY's pump, latched from power-on, ducks the tonal parts: FX, its key (A#4) tapped off, FX again, so the gains below are the fader's alone
+tap FX
+tapkey 17
+tap FX
+wait 100
+expect fxlock 0
+expect trkg0 100
+expect trkg6 100
+# halfway right: the pad, bass, acid and pluck at a quarter, the drums at unity
+spin K2 25
+wait 200
+expect mix 75
+shot mix_75.png
+expect trkg0 100
+expect trkg2 100
+expect trkg4 25
+expect trkg6 25
+# the end stop: the tonal parts silent, still playing
+spin K2 25
+wait 200
+expect mix 100
+expect trkg4 0
+expect trkg5 0
+expect trkg6 0
+expect trkg7 0
+expect trkg1 100
+expect playing 1
+# all the way left: the drums silent, the tonal parts at unity
+spin K2 -100
+wait 200
+expect mix 0
+expect trkg0 0
+expect trkg1 0
+expect trkg2 0
+expect trkg3 0
+expect trkg6 100
+# a small turn is heard: 45 is the drums at 0.81
+spin K2 45
+wait 200
+expect trkg0 81
+# the next piece keeps it
+turn PRESET 1
+wait 1500
+expect mix 45
+expect trkg0 81
+# FOOTWORK (style 3): the pluck on the tonal side, as everywhere (the fader's own gains: a groove part may leave a track out)
+tap PLAY
+wait 300
+spin K4 1
+wait 500
+expect genre 3
+tap PLAY
+wait 1000
+spin K2 55
+wait 200
+expect mix 100
+expect mixg7 0
+expect mixg0 100
+expect mixg6 0
+expect mixg4 0
+spin K2 -100
+wait 200
+expect mixg7 100
+expect mixg6 100
+# the middle: everything at unity
+spin K2 50
+wait 200
+expect mixg0 100
+expect mixg6 100
+expect mixg7 100

@@ -1,0 +1,24 @@
+# A screenshot for the README: the master bus page working hard (a 6:1 compressor well below the music's level, the limiter's ceiling lowered), the reduction meters moving.
+seed 0
+wait 3000
+adv 1
+# PERFORM with the knobs at home (the other scenarios' shots have a filter turned)
+tap HOME
+wait 1500
+expect view 34
+shot kaleido.png
+tap HOME
+wait 300
+expect view 0
+setpar 128 5
+setpar 129 25
+setpar 130 55
+setpar 131 70
+turn SELECT 28 100
+expect view 29
+wait 4300
+shot master_hard.png
+wait 520
+shot master_hard2.png
+wait 530
+shot master_hard3.png

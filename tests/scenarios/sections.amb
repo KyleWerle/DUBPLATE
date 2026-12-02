@@ -1,0 +1,35 @@
+# SAVE's map drives the sections (SAVE held, a white key): BREAK a breakdown on the next bar, held as long as it is left;
+# BUILD the build and then the drop; DROP the drop on the next bar. The first style is 130 BPM, a bar 1846 ms.
+wav sections.wav
+wait 300
+adv 1
+expect sec 0
+wait 6000
+expect sec 0
+press SAVE
+tapkey w4
+release SAVE
+expect sec 0
+wait 2000
+expect sec 1
+shot breakdown.png
+wait 12000
+expect sec 1
+press SAVE
+tapkey w5
+release SAVE
+wait 2000
+expect sec 2
+shot build.png
+until sec 0 20000
+press SAVE
+tapkey w4
+release SAVE
+wait 2000
+expect sec 1
+press SAVE
+tapkey w6
+release SAVE
+wait 2000
+expect sec 0
+wavstop

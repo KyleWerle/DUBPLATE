@@ -1,0 +1,17 @@
+# The home screens for a look check: the Play screen and PERFORM with the auto-DJ on, and the MIX fader turned on the Play screen
+# (shots in build/scenarios/perfshots/)
+seed 0
+wait 1500
+press GLO
+tapkey 24
+release GLO
+wait 3000
+shot play_dj.png
+tap HOME
+wait 1000
+shot perform.png
+tap HOME
+wait 1000
+spin K2 20
+wait 300
+shot play_mix.png

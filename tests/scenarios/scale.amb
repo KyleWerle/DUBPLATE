@@ -1,0 +1,56 @@
+# the scale: MIDI notes in on channel 1 toggle their note in or out, the root stays, three notes at least; the Global
+# page's Scale sets a mode whole again, its Root moves the key. The keys play the part (KEYS), not the scale.
+wait 300
+adv 1
+# F# Dorian (the first piece): F# G# A B C# D# E. G (note 67) in, then out again
+midi 90 43 64
+wait 20
+expect pool 0x6AF
+midi 90 43 64
+wait 20
+expect pool 0x6AD
+# C# (note 61) out; F# (note 66), the root, stays
+midi 90 3D 64
+wait 20
+expect pool 0x62D
+midi 90 42 64
+wait 20
+expect pool 0x62D
+# the next mode (Global's Scale knob; ALGORITHM is the mood): Phrygian, and back to Dorian whole
+tap GLO
+spin K2 1
+expect par72 2
+expect pool 0x5AB
+spin K2 -1
+expect par72 1
+expect pool 0x6AD
+# the root up a tone (Global's Root): G#
+spin K1 2
+expect par71 8
+expect pool 0x6AD
+tap HOME
+wait 300
+shot gsharp_dorian.png
+# pentatonic minor, then strip it down to three notes and try a fourth removal
+tap GLO
+spin K2 6
+expect par72 7
+expect pool 0x4A9
+tap HOME
+# G# pent min: G# B C# D# F#. Remove B (note 59) and C# (note 61)
+midi 90 3B 64
+midi 90 3D 64
+wait 20
+expect pool 0x481
+# D# (note 63): would leave two
+midi 90 3F 64
+wait 20
+expect pool 0x481
+wait 300
+shot three.png
+# C# back in
+midi 90 3D 64
+wait 20
+expect pool 0x4A1
+# the scale is not saved: the bank is untouched
+expect dirty 0

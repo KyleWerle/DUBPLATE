@@ -1,0 +1,38 @@
+# The auto-DJ's arc: the groove a length shorter or longer, SHAPE and CHANGE's amount moved, bouncing inside their bounds; its
+# pieces in a random order without repeats; with Key on WALK each piece it brings in sounds a fourth or a fifth from the last.
+seed 0
+wait 3000
+pick 0 0
+wait 1000
+adv 1
+expect djarc 1
+expect djorder 1
+setui 4 5
+setui 15 0
+setui 0 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+expect djlen 0
+spin K1 1
+expect djon 1
+wait 40000
+expect rootheard 0
+wait 40000
+expect rootheard 0
+wait 40000
+expect rootheard 0
+expect djwalk >0
+wait 40000
+expect rootheard 0
+wait 40000
+expect rootheard 0
+wait 40000
+expect rootheard 0
+expect piece >-1
+spin K1 -1
+wait 200
+expect djon 0
+expect djwalk 0
+expect rootheard 0

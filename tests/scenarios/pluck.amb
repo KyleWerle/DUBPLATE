@@ -1,0 +1,40 @@
+# The counter-melody (PLUCK): the ARP button's cycle (Pluck, Pluck 2, Deja vu, Pluck steps), a Sound that SEL + ALGORITHM
+# steps, a mute (GLO + A4) and a solo (GLO + A#4) of its own. HEAVY keeps the pluck off (level 0); its first piece's pluck sound is FM 22 (34).
+wait 3000
+adv 1
+tap ARP
+expect view 15
+expect par98 0
+turn K1 1
+expect par98 1
+turn K2 2
+expect par99 36
+wait 2000
+shot pluck1.png
+press SEL
+turn ALGO 1
+release SEL
+expect par99 37
+tap ARP
+expect view 16
+turn K2 1
+expect par103 1
+turn K3 1
+expect par104 3
+wait 2000
+shot pluck2.png
+tap HOME
+expect view 0
+press GLO
+tapkey 16
+release GLO
+expect trkmute 128
+press GLO
+tapkey 17
+release GLO
+expect trksolo 128
+press GLO
+tapkey 21
+release GLO
+expect trkmute 0
+expect trksolo 0

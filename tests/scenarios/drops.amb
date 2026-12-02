@@ -1,0 +1,59 @@
+# The drop systems: each breakdown picks a build and a drop from the style's (HEAVY: sub out, call, close, sweep; slam, drop-out, half time).
+# Three rounds of breakdown, build and drop through SAVE's map; FLIP in the third breakdown picks again. The section row names the
+# build ("BUILD SWEEP") and the drop ("> HALF TIME IN 3"). At 142 a bar is 1.69 s; HEAVY's build is four bars.
+seed 0
+wait 9000
+expect playing 1
+press SAVE
+tapkey w4
+release SAVE
+wait 2500
+expect sec 1
+shot r1_break.png
+press SAVE
+tapkey w5
+release SAVE
+wait 2000
+expect sec 2
+shot r1_build.png
+wait 4000
+shot r1_lastbar.png
+wait 1500
+expect sec 0
+shot r1_drop.png
+wait 3000
+press SAVE
+tapkey w4
+release SAVE
+wait 2500
+expect sec 1
+shot r2_break.png
+press SAVE
+tapkey w5
+release SAVE
+wait 2000
+shot r2_build.png
+wait 4000
+shot r2_lastbar.png
+wait 1500
+expect sec 0
+shot r2_drop.png
+wait 3000
+press SAVE
+tapkey w4
+release SAVE
+wait 2500
+shot r3_break.png
+tapkey b10
+wait 2100
+shot r3_flipped.png
+press SAVE
+tapkey w5
+release SAVE
+wait 2000
+shot r3_build.png
+wait 4000
+shot r3_lastbar.png
+wait 1500
+expect sec 0
+shot r3_drop.png

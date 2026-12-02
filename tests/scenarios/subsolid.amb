@@ -1,0 +1,36 @@
+# A style with no sub motion plays its sub as a solid wall: in FOOTWORK, BATTLE, DRILL, ATMOS and DAYBREAK the sub motion moves
+# nothing for 15 s (no pitch, no level, no close), while HEAVY's moves.
+seed 0
+wait 3000
+adv 1
+expect playing 1
+pick 3 0
+wait 2000
+hitszero
+wait 15000
+expect smoved 0
+pick 4 0
+wait 2000
+hitszero
+wait 15000
+expect smoved 0
+pick 5 0
+wait 2000
+hitszero
+wait 15000
+expect smoved 0
+pick 6 0
+wait 2000
+hitszero
+wait 15000
+expect smoved 0
+pick 8 0
+wait 2000
+hitszero
+wait 15000
+expect smoved 0
+pick 0 0
+wait 2000
+hitszero
+wait 15000
+expect smoved >100

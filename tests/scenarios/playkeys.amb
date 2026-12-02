@@ -1,0 +1,28 @@
+# DUBPLATE's keys on the home screen: the white keys play the scale from the root up (the Jam voice), the black keys
+# hold the sound-system effects, and F#5 (black key 10) rolls the dice. The scale itself does not change.
+seed 0
+wait 9000
+expect playing 1
+expect dice 0
+expect pool 1709
+wav playkeys.wav
+tapkey b10
+wait 200
+expect dice 1
+shot dice.png
+# the white keys: notes, not the scale
+tapkey w0
+tapkey w2
+tapkey w4
+tapkey w7
+expect pool 1709
+# a black key held: its effect, only while it is down (HEAVY's pump stays latched beside it)
+key b0 down
+wait 300
+expect fxmask 8519680
+shot throw.png
+key b0 up
+wait 300
+expect fxmask 8388608
+wait 2000
+wavstop

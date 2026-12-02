@@ -1,0 +1,128 @@
+# storing a piece: on Global, SAVE stores the piece as it is (its settings and its six patterns); it goes to flash at once
+# (playing, the music pauses a moment for it): three writes, the style's bank, its recordings and the glob with the last piece.
+# Held with SEL, the piece goes back to its factory settings and out of the store. Power-on (seed 0 aside, the tests' HEAVY
+# first piece) comes back to the piece stored last.
+wait 500
+adv 1
+expect saved 0
+expect dirty 0
+# change H01: the pad down (its recipe's 22), a kick on step 3, the snare's level (HEAVY's 80)
+tap ENV
+spin K1 -10
+press SEQ
+wait 500
+release SEQ
+tapkey 4
+tap OCT+
+spin K1 -10
+expect lane0 0x1105
+expect par52 70
+expect edited 1
+# Global: SAVE while playing stores it at once: the music hushes, the store is written, the music comes back
+tap GLO
+expect view 31
+shot global_edited.png
+tap SAVE
+wait 300
+expect saved 1
+expect edited 0
+expect dirty 0
+expect store_writes 3
+expect playing 1
+shot global_stored.png
+peakreset
+wait 1500
+expect peak_db_min -40
+tap PLAY
+wait 4000
+expect dirty 0
+expect store_writes 3
+# a theme (parameter 75, as the editor sets it): the player's, written on its own
+setpar 75 2
+expect theme 2
+expect dirty 1
+wait 4000
+expect dirty 0
+# H02 changed (its root, Global's first knob) but not stored; stopped, PRESETS takes it at once
+turn PRESET 1
+expect piece 1
+spin K1 5
+expect edited 2
+# power off and on (seed 0: H01): H01 as stored, H02 its factory settings (F, 140), the theme kept
+reboot
+adv 1
+wait 300
+expect piece 0
+expect saved 1
+expect par0 38
+expect lane0 0x1105
+expect par52 70
+expect theme 2
+turn PRESET 1
+until piece 1 10000
+expect par71 5
+expect par5 140
+# another power-on (seed 3): back to the piece stored last, H01. H08 (139) stored with its tempo up; power-on brings it back
+seed 3
+reboot
+adv 1
+wait 300
+expect piece 0
+expect saved 1
+turn PRESET 7
+until piece 7 10000
+expect tempo 139
+# (HOME on the tempo page is the perform screen: to the tempo page by way of Global)
+tap GLO
+tap HOME
+spin K1 5
+expect tempo 144
+tap GLO
+tap SAVE
+wait 300
+expect saved 0x81
+expect store_writes >2
+reboot
+adv 1
+wait 300
+expect piece 7
+expect saved 0x81
+expect tempo 144
+seed 0
+reboot
+adv 1
+wait 300
+# SEL + SAVE held on Global asks for the factory reset; let go and left, the question lapses and nothing changes
+tap GLO
+press SEL
+press SAVE
+wait 700
+shot global_hold.png
+wait 1000
+release SAVE
+release SEL
+expect saved 0x81
+expect par0 38
+wait 3500
+expect saved 0x81
+# asked again, and SAVE pressed again: H01 back to its factory settings, out of the store
+press SEL
+press SAVE
+wait 1700
+release SAVE
+release SEL
+wait 100
+tap SAVE
+expect par0 48
+expect lane0 0x1101
+expect par52 80
+expect saved 0x80
+wait 300
+expect dirty 0
+expect playing 1
+# written at once, playing: powered off now, it stays factory
+reboot
+adv 1
+wait 300
+expect saved 0x80
+expect par0 48

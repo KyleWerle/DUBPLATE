@@ -1,0 +1,23 @@
+# CHANGE's lane holds last a part: SAVE stores each held lane as it was before the hold (what it goes back to), the hold plays on,
+# and the next turn brings it back as before. The climb mark leaves the holds out, as SAVE does.
+seed 0
+wait 3000
+pick 2 0
+wait 2000
+expect playing 1
+chhold
+expect chseqm >0
+expect wseqs >0
+expect far 0
+press SEL
+tap SAVE
+release SEL
+wait 4000
+expect saved 1
+expect chseqm >0
+expect wseqs >0
+expect far 0
+chturn
+expect chseqm 0
+expect wseqs 0
+expect far 0

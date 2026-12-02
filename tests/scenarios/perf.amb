@@ -1,0 +1,68 @@
+# The second home screen, PERFORM: HOME again from the Play screen; HOME once more, back. Its keys play as the Play
+# screen's (the white keys the scale on the keys' part, the black keys the dub effects); the track mix is on GLO held, as on
+# every screen: the white keys mute, the black keys solo. Its knobs are the auto-DJ's: on, the groove's length, how much
+# changes, the breakdown's size. SELECT walks the pages from it, as from Play.
+wait 3000
+expect view 0
+tap HOME
+wait 100
+expect view 34
+# the keys: F3 and G3 play; nothing is muted and the scale is not touched
+tapkey 0
+tapkey 2
+wait 100
+expect trkmute 0
+expect pool 0x6AD
+# GLO held: F3 mutes the kick, G3 the hats
+press GLO
+tapkey 0
+tapkey 2
+release GLO
+wait 100
+expect view 34
+expect trkmute 3
+expect pool 0x6AD
+# G#3 solos the hats; D5 (key 21) brings every track back
+press GLO
+tapkey 3
+release GLO
+wait 100
+expect trksolo 2
+press GLO
+tapkey 21
+release GLO
+wait 100
+expect trkmute 0
+expect trksolo 0
+# the knobs: the auto-DJ on, the groove 32 bars, SHAPE a notch up from 50
+spin K1 1
+wait 100
+expect djon 1
+spin K2 1
+wait 100
+expect djlen 2
+spin K4 1
+wait 100
+expect djshape 51
+wait 3000
+shot perf_dj.png
+# HOME again: back to the Play screen, where the keys play too
+tap HOME
+wait 100
+expect view 0
+tapkey 1
+expect pool 0x6AD
+# the dial from PERFORM walks the pages, as from Play
+wait 600
+tap HOME
+wait 100
+expect view 34
+spin SELECT 1
+wait 100
+expect view 1
+# and from the Global page HOME is the Play screen
+wait 600
+tap GLO
+tap HOME
+wait 100
+expect view 0

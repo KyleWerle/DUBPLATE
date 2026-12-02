@@ -1,0 +1,54 @@
+# PERFORM for a look check (shots in build/scenarios/perfroute/): the composer's plan as a route over the scene, in a few
+# states. PERFORM (HOME), the auto-DJ on (its first knob), playing.
+seed 3
+wait 3000
+tap HOME
+wait 900
+spin K1 1
+expect playing 1
+wait 6000
+expect view 34
+expect djon 1
+shot groove.png
+# a fill from SAVE's map (SAVE held, G#3: RUSH) and two FLIPs wait for the bar; an effect held (C#4: FREEZE)
+press SAVE
+tapkey 3
+release SAVE
+tapkey 25
+tapkey 25
+key 8 down
+wait 100
+shot queued.png
+key 8 up
+wait 4000
+# a fill alone, then in its bar: filled
+press SAVE
+tapkey 5
+release SAVE
+wait 100
+shot fill_queued.png
+wait 1750
+shot fill_playing.png
+# a build from SAVE's map (the sixth white key): its move under the row, the drop ahead
+press SAVE
+tapkey 9
+release SAVE
+wait 2500
+shot build.png
+# a solo on the GLO map (the kick: F#3), then back
+press GLO
+tapkey 1
+release GLO
+wait 600
+shot solo.png
+press GLO
+tapkey 1
+release GLO
+# another style: GRIME's scene
+tap HOME
+wait 900
+spin K4 7
+tap HOME
+wait 900
+wait 5000
+shot grime.png

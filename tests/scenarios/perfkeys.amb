@@ -1,0 +1,47 @@
+# The Play screen's third knob, KEYS, picks the part the keys play (PLUCK, PAD, ACID, BASS, DRUMS), the same part on PERFORM
+# and Jam. DRUMS plays the kit on the white keys: the kick, snare, clap, closed hat, open hat, perc, the perc a fourth up,
+# then again.
+seed 0
+wait 3000
+tap PLAY
+wait 300
+expect playing 0
+expect view 0
+expect jamv 0
+spin K3 1
+wait 100
+expect view 0
+expect jamv 1
+spin K3 -1
+expect jamv 0
+spin K3 4
+wait 200
+expect jamv 4
+shot voice_drums.png
+# DRUMS: F3 the kick, A3 (the third white key) the clap, D4 (the seventh) the perc
+expect glow0 0
+tapkey 0
+wait 30
+expect glow0 >30
+expect glow2 0
+tapkey 4
+wait 30
+expect glow2 >30
+tapkey 11
+wait 30
+expect glow5 >30
+# a black key holds its effect (F#3: THROW) beside HEAVY's latched pump; the track mix stays on GLO held
+key 1 down
+wait 100
+expect fxmask 8519680
+key 1 up
+wait 100
+expect fxmask 8388608
+expect trkmute 0
+# the choice is shared: PERFORM's keys play the same part
+spin K3 -3
+expect jamv 1
+tap HOME
+wait 100
+expect view 34
+expect jamv 1

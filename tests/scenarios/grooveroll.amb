@@ -1,0 +1,51 @@
+# Pattern 1's roll with the auto-DJ on: each round's groove begins with pattern 1's top (hats, open hat, perc) drawn anew, and its spine
+# (kick, snare, clap) as it was. Inside a groove pattern 1 stays. A piece's first groove plays its own pattern 1. A round may end in a
+# breakdown, a short cut or none at all: the rounds are counted, not the breakdowns. CHANGE is at 0, so no drums are lent.
+# (Seed 0, 142 BPM, one piece, a groove of 8 bars.)
+seed 0
+dj 0
+wait 1500
+adv 1
+setui 0 0
+setpar 6 0
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+wait 50
+expect djlen 0
+spin K1 1
+wait 50
+expect djon 1
+# round 1, the piece's first groove: pattern 1 as the piece has it
+patmark
+expect rolled 0
+expect djround 0
+until djn 5 20000
+expect djround 0
+expect marktop 0
+# round 2: the top drawn anew on the groove's first bar, the spine kept; then it stays
+until djround 1 60000
+until djn 1 4000
+expect marktop >0
+expect markspine 0
+patmark
+until djn 5 20000
+expect djround 1
+expect marktop 0
+expect markspine 0
+# round 3
+until djround 2 60000
+until djn 1 4000
+expect marktop >0
+expect markspine 0
+patmark
+until djn 5 20000
+expect djround 2
+expect marktop 0
+# round 4
+until djround 3 60000
+until djn 1 4000
+expect marktop >0
+expect markspine 0
+expect playing 1

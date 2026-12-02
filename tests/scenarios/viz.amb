@@ -1,0 +1,13 @@
+# No visualizers: HOME twice quickly is PERFORM and back to the Play screen, the SELECT dial walks the pages, and the
+# screensaver is a dark screen (stage.amb).
+seed 0
+wait 3000
+tap HOME
+wait 100
+expect view 34
+tap HOME
+wait 100
+expect view 0
+spin SELECT 1
+wait 100
+expect view 1

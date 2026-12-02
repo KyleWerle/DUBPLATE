@@ -1,0 +1,73 @@
+# THIN: a fill with no hits of its own. From the bar's last beat or half bar only the kick, the snare and the clap play; the hats, the
+# open hat and the perc stop (their hits gated, no lane muted), so the downbeat lands bigger. Asked from SAVE's map (G4, the white key
+# after the sections). An asked breakdown's release is a THIN too. THIN is one fill among the gestures: the FILL key held in HEAVY and in
+# GHOST picks by the style's weights, THIN now and then, the gestures most.
+seed 0
+wait 9000
+expect playing 1
+expect genre 0
+expect part 1
+expect sec 0
+# THIN, three times
+hitszero
+press SAVE
+tapkey w8
+release SAVE
+wait 3500
+press SAVE
+tapkey w8
+release SAVE
+wait 3500
+press SAVE
+tapkey w8
+release SAVE
+wait 3500
+expect fillkind7 3
+expect fillhits 0
+expect thingated >0
+expect thincut 0
+expect thinkeep >0
+# BREAK asked: the bar before it thins the same way, no THIN fill asked
+wait 1000
+hitszero
+press SAVE
+tapkey w4
+release SAVE
+until sec 1 4000
+expect fillkind7 0
+expect thingated >0
+expect thincut 0
+# back to the groove
+press SAVE
+tapkey w1
+release SAVE
+until sec 0 4000
+wait 4000
+# the FILL key held (the FX menu's E5): a fill each bar, the style's pick (THIN 3 of 36, DRAG 11)
+tap FX
+wait 100
+hitszero
+key 23 down
+wait 60000
+key 23 up
+expect fillkind7 >0
+expect fillkind7 <8
+expect fillkind2 >5
+tap FX
+wait 100
+# GHOST: the same (THIN 2 of 32, DRAG and STUMBLE 11 each)
+pick 2 0
+wait 3000
+expect genre 2
+tap SAVE
+wait 4000
+tap FX
+wait 100
+hitszero
+key 23 down
+wait 60000
+key 23 up
+expect fillkind7 >0
+expect fillkind7 <8
+expect fillkind2 >5
+expect fillkind3 >5

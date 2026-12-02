@@ -1,0 +1,41 @@
+# The bass's two figure sets (HEAVY's first piece: its riff): part A plays a pair from the home set, part B a pair from the answer set
+# (blpairN: 0x80 | a | b << 2). SAVE stores each set's pair as heard; after a reboot, or the piece left and taken again, each part
+# opens on its own pair from its own set.
+seed 0
+wait 500
+until part 1 30000
+wait 6000
+expect blpair0 136
+expect blpair1 0
+# a tap of SAVE: part B on the next bar, its answer pair
+tap SAVE
+until part 2 4000
+wait 3000
+expect blpair0 136
+expect blpair1 132
+expect blfnow 50208
+press SEL
+tap SAVE
+release SEL
+wait 4000
+expect saved 1
+expect edited 0
+# the piece left and taken again (it comes back in part A): the home pair
+turn PRESET 1
+until piece 1 10000
+turn PRESET -1
+until piece 0 10000
+until blpair0 136 6000
+expect part 1
+# a reboot: part A opens on the home pair, part B on the answer pair
+reboot
+wait 500
+expect genre 0
+expect piece 0
+expect blf 50208
+until part 1 30000
+until blpair0 136 6000
+expect blpair1 0
+tap SAVE
+until part 2 4000
+until blpair1 132 4000

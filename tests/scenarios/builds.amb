@@ -1,0 +1,45 @@
+# The builds take things away (HEAVY's: SUB OUT, CALL, CLOSE, SWEEP): six rounds of a build straight out of the groove and its drop,
+# recorded. The section row names each build ("BUILD CALL"). At 142 a bar is 1.69 s; HEAVY's build is four bars, so a round is the
+# build's 6.8 s and three bars of groove after the drop.
+seed 0
+wait 9000
+expect playing 1
+wav builds.wav
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+expect sec 2
+shot b1.png
+wait 9500
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+shot b2.png
+wait 9500
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+shot b3.png
+wait 9500
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+shot b4.png
+wait 9500
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+shot b5.png
+wait 9500
+press SAVE
+tapkey w5
+release SAVE
+wait 2500
+shot b6.png
+wait 9500
+wavstop

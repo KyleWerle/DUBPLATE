@@ -1,0 +1,28 @@
+# SEL + SAVE in the sequencer with a pattern key held stores the pattern that plays once the key is let go, not the held one.
+seed 0
+wait 3000
+expect par48 0
+press SEQ
+wait 500
+release SEQ
+expect view 33
+press SEL
+key w2 down
+wait 600
+expect par48 2
+expect patkey 1
+expect edited 0
+tap SAVE
+wait 100
+expect saved 1
+expect par48 2
+expect edited 0
+key w2 up
+release SEL
+wait 5000
+expect patkey 0
+expect par48 0
+reboot
+wait 500
+expect piece 0
+expect par48 0

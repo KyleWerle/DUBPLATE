@@ -1,0 +1,30 @@
+# SHAPE (PERFORM's fourth knob) sets how the auto-DJ's grooves end. At 0 a full breakdown is rare (15 in a hundred) and
+# a groove often runs on with no breakdown (38); at 100 the full breakdown is most (65) and no breakdown rare (3). The full
+# breakdown is four bars at 0 and as long as the groove at 100.
+seed 4
+wait 3000
+adv 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K2 1
+expect djlen 1
+spin K4 -100
+expect djshape 0
+expect djfull >100
+expect djfull <200
+expect djnone >300
+expect djnone <460
+expect djblen 4
+spin K4 50
+expect djshape 50
+expect djfull >330
+expect djfull <470
+expect djblen 10
+spin K4 50
+expect djshape 100
+expect djfull >590
+expect djfull <710
+expect djnone <60
+expect djblen 16

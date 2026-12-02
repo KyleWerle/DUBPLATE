@@ -1,0 +1,26 @@
+# Make tests/golden/v1_*: HEAVY's bank and recordings as this firmware saves them, two pieces stored with changes
+# (H01 its root, H04 its chord length). Run once per released save form; the files are then frozen. The expects
+# with -999 only print the values (recipe, then stored) for golden.amb.
+wait 500
+adv 1
+tap GLO
+wait 100
+expect par71 -999
+spin K1 3
+expect par71 -999
+tap SAVE
+wait 400
+turn PRESET 3
+until piece 3 10000
+wait 300
+tap GLO
+wait 100
+expect par8 -999
+spin K4 -10
+expect par8 -999
+tap SAVE
+wait 400
+expect saved 9
+expect locked 0
+objsave 5 tests/golden/v1_bank_heavy.bin
+objsave 21 tests/golden/v1_recs_heavy.bin

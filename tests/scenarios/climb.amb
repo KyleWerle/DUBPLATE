@@ -1,0 +1,35 @@
+# The climb mark: lit while SAVE would store something other than the stored piece (its record, or its recipe), with five
+# segments for how far. What the piece does by itself (the chord walk, a free line, the bass's figures) never lights it.
+wait 500
+dj 0
+expect playing 1
+expect far 0
+# a minute of the piece playing by itself: still the stored piece
+wait 60000
+expect far 0
+# an edit lights it, a small one a segment; turned back, it goes out
+tap ENV
+spin K1 -2
+expect far 1
+wait 300
+shot climb_page.png
+spin K1 2
+expect edited 0
+# FLIP's climbs light it, further
+tap HOME
+wait 100
+expect view 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect edited 1
+wait 4000
+expect far 5
+shot climb_far.png
+# SAVE stores the piece as heard: the mark goes out
+tap GLO
+tap SAVE
+wait 300
+expect saved 1
+expect far 0

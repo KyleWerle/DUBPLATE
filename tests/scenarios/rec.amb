@@ -1,0 +1,79 @@
+# REC records the KEYS part: a count-in to the next bar, then the keys write into it; REC again stops, and the part keeps
+# what was played. REC held a second clears it, and the part is the composer's again with recording on (a take starts, with
+# its count-in); stopped before a key plays into it, the composer keeps it. A tap never clears. The drums record
+# into the pattern playing, and FLIP leaves recorded drums alone. The pad and the bass have nothing to record.
+seed 0
+wait 3000
+expect playing 1
+# the acid
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 50
+expect rec 7
+expect par173 1
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+tapkey w4
+wait 300
+expect acidgate >0
+tap REC
+wait 400
+expect rec 0
+expect par173 1
+# a tap is not a clear: it records again (on top)
+tap REC
+wait 400
+expect rec 7
+tap REC
+wait 50
+expect rec 0
+press REC
+wait 1200
+release REC
+wait 50
+expect rec 7
+expect par173 0
+tap REC
+wait 50
+expect rec 0
+expect par173 0
+# the pad: a take starts the piece's progression from the chords heard
+spin K3 -1
+expect jamv 1
+tap REC
+wait 2500
+expect rec 5
+expect recd 4
+tap REC
+wait 400
+expect rec 0
+# the drums
+spin K3 3
+expect jamv 4
+tap REC
+wait 4000
+expect rec 5
+expect recdrums 1
+tapkey w0
+wait 250
+tapkey w1
+wait 250
+tap REC
+wait 50
+expect rec 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect recdrums 1
+press REC
+wait 1200
+release REC
+wait 50
+expect recdrums 0

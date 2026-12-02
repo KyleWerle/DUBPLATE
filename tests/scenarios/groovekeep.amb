@@ -1,0 +1,111 @@
+# When pattern 1 does not roll. A piece the auto-DJ brings in plays its own pattern 1 in its first groove. With pattern 1 edited in the
+# sequencer, the composer off, or the drums recorded, neither a round's start nor FLIP rolls it. (Seed 0, 142 BPM, a groove of 8 bars.)
+seed 0
+wait 1500
+adv 1
+setui 0 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+wait 50
+expect djon 1
+until djphase 1 30000
+until djphase 0 30000
+expect djn 1
+expect slotdiff0 0
+# pattern 1 edited in the sequencer: kept
+seed 0
+reboot
+wait 1500
+adv 1
+setui 0 0
+press SEQ
+wait 500
+release SEQ
+expect view 33
+expect par48 0
+tapkey w5
+wait 100
+expect kept 1
+tap HOME
+wait 300
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+wait 50
+expect djon 1
+patmark
+until djphase 1 30000
+until djphase 0 30000
+expect marktop 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 4000
+expect flipgroove 0
+expect marktop 0
+# the composer off
+seed 0
+reboot
+wait 1500
+adv 1
+setui 0 0
+setpar 90 1
+expect blank 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+wait 50
+expect djon 1
+patmark
+until djphase 1 30000
+until djphase 0 30000
+expect marktop 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 4000
+expect flipgroove 0
+expect marktop 0
+# the drums recorded
+seed 0
+reboot
+wait 3000
+adv 1
+setui 0 0
+setpar 90 0
+expect blank 0
+expect view 0
+spin K3 -10
+spin K3 4
+expect jamv 4
+tap REC
+wait 4000
+tapkey w0
+wait 300
+tap REC
+wait 50
+expect recdrums 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+wait 50
+expect djon 1
+patmark
+until djphase 1 30000
+until djphase 0 30000
+expect marktop 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 4000
+expect flipgroove 0
+expect marktop 0

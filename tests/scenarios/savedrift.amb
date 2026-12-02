@@ -1,0 +1,22 @@
+# A save keeps the piece's drum drift: set on piece 1 and stored, it is there after a restart; piece 2 keeps its own.
+seed 0
+wait 3000
+adv 1
+setpar 94 1
+setpar 95 4
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+reboot
+adv 1
+wait 500
+expect par94 1
+expect par95 4
+spin PRESET 1
+until piece 1 10000
+expect par94 0
+expect par95 2

@@ -1,0 +1,32 @@
+# A style turned while the music plays is browsed first: it locks after 2 s of rest and comes in on the next 2-bar line at
+# least a bar later (an even bar from the play's start). Turned twice, the second style comes. Stopped, it
+# comes at once.
+seed 0
+wait 9000
+expect playing 1
+expect genre 0
+spin K4 1
+wait 50
+expect genre 0
+shot queued.png
+wait 300
+spin K4 1
+wait 50
+shot queued2.png
+wait 1000
+shot resting.png
+wait 800
+expect genre 0
+wait 300
+shot locked.png
+until genre 4 8000
+expect bareven 1
+wait 300
+expect part 0
+shot landed.png
+tap PLAY
+wait 300
+expect playing 0
+spin K4 1
+wait 100
+expect genre 6

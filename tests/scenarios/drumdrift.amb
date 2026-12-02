@@ -1,0 +1,21 @@
+# Drum drift, the engine's own: the patterns change by themselves, a fill the bar before, and mutate. Its page is off the
+# dial (CHANGE's DRUMS setting is the player's way to it); a piece's own drift settings still run, set here directly:
+# Change 1 (Next), Every 1 (4 bars), Mutate 2 (Morph).
+wait 1500
+adv 1
+expect playing 1
+setpar 94 1
+setpar 95 1
+setpar 97 2
+wait 300
+# in 30 s (128 BPM: 1.9 s a bar) four changes or so, each with its mutation
+wait 30000
+expect dd_changes >2
+expect dd_mutations >2
+# the knob follows the pattern drift chose
+expect pattern_synced 1
+# off again: nothing more changes
+setpar 94 0
+setpar 97 0
+wait 2500
+expect dd_left -1

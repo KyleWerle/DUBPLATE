@@ -1,0 +1,60 @@
+# the AUTO DJ settings page (before SETTINGS on the dial): Pieces (with the rounds), Ramp, Intro, Key; the intro's
+# countdown in the header once playing
+seed 0
+wait 3000
+adv 1
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+turn SELECT -1
+wait 100
+expect fxpage 17
+shot set_page.png
+spin K3 1
+spin K1 3
+expect uiv0 3
+expect uiv15 2
+spin K1 -3
+expect uiv0 0
+expect uiv15 2
+spin K2 2
+wait 300
+shot set_page_on.png
+tap HOME
+wait 300
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+tap PLAY
+wait 300
+expect playing 1
+wait 4000
+expect playing 1
+shot intro_header.png
+tap HOME
+wait 500
+shot intro_home.png
+press GLO
+wait 300
+shot intro_mix.png
+release GLO
+wait 200
+# the KEYS page, after CHANGE: the arp of the KEYS part
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+turn SELECT 3
+wait 100
+expect fxpage 25
+shot keys_page.png
+spin K1 1
+wait 50
+expect uiv28 1
+spin K1 -1
+wait 50
+expect uiv28 0

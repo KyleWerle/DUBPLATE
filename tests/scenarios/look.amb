@@ -1,0 +1,25 @@
+# the looks: the splash, then the home screen in the Imp theme and in the Synth theme, the eye and the imp in the sigil
+seed 0
+wait 400
+adv 1
+shot splash.png
+wait 2600
+tap PLAY
+wait 3000
+shot home_imp.png
+tap GLO
+wait 200
+spin K2 1
+wait 200
+shot global.png
+tap HOME
+wait 2500
+shot home_synth.png
+press SEL
+tap HOME
+release SEL
+wait 1500
+shot home_synth_imp.png
+tap ENV
+wait 300
+shot pad_synth.png

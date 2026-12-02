@@ -1,0 +1,44 @@
+# The player's own (OBJ_GLOB). Version 2 adds the power-on count and the neural core and keeps version 1's Tune, MIDI out and
+# theme. Every power-on counts one, rewrites a part of the core and writes the glob back; store_writes does not count that write.
+wait 300
+expect boots 1
+expect globlen 276
+expect store_writes 0
+# a version 1 glob in flash: the next power-on keeps the three, counts from one, fills the core and writes version 2
+oldglob -7 0 3
+expect globlen 12
+reboot
+wait 300
+expect tune -7
+expect midi 0
+expect theme 3
+expect boots 1
+expect globlen 276
+expect store_writes 0
+# the next power-on: the three still kept, the count on, the core rewritten in part
+reboot
+wait 300
+expect tune -7
+expect midi 0
+expect theme 3
+expect boots 2
+expect corenew 1
+# as a unit: each power-on its own root, and the core's digest in the streams' root
+unit 0x3B2325553A02CBA0
+reboot
+wait 300
+expect boots 3
+expect seedcore 1
+reboot
+wait 300
+expect boots 4
+expect rootnew 1
+expect corenew 1
+expect seedcore 1
+expect theme 3
+# a version 2 glob restored from a backup is taken; so is a version 1 one
+restore 4
+expect rsvalid 1
+oldglob -7 0 3
+restore 4
+expect rsvalid 1

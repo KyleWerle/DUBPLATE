@@ -1,0 +1,40 @@
+# DUBPLATE: start here
+
+One page. Everything you need in the first ten minutes.
+
+## What it does
+Switch on, press **PLAY**, and a dubstep piece plays by itself: drums, sub and bass, a lead, a pluck, pads and
+percussion. You steer it. You do not have to play a note. There are ten styles, with ten pieces each.
+
+## The things to know
+| Press | What happens |
+|---|---|
+| **PLAY** | Start and stop. On the boot card, **PLAY** drops the needle. |
+| **PRESETS** knob | The next piece. While the music plays, the piece waits for its bar. |
+| **Knob 4 (STYLE)** on the Play screen | The next style. After the last, it comes round to the first. |
+| **HOME** | The Play screen. Press it again for PERFORM, the auto-DJ's panel. |
+| **Black key F#5** | FLIP: on the next bar the parts change, inside the style. |
+| **ALGORITHM** | The mood, from chill to peak. |
+| **REC** | Record what the keys play into the piece. Press again to stop. Tap twice fast to clear every recording. |
+| **SELECT** dial | The next page. |
+| **Tap SEL** | The list of every shortcut. Turn **SELECT** for its next page. Any button closes it. |
+| **Hold ENV, LFO, EDIT or ARP for a second** | A help card says what that button does. |
+| **Hold HOME** | The settings. Knob 2 is **Advanced**: turn it on to show every page. |
+
+## Let it play a set
+Press **HOME** twice to reach PERFORM. Turn knob 1 (**AUTO-DJ**) to the right. The auto-DJ runs the grooves,
+breakdowns, builds and drops by itself. Knob 3 (**CHANGE**) sets how much changes as it goes.
+
+## Play on top of it
+The white keys play the part on knob 3 of the Play screen (**KEYS**: pluck, pad, lead, bass or drums), always in the
+piece's scale. The black keys hold effects while you hold them: a throw, repeats, a freeze, a sweep, a tape stop.
+
+## Change the section
+Tap **SAVE** for the next section on the next bar. Hold **SAVE** for a map on the keys: the sections, the fills and
+the specials.
+
+## Save your work
+Hold **SEL** and press **SAVE**, on any page. A saved piece replays exactly, every time you load it.
+
+## If you are lost
+Press **HOME**. Then tap **SEL** to see what everything does.

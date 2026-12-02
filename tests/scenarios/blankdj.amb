@@ -1,0 +1,100 @@
+# The composer off with the auto-DJ on. The DJ plans its form and plays its sections as with the composer, and arranges the recorded
+# parts by density: a breakdown thins the recorded drums, the drop brings them back. It switches no pattern and writes nothing. FLIP
+# changes sounds and the recorded drums' accents, never a note. (Seed 0, 142 BPM, a groove of 8 bars.)
+seed 0
+wait 1500
+dj 0
+adv 1
+# SETTINGS: Composer off
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 300
+wait 300
+expect view 0
+# a drum take: the kick, the snare and the hats
+spin K3 -10
+spin K3 4
+expect jamv 4
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 210
+tapkey w2
+wait 210
+tapkey w0
+wait 210
+tapkey w1
+wait 210
+tapkey w2
+wait 210
+tapkey w0
+wait 210
+tap REC
+wait 200
+expect rec 0
+expect recd 1
+expect patbits 6
+expect pat 0
+# the auto-DJ on (PERFORM), a groove of 8 bars
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+wait 50
+spin K1 1
+wait 50
+expect djon 1
+wait 11700
+hitszero
+wait 3000
+expect djphase 0
+expect sec 0
+expect drumhits >5
+expect pat 0
+wait 5000
+hitszero
+wait 3000
+expect djphase 1
+expect sec 1
+expect drumhits <3
+expect pat 0
+until djphase 2 20000
+expect sec 2
+until djphase 0 30000
+hitszero
+wait 3000
+expect djphase 0
+expect sec 0
+expect drumhits >5
+expect pat 0
+expect patnext 0
+expect patbits 6
+expect acidfired 0
+expect progn 0
+expect deg 0
+# FLIP: sounds change, no note is written, no pattern or line moves
+tap HOME
+wait 300
+expect view 0
+expect flipsnds 0
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect flipsnds >0
+expect patbits 6
+expect wseq2 -1
+expect wseq5 -1
+expect pat 0
+expect recd 1
+wait 4000
+expect deg 0
+expect acidfired 0

@@ -1,0 +1,23 @@
+# ATMOS composes no drums (DK_DRUMLESS): a fill asked for from SAVE's map plays nothing, and AUTO-DJ's sections, fills
+# and drops in ATMOS bring no drum hit either. STYLE (the Play screen's fourth knob) to ATMOS, then PERFORM.
+seed 0
+wait 3000
+expect view 0
+spin K4 3
+until genre 6 10000
+expect playing 1
+hitszero
+press SAVE
+tapkey 3
+release SAVE
+wait 8000
+expect drumhits 0
+tap HOME
+wait 900
+expect view 34
+spin K1 1
+wait 100
+expect djon 1
+wait 90000
+expect drumhits 0
+expect fillhits 0

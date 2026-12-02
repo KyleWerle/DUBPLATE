@@ -1,0 +1,75 @@
+# REC double-tapped clears every recorded part of the piece playing and records on. The lead, the bass, the pad and the drums
+# recorded in one take, then two quick taps: each part is the composer's again, and a take goes on into the keys' part as a first
+# take (it starts empty). The first tap may start a take or stop one; either way the second clears and recording stays on.
+seed 0
+wait 3000
+expect playing 1
+expect recd 0
+# a take on the lead, then on into the bass, the drums and the pad
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+expect par173 1
+spin K3 1
+expect jamv 3
+tapkey w0
+wait 300
+tapkey w4
+wait 300
+expect bassnotes >1
+spin K3 1
+expect jamv 4
+tapkey w0
+wait 250
+expect recdrums 1
+tap ENV
+wait 100
+expect jamv 1
+expect progn 2
+tap HOME
+wait 100
+tap REC
+wait 400
+expect rec 0
+expect recd 7
+# keys on the bass; stopped, two quick taps: the first starts a take, the second clears every part, counting in again
+spin K3 2
+expect jamv 3
+tap REC
+wait 100
+tap REC
+wait 50
+expect rec 7
+expect recparts 8
+expect par173 0
+expect progn 0
+expect recdrums 0
+expect bassnotes 0
+expect bassline 1
+expect recd 2
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+expect bassnotes >0
+# recording, two quick taps: the first stops the take, the second clears and records on
+tap REC
+wait 100
+tap REC
+wait 50
+expect rec 7
+expect recparts 8
+expect recd 2
+expect bassnotes 0
+# a single tap still stops
+wait 400
+tap REC
+wait 50
+expect rec 0

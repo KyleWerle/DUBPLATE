@@ -1,0 +1,20 @@
+# A piece turned while the music plays is browsed first (its tag dim in the header): it locks after 2 s of rest (the tag
+# lit) and comes in on the next 2-bar line at least a bar later. Turning back to the piece playing cancels it.
+seed 0
+wait 9000
+expect playing 1
+expect piece 0
+spin PRESET 1
+wait 1500
+expect piece 0
+spin PRESET -1
+wait 6000
+expect piece 0
+spin PRESET 1
+wait 1900
+shot resting.png
+wait 300
+shot locked.png
+expect piece 0
+until piece 1 8000
+expect bareven 1

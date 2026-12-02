@@ -1,0 +1,603 @@
+# the breakdowns' world as a style: pads up front in a wide reverb, a held sub, glass and bells far off, a soft
+# heartbeat or nothing (the references: slow ambient drone records and the long breaks of dark half-step). Each piece is
+# one place at the lake , and its slot matches its role: the slot with one rim holds the pad wall, the two-kick slot the
+# heartbeat.
+name = "ATMOS"
+index = 6
+letter = "A"
+knob = 9
+drumless = true
+about = "atmospheric: long pads in a wide reverb, a held sub, glass and bells far off, no drums, 130-140 BPM"
+tempo = [130, 140]
+
+[base]
+CH_LOOP = 1
+BL_LEN = 100
+BL_MOVE = 2
+BL_GLIDE = 80
+BASSOCT = -1
+PULSE = 60
+SWING = 20
+NOISE = 20
+NZ_COLOR = 2
+GHOST = 0
+HUMAN = 30
+BRIGHT = 20
+DETUNE = 60
+PE_ATK = 90
+PE_HOLD = 40
+PE_REL = 90
+PE_REST = 55
+PL_RATE = 6
+PL_DEPTH = 85
+PL_DEST = 1
+PL_CHO = 70
+DR_CUT = 26
+DR_RES = 30
+DL_RATE = 6
+DL_DEPTH = 60
+DL_SHAPE = 0
+DL_DEST = 2
+AC_CUT = 30
+AC_RES = 30
+AC_ENV = 20
+AC_DEC = 80
+AC_LEN = 8
+AC_RANGE = 2
+AC_MUT = 20
+AC_OCT = 0
+ECHO = 56
+ETIME = 4
+RV_TYPE = 1
+RV_X = 80
+RV_DAMP = 70
+RV_PRE = 80
+MOTION = 50
+EVOLVE = 50
+CM_LVL = 40
+CM_OCT = 1
+CM_DEC = 80
+CM_VU = 30
+MC_RATIO = 1
+MC_THR = 60
+MC_MAKE = 45
+LV_KICK = 60
+LV_SNARE = 40
+LV_CLAP = 30
+LV_HAT = 36
+LV_OPEN_HAT = 24
+LV_PERC = 44
+
+[pools]
+pluck = [
+    "GLS TOLL",
+    "VOID BELL",
+    "TINE EP",
+    "HOLLOW BL",
+    "DUSK KOTO",
+    "WIDOW FLT",
+    "DEWDROP",
+    "E.Piano",
+    "SLD MOAN",
+    "MOLD WIND",
+    "FUNRL STR",
+    "AIR FLUTE",
+]
+pad = ["Choir", "Abyss", "Eclipse", "Hollow", "Gloam", "Frost", "Hymn"]
+bass = ["Warm", "Reese", "Organ", "Sub", "Fifths", "Power", "Void"]
+bass_never = []
+lead = ["Sub", "Dusk", "Bone", "Vibes"]
+kick = ["Nave", "Void", "Bone", "Marrow", "Cairn"]
+snare = ["Void", "Bone", "Cairn"]
+hat = ["Bone", "Static", "Glacier"]
+perc = ["Bone", "Cathode"]
+kin = ["GHOST", "MINIMAL"]
+
+# slow and open: i-VI, i-iv, i-VII; eight bars a chord
+[chords]
+tonic = 6
+cadence_every = 4
+cadence_to = 5
+back = 0
+bars = 8
+raised_dominant = 0
+moves = [[0, 5, 7], [5, 0, 6], [0, 3, 5], [3, 0, 5], [0, 6, 4], [6, 0, 5], [5, 3, 3]]
+stay_pct = 0
+
+[drums]
+ghost_snare = ".... .... .... ...."
+ghost_kick = ".... .... .... ...."
+step_mods = ["ghost_hats"]
+kick_accent = { phrase_pct = "kit", arrive = 0, pair_pct = 90, loose_ms = 0, intro_pct = 0 }
+duck = { depth_pct = 100, release_ms = 0 }
+bus = { punch_db = 0, body_db = 0, clip_db = 0, hard_pct = 0, out_db = 0 }
+# (no drums of its own)
+perc_bars = { all = 100, all_but_2nd = 0, 1st_3rd = 0, 2nd_4th = 0, 4th = 0, ghost_pct = 50 }
+roam_lanes = []
+mix_fader = ["kick", "hats", "snare", "perc"]
+late_ms = { kick = 0, snare = 0, hat = 0, perc = 0 }
+
+[drums.patterns]
+kick = [
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+]
+snare = [".... .... .... ....", ".... .... .... ....", ".... .... .... ....", ".... .... .... ...."]
+clap = [".... .... .... ....", ".... .... .... ....", ".... .... .... ....", ".... .... .... ...."]
+hat = [
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+]
+open_hat = [".... .... .... ....", ".... .... .... ....", ".... .... .... ....", ".... .... .... ...."]
+perc = [
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+    ".... .... .... ....",
+]
+
+[drums.variation]
+perc_ghost_steps = ".... .... .... ...."
+hat_ghost_steps = ".... .... .... ...."
+ghost_pct = 0
+drop_pct = 0
+fill_end_pct = 0
+fill_any_pct = 0
+sibling_pct = 0
+new_main_pct = 0
+pair_kick_out = ".... .... .... ...."
+kick_out_fill_pct = 0
+
+[bass]
+root_steps = "x... .... .... ...."
+riff = { steps = "x... .... .... ....", notes = [0, 0, -5] }
+bank_snap = "scale"
+# holds and gaps
+changes = { thin = 0, hold = 3, lift = 1, pickup = 0, shift = 0, rest = 4 }
+fall_s = 6.0
+drone = { chance_pct = 0, most_bars = 0 }
+layers = { sub_db = 0, top_db = 0, sine_drive = 1.0, sine_h2_pct = 15, top_lowcut_hz = 150 }
+roles = { ghosts = 0, restrikes = 2, level_spread_db = 4, cutoff_spread_oct = 0.6 }
+phrase_end = { up = 1, dive = 0, sub_out = 1, chance_pct = 25 }
+width_pct = 0
+bus = { clip_db = 0, hard_pct = 0, out_db = 0 }
+sub_motion = {}
+
+[bass.bank]
+# the drone breathing, long notes and long gaps: the root a bar; half a bar; three beats; the second half alone
+home = [
+    { steps = "x... .... .... ....", notes = [0] },
+    { steps = "x... .... x... ....", notes = [0, "-"] },
+    { steps = "x... .... .... x...", notes = [0, "-"] },
+    { steps = ".... .... x... ....", notes = [0] },
+]
+# the answer: the fifth below held; the root falling a step; the fifth below rising to the root; a beat, then space
+answer = [
+    { steps = "x... .... .... ....", notes = [-5] },
+    { steps = "x... .... x... ....", notes = [0, -2] },
+    { steps = "x... .... x... ....", notes = [-5, 0] },
+    { steps = "x... x... .... ....", notes = [0, "-"] },
+]
+# the turnarounds: a silent bar; silence, then the root; the fifth held; the root rising to the fourth
+turn = [
+    { steps = "x... .... .... ....", notes = ["-"] },
+    { steps = "x... .... x... ....", notes = ["-", 0] },
+    { steps = "x... .... .... ....", notes = [7] },
+    { steps = "x... .... x... ....", notes = [0, 5] },
+]
+
+[bass.loudness_db]
+Saws = 2
+Warm = 4
+Grit = 0
+Dirty = 2
+Reese = -2
+Pulse = 0
+FM = 0
+Organ = 0
+Rumble = 4
+Sub = 6
+Square = 0
+Hoover = -1
+Fifths = 0
+Metal = 0
+Sync = -1
+Bright = -2
+Wub = 3
+Bite = 0
+Tine = -2
+Clang = -3
+Gnarl = -5
+Wide = 1
+Power = 1
+Void = 5
+Boil = -7
+Marsh = 2
+Tar = 2
+Shiver = -3
+Chasm = 3
+Wail = -3
+
+[bass.arrangement]
+lead_parts = ["a", "b", "c"]
+lead_pct = 50
+strike_parts = ["intro", "a", "b", "c", "outro"]
+strike_pct = 50
+
+# still
+[bass.motion]
+home = [["knob", "knob", "knob", "knob"]]
+answer = []
+turn = [["knob", "knob", "knob", "knob"]]
+lift = { end = 0, any = 0, oct = 0, res = 0, code = 0 }
+
+[lead]
+expansion = { mode = "over", follow_pct = 40, res_pct = 50, lock_pct = 0 }
+# bells an octave up, a third away, fewer
+answers = { octave = 2, fifth = 0, third = 2, mirror = 1, reverse = 0, rotate = 0, sparse = 3, accents = 0 }
+lengths = [8, 16]
+
+[pluck]
+rate = "1/4"
+width_pct = 100
+dynamics = { phrase = 0, head = -2, half = -3, beat = -5, eighth = -7, sixteenth = -9, ghost = -14, ghost_pct = 10 }
+articulation = { open = 60, mute = 10, twice = 3 }
+
+[pad]
+stab_steps = "x... .... .... ...."
+
+[arrangement]
+breakdown = { kick = 0, hat = 0, build_bars = 8, pad_rise = 120, dub = 0 }
+# it never drops
+moves = { builds = ["sweep", "riser", "close"], drops = ["bloom"] }
+
+[arrangement.parts]
+intro = { out = ["kick", "snare", "lead", "pluck"], pattern = "keep" }
+a = { out = [], pattern = 0 }
+b = { out = [], pattern = 1 }
+c = { out = ["kick", "snare"], pattern = 2 }
+outro = { out = ["snare", "bass", "lead", "pluck"], pattern = "keep" }
+
+[space]
+latched = ["vinyl", "tape"]
+echo_times = ["3/8", "1/2", "bar"]
+reverb_types = ["plate", "shimmer"]
+pan_pct = {}
+
+[space.fx]
+wow = 28
+flutter = 24
+tape_drive = 10
+dull = 60
+vinyl = 30
+crackle = 46
+hiss = 40
+tone = 24
+pump_depth = "default"
+pump_release = "default"
+pump_every = "default"
+pump_target = "default"
+
+[roam]
+BRIGHT = [5, 35]
+DETUNE = [45, 75]
+PE_ATK = [75, 100]
+PE_HOLD = [25, 55]
+PE_REL = [75, 100]
+PL_DEPTH = [70, 100]
+PL_RATE = [2, 7]
+MOTION = [35, 65]
+DR_CUT = [11, 41]
+DR_RES = [18, 42]
+DE_DEC = [40, 70]
+BL_LEN = [85, 100]
+BL_MOVE = [0, 10]
+BL_GLIDE = [68, 92]
+AC_CUT = [15, 45]
+AC_DENS = [0, 45]
+AC_RES = [18, 42]
+AC_ENV = [5, 35]
+AC_DEC = [65, 95]
+AC_SLIDE = [15, 45]
+CM_DENS = [0, 55]
+CM_DEC = [65, 95]
+CM_VU = [0, 80]
+CM_MOTIF = [0, 80]
+CM_LEAP = [0, 80]
+DRIVE = [0, 38]
+LK_KICK = [0, 60]
+LK_SNARE = [0, 60]
+LK_HAT = [0, 60]
+SWING = [12, 30]
+GHOST = [0, 12]
+HUMAN = [22, 38]
+DR_GEN = [20, 60]
+REVERB = [56, 100]
+ECHO = [28, 84]
+SIZE = [55, 85]
+SEND = [40, 80]
+SEND1 = [40, 80]
+SEND2 = [40, 80]
+SEND3 = [40, 80]
+SEND4 = [40, 80]
+PAN = [40, 60]
+PAN1 = [50, 50]
+PAN2 = [32, 68]
+PAN3 = [28, 72]
+PAN4 = [50, 50]
+
+[[piece]]
+title = "the lake took a breath"
+note = "home: the pad bed, the sub breathing on the bank, glass far off, E aeolian ninths"
+tempo = 136
+key = "E"
+mode = "aeolian"
+chord = "9ths"
+pad_sound = "Gloam"
+bass_sound = "Sub"
+lead_sound = "Dusk"
+pluck_sound = "GLS TOLL"
+kick_kit = "Bone"
+snare_kit = "Bone"
+hat_kit = "Glacier"
+perc_kit = "Cathode"
+bass_line = "riff"
+pad_level = 50
+lead_level = 0
+bass_level = 40
+drive = 20
+reverb = 78
+echo = 54
+lead_density = 8
+pluck_density = 16
+evolve = 56
+
+[[piece]]
+title = "the lake blinks"
+note = "the dub far off: a rim on 3 into the longest echo, the warm sub held, G dorian"
+tempo = 139
+key = "G"
+mode = "dorian"
+chord = "dub"
+pad_sound = "Abyss"
+bass_sound = "Warm"
+lead_sound = "Sub"
+pluck_sound = "VOID BELL"
+kick_kit = "Cairn"
+snare_kit = "Void"
+hat_kit = "Bone"
+perc_kit = "Bone"
+bass_line = "hold"
+pad_level = 42
+lead_level = 0
+bass_level = 46
+drive = 18
+reverb = 70
+echo = 72
+lead_density = 10
+pluck_density = 14
+evolve = 52
+
+[[piece]]
+title = "rain behind rain"
+note = "the busiest ticks, bone drops, tine EP, the void sub struck once a bar, the driest"
+tempo = 140
+key = "A"
+mode = "aeolian"
+chord = "7ths"
+pad_sound = "Frost"
+bass_sound = "Void"
+lead_sound = "Bone"
+pluck_sound = "TINE EP"
+kick_kit = "Void"
+snare_kit = "Cairn"
+hat_kit = "Static"
+perc_kit = "Bone"
+bass_line = "root"
+pad_level = 44
+lead_level = 0
+bass_level = 48
+drive = 26
+reverb = 66
+echo = 40
+lead_density = 8
+pluck_density = 30
+evolve = 50
+
+[[piece]]
+title = "still falling upward"
+note = "bells entering and decaying on their own time over the bed, no kick"
+tempo = 134
+key = "F#"
+mode = "dorian"
+chord = "9ths"
+pad_sound = "Hollow"
+bass_sound = "Fifths"
+lead_sound = "Dusk"
+pluck_sound = "HOLLOW BL"
+kick_kit = "Bone"
+snare_kit = "Void"
+hat_kit = "Glacier"
+perc_kit = "Cathode"
+bass_line = "riff"
+pad_level = 46
+lead_level = 0
+bass_level = 65
+drive = 16
+reverb = 82
+echo = 62
+lead_density = 6
+pluck_density = 40
+evolve = 60
+
+[[piece]]
+title = "fog asleep"
+note = "one low reese held, its overtones moving at the edge of hearing, D phrygian fourths"
+tempo = 130
+key = "D"
+mode = "phrygian"
+chord = "fourths"
+pad_sound = "Eclipse"
+bass_sound = "Reese"
+lead_sound = "Sub"
+pluck_sound = "MOLD WIND"
+kick_kit = "Void"
+snare_kit = "Bone"
+hat_kit = "Bone"
+perc_kit = "Cathode"
+bass_line = "hold"
+pad_level = 40
+lead_level = 47
+bass_level = 69
+drive = 14
+reverb = 84
+echo = 46
+lead_density = 25
+pluck_density = 8
+evolve = 72
+
+[[piece]]
+title = "the sky was under us"
+note = "the break: the choir pad wall, the sub low and far, one rim, the most reverb"
+tempo = 132
+key = "C#"
+mode = "harm min"
+chord = "sus"
+pad_sound = "Choir"
+bass_sound = "Sub"
+lead_sound = "Bone"
+pluck_sound = "DUSK KOTO"
+kick_kit = "Nave"
+snare_kit = "Cairn"
+hat_kit = "Static"
+perc_kit = "Bone"
+bass_line = "root"
+pad_level = 62
+lead_level = 0
+bass_level = 30
+drive = 12
+reverb = 90
+echo = 50
+lead_density = 6
+pluck_density = 12
+evolve = 48
+
+[[piece]]
+title = "cloud marrow"
+note = "the heartbeat: the warm sub struck once a bar, F aeolian triads"
+tempo = 135
+key = "F"
+mode = "aeolian"
+chord = "triads"
+pad_sound = "Hollow"
+bass_sound = "Warm"
+lead_sound = "Dusk"
+pluck_sound = "DEWDROP"
+kick_kit = "Marrow"
+snare_kit = "Bone"
+hat_kit = "Bone"
+perc_kit = "Cathode"
+bass_line = "root"
+pad_level = 46
+lead_level = 38
+bass_level = 49
+drive = 22
+reverb = 74
+echo = 48
+lead_density = 25
+pluck_density = 18
+evolve = 54
+
+[[piece]]
+title = "a bell below blue"
+note = "the melodic one: a slow bone line heard, widow flute, B dorian ninths, the hymn pad"
+tempo = 137
+key = "B"
+mode = "dorian"
+chord = "9ths"
+pad_sound = "Hymn"
+bass_sound = "Reese"
+lead_sound = "Bone"
+pluck_sound = "WIDOW FLT"
+kick_kit = "Marrow"
+snare_kit = "Void"
+hat_kit = "Glacier"
+perc_kit = "Bone"
+bass_line = "root"
+pad_level = 44
+lead_level = 61
+bass_level = 64
+drive = 18
+reverb = 76
+echo = 58
+lead_density = 30
+pluck_density = 20
+evolve = 62
+
+[[piece]]
+title = "almost a lake"
+note = "the ice: glacier hats ringing, frost pad, D# locrian fourths, power struck once a bar"
+tempo = 131
+key = "D#"
+mode = "locrian"
+chord = "fourths"
+pad_sound = "Frost"
+bass_sound = "Power"
+lead_sound = "Sub"
+pluck_sound = "FUNRL STR"
+kick_kit = "Cairn"
+snare_kit = "Cairn"
+hat_kit = "Glacier"
+perc_kit = "Cathode"
+bass_line = "root"
+pad_level = 48
+lead_level = 0
+bass_level = 68
+drive = 16
+reverb = 80
+echo = 56
+lead_density = 6
+pluck_density = 10
+evolve = 44
+
+[[piece]]
+title = "weather organ"
+note = "the drop that never comes: the organ on the bank, the clap on 4, a low dusk line, sld moan"
+tempo = 138
+key = "C"
+mode = "phrygian"
+chord = "sus"
+pad_sound = "Hymn"
+bass_sound = "Organ"
+lead_sound = "Dusk"
+pluck_sound = "SLD MOAN"
+kick_kit = "Nave"
+snare_kit = "Bone"
+hat_kit = "Static"
+perc_kit = "Bone"
+bass_line = "riff"
+pad_level = 42
+lead_level = 44
+bass_level = 64
+drive = 24
+reverb = 70
+echo = 44
+lead_density = 20
+pluck_density = 22
+evolve = 66

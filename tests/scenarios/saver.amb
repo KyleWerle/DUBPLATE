@@ -1,0 +1,17 @@
+# The screensaver (STAGE page, Saver 1 MIN): left alone a minute while playing, the screen goes dark with the wrong count symbol and
+# DUBPLATE on it (saver.png); a touch wakes the page and only wakes it.
+splash 3000
+seed 0
+reboot
+wait 5000
+setui 5 1
+tap PLAY
+wait 300
+expect playing 1
+expect saveron 0
+until saveron 1 65000
+expect saveron 1
+shot saver.png
+tap HOME
+wait 200
+expect saveron 0

@@ -1,0 +1,42 @@
+# The auto-DJ, CHANGE at 75, one GHOST piece (no new pieces) for 512 bars: CHANGE moves knobs on as the music turns, so the
+# values at bar 512 are not those at bar 64, and every one stays inside its style's range.
+seed 4
+wait 3000
+pick 2 0
+wait 1000
+adv 1
+setui 0 0
+tap HOME
+wait 900
+expect view 34
+spin K3 -100
+spin K3 75
+expect par6 75
+spin K2 -4
+spin K2 1
+expect djlen 1
+spin K1 1
+expect djon 1
+expect chsnd >31
+wait 114000
+expect roamout 0
+snap
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+wait 100000
+expect roamout 0
+expect piece 0
+expect roammoved >6
+expect roamends <6

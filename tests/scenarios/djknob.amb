@@ -1,0 +1,24 @@
+# A fresh unit has the auto-DJ on. PERFORM's first knob is the auto-DJ: turned right it is on, left off. The second is the
+# groove's length, the fourth the breakdown's size (the AUTO DJ settings page's Groove and Break).
+seed 0
+wait 3000
+expect view 0
+expect djon 1
+dj 0
+expect djon 0
+tap HOME
+wait 900
+expect view 34
+spin K1 1
+wait 100
+expect djon 1
+shot dj_on.png
+spin K1 1
+wait 100
+expect djon 1
+spin K1 -1
+wait 100
+expect djon 0
+spin K1 1
+wait 100
+expect djon 1

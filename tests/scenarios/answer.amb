@@ -1,0 +1,22 @@
+# The acid's answer page is out of the plain EDIT walk (Acid, Acid line, then round to Acid again); Advanced walks every
+# acid page, the answer's after Acid line. The engine's answer setting works when set.
+seed 0
+wait 500
+tap GLO
+tap EDIT
+expect view 10
+tap EDIT
+expect view 12
+tap EDIT
+expect view 10
+adv 1
+tap EDIT
+expect view 11
+tap EDIT
+expect view 12
+tap EDIT
+expect view 13
+shot answer_page.png
+setpar 151 18
+wait 100
+expect par151 18

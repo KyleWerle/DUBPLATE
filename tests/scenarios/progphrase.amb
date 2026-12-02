@@ -1,0 +1,35 @@
+# The auto-DJ keeps to the phrase grid: its groove counts from a phrase's first bar, and its breakdown is as long as puts the drop
+# on one, so its section changes land on the player's progression's first chord, wherever in the phrase the take began. A four-bar
+# progression recorded from a take started in a phrase's second bar.
+seed 0
+wait 3000
+expect playing 1
+expect djon 1
+spin K3 -10
+spin K3 1
+expect jamv 1
+until phrasebar 1 8000
+tap REC
+until rec 5 4000
+tapkey w0
+wait 200
+tap REC
+wait 50
+expect rec 0
+expect recd 4
+until phrasebar 0 8000
+expect progpos 0
+until phrasebar 1 8000
+until phrasebar 0 8000
+expect progpos 0
+until sec 1 90000
+expect phrasebar 0
+expect progpos 0
+until sec 0 90000
+expect progpos 0
+expect phrasebar 0
+# the next round, a full breakdown or a short cut: its drop on the grid again
+until sec 1 120000
+until sec 0 60000
+expect phrasebar 0
+expect progpos 0

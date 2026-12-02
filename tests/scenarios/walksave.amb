@@ -1,0 +1,45 @@
+# The auto-DJ's root walk (Key: WALK) plays a piece a fourth or a fifth from the last. SAVE stores the root heard and clears the walk:
+# nothing moves, and the piece (the walk's first, whichever the auto-DJ chose) comes back in that key after a reboot.
+seed 0
+dj 0
+wait 3000
+pick 0 0
+wait 1000
+adv 1
+setui 4 5
+setui 15 0
+setui 0 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+expect djon 1
+until djwalk >0 300000
+wait 500
+piecemark
+expect rootheard 0
+expect enpar71 1
+expect far >0
+press SEL
+tap SAVE
+release SEL
+wait 100
+expect djwalk 0
+expect rootheard 0
+expect enpar71 1
+expect par71 1
+expect far 0
+spin K1 -1
+wait 4000
+expect djon 0
+expect marksaved 1
+expect par71 1
+expect atmark 1
+reboot
+wait 500
+adv 1
+pickmark
+until atmark 1 10000
+expect par71 1
+until enpar71 1 4000

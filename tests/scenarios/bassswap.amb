@@ -1,0 +1,29 @@
+# The Bass page's Sound knob: a sound turned in plays as loud as the piece's own (DK_DRONE_LOUD_TABLE), the level knob where it was.
+# Stored, the level moves by the difference and the sound is the piece's own: H01's Gnarl to Wide in HEAVY is -5 dB, 94 to 70.
+# After a power cycle the piece comes back with Wide at 70.
+seed 0
+wait 3000
+adv 1
+expect playing 1
+expect par84 20
+expect par2 94
+tap LFO
+wait 100
+expect view 5
+turn K2 1
+wait 100
+expect par84 21
+expect par2 94
+tap GLO
+wait 100
+expect view 31
+tap SAVE
+wait 4000
+expect saved 1
+expect par2 70
+expect enpar2 70
+seed 0
+reboot
+wait 3000
+expect par84 21
+expect par2 70

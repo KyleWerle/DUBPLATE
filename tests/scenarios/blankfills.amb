@@ -1,0 +1,112 @@
+# The composer off, the drum extras read the recording. A drum take with the kick and a snare; the fills asked from SAVE's map (DRAG,
+# STUMBLE, DROPOUT, SPLIT) put their main hits on or next to the recorded snare's steps; the Ghosts knob's ghosts fall only next to the
+# player's hits. With no snare or clap recorded, a fill plays on the busiest recorded lane (the hats); with nothing recorded, no fill.
+seed 0
+wait 1500
+adv 1
+# SETTINGS: Composer off
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 300
+wait 300
+expect view 0
+# a drum take: kick, snare, kick, snare, a beat apart (142 BPM: a step is 106 ms)
+spin K3 -10
+spin K3 4
+expect jamv 4
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 420
+tapkey w1
+wait 420
+tapkey w0
+wait 420
+tapkey w1
+wait 420
+tap REC
+wait 200
+expect rec 0
+expect recd 1
+expect lane1 >0
+# the fills, each on the next bar: their main hits on or next to the recorded snare's steps
+hitszero
+press SAVE
+tapkey b2
+release SAVE
+wait 3500
+press SAVE
+tapkey b3
+release SAVE
+wait 3500
+press SAVE
+tapkey b4
+release SAVE
+wait 3500
+press SAVE
+tapkey b5
+release SAVE
+wait 3500
+expect fillhits >3
+expect fillaimed >3
+expect fillaway 0
+expect filllane 1
+# Ghosts at 100: ghosts come, each next to a recorded hit of its lane
+setpar 161 100
+wait 2000
+hitszero
+wait 16000
+expect recextra >0
+expect recaway 0
+setpar 161 0
+# REC tapped twice: the drums cleared, a take of the hats alone (the busiest lane) and one kick
+tap REC
+wait 100
+tap REC
+wait 4000
+expect rec 5
+tapkey w3
+wait 210
+tapkey w3
+wait 210
+tapkey w0
+wait 210
+tapkey w3
+wait 210
+tapkey w3
+wait 210
+tap REC
+wait 200
+expect lane1 0
+expect lane2 0
+expect lane3 >0
+hitszero
+press SAVE
+tapkey b2
+release SAVE
+wait 3500
+expect fillhits >0
+expect fillaway 0
+expect filllane 3
+# nothing recorded: no fill
+tap REC
+wait 100
+tap REC
+wait 300
+tap REC
+wait 200
+expect patbits 0
+hitszero
+press SAVE
+tapkey b2
+release SAVE
+wait 3500
+expect fillhits 0

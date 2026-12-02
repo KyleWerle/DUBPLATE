@@ -1,0 +1,23 @@
+# The Play screen: the metro line through a breakdown, a build and the drop (SAVE asks for each), over the city.
+seed 0
+wait 4000
+shot play_groove.png
+# SAVE steps the ring from A: B, C, then BREAK
+tap SAVE
+wait 50
+tap SAVE
+wait 50
+tap SAVE
+wait 150
+shot play_break_asked.png
+wait 3500
+expect sec 1
+shot play_break.png
+tap SAVE
+wait 150
+shot play_build_asked.png
+wait 3500
+shot play_build.png
+tap PLAY
+wait 600
+shot play_stopped.png

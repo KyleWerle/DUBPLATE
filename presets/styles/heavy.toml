@@ -1,0 +1,616 @@
+# hardcore and industrial: a mono sub between 37 and 62 Hz, a driven mid bass that riffs, dread intervals, dissonant
+# voices between the beats. Each piece is one place in the style, and its slot matches its role: the piece's drum
+# patterns come from its index (en_piece_pats_g), so the one-kick slot holds the foundry, the sparse slots the held
+# subs. The pluck is off for the whole style (P_CM_LVL 0): a pluck is out of place over the industrial bass. Each row
+# still takes a pool sound for FLIP and the player.
+name = "HEAVY"
+index = 0
+letter = "H"
+knob = 6
+drumless = false
+about = "heavy half-step: kick on 1, 3 and 4, snare on 3, a distorted riff over a mono sub, dread intervals, 138-142 BPM"
+tempo = [138, 142]
+
+[base]
+CH_LOOP = 1
+BL_LEN = 70
+BL_MOVE = 4
+BL_GLIDE = 10
+BASSOCT = -1
+PULSE = 88
+SWING = 0
+NOISE = 4
+GHOST = 24
+HUMAN = 4
+BRIGHT = 24
+DETUNE = 40
+PE_ATK = 62
+PE_REL = 72
+PL_RATE = 5
+PL_DEPTH = 24
+PL_CHO = 28
+DR_CUT = 46
+DR_RES = 66
+DL_RATE = 4
+DL_DEPTH = 70
+DL_SHAPE = 1
+DL_DEST = 0
+AC_CUT = 30
+AC_RES = 70
+AC_ENV = 58
+AC_DEC = 36
+AC_LEN = 8
+AC_RANGE = 1
+AC_MUT = 20
+AC_OCT = 0
+ECHO = 34
+ETIME = 3
+RV_DAMP = 62
+RV_PRE = 70
+MOTION = 45
+EVOLVE = 50
+CM_LVL = 0
+CM_OCT = 0
+CM_DEC = 40
+MC_RATIO = 2
+MC_THR = 14
+MC_MAKE = 49
+DE_TRIG = 2
+LV_KICK = 100
+LV_SNARE = 80
+LV_CLAP = 56
+LV_HAT = 79
+LV_OPEN_HAT = 63
+LV_PERC = 62
+
+[pools]
+pluck = [
+    "SLD MOAN",
+    "MOLD WIND",
+    "FUNRL STR",
+    "GRAVE HUM",
+    "SHARD BAR",
+    "TOMB GONG",
+    "DOOM TUB",
+    "IRON BASS",
+    "DREAD GUT",
+    "BONE PICK",
+    "DRIVE GTR",
+    "DUB SIREN",
+]
+pad = ["Choir", "Abyss", "Toll", "Mourn", "Gloam", "Frost"]
+bass = ["Dirty", "Reese", "Bite", "Clang", "Gnarl", "Power", "Marsh", "Shiver"]
+bass_never = ["Sub"]
+lead = ["Driven", "Sync", "Pluck", "Toll", "Venom", "Thorn"]
+kick = ["Rumble", "Anvil", "Ritual", "Coffin", "Machine", "Nave", "Dread", "Tomb", "Cathode"]
+snare = ["Crush", "Neuro", "Dread", "Tomb", "Scrap"]
+hat = ["Crush", "Anvil", "Ritual", "Dread", "Cathode", "Scrap"]
+perc = ["Anvil", "Void", "Neuro", "Cairn"]
+kin = ["MINIMAL", "DRILL"]
+
+# the riff carries it: i and bII, i and the tritone degree; eight bars a chord
+[chords]
+tonic = 8
+cadence_every = 8
+cadence_to = 1
+back = 1
+bars = 8
+raised_dominant = 0
+moves = [[0, 1, 6], [1, 0, 7], [0, 4, 3], [4, 0, 4], [0, 5, 3], [5, 0, 4]]
+stay_pct = 0
+
+[drums]
+ghost_snare = ".... .x.. .x.. ...."
+ghost_kick = ".... .... ..x. ...."
+step_mods = ["accent_three", "accent_offhat", "ghost_hats", "flam_perc"]
+kick_accent = { phrase_pct = "kit", arrive = 0, pair_pct = 90, loose_ms = 0, intro_pct = 0 }
+duck = { depth_pct = 100, release_ms = 1100 }
+bus = { punch_db = 4, body_db = -2, clip_db = 6, hard_pct = 30, out_db = 0 }
+perc_bars = { all = 40, all_but_2nd = 30, 1st_3rd = 15, 2nd_4th = 0, 4th = 15, ghost_pct = 50 }
+roam_lanes = ["hat", "open_hat", "perc"]
+mix_fader = ["kick", "hats", "snare", "perc"]
+late_ms = { kick = 0, snare = 0, hat = 0, perc = 0 }
+
+# kick on 1, 3 and 4, the snare on 3 layered with it; 3+3+2 hats; toms and rims
+[drums.patterns]
+kick = [
+    "x... .... x... x...",
+    "x... .... .... ....",
+    "x... .... .... x...",
+    "x... .... x... x...",
+    "x... ...x .... ....",
+    "x... .... .... x...",
+    "x... .... .x.. x...",
+    "x... .... x... .x..",
+]
+snare = [".... .... x... ....", ".... .... x... ....", ".... .... x... ..x.", ".... .... x... ...."]
+clap = [".... .... x... ....", ".... .... .... ....", ".... .... x... ....", ".... .... .... ...."]
+hat = [
+    "x..x ..x. x... x.x.",
+    "x.x. x.x. x.x. x.x.",
+    "x..x ..x. x..x ..x.",
+    "x.xx x.x. x.xx x.x.",
+    "x.x. ..x. x... x.x.",
+    "..x. ..x. ..x. ..x.",
+    "x..x ..x. x... x.x.",
+    "x.x. xxx. x.x. xxx.",
+]
+open_hat = [".... .... .... ....", ".... .... .... ..x.", ".... ..x. .... ....", ".... .... ..x. ...."]
+perc = [
+    ".... .x.. .x.. ....",
+    "..x. .... .... ...x",
+    ".x.x .... .x.x ....",
+    ".... .... ..x. .x..",
+    ".... x..x .... ....",
+    ".... x... .x.. ..x.",
+    "...x .... ...x ....",
+    ".x.. .x.. .... x...",
+]
+
+[drums.variation]
+perc_ghost_steps = ".... .... .... ...."
+hat_ghost_steps = ".... .... .... ...."
+ghost_pct = 0
+drop_pct = 0
+fill_end_pct = 0
+fill_any_pct = 0
+sibling_pct = 0
+new_main_pct = 0
+pair_kick_out = ".... .... .... ...."
+kick_out_fill_pct = 0
+
+[bass]
+root_steps = "x... .... x... .x.."
+riff = { steps = "x..x .... x..x ....", notes = [0, 1, 0, 6] }
+bank_snap = "scale"
+# holds and space
+changes = { thin = 2, hold = 4, lift = 1, pickup = 1, shift = 1, rest = 3 }
+fall_s = 0.0
+drone = { chance_pct = 0, most_bars = 0 }
+layers = { sub_db = 9, top_db = 8, sine_drive = 1.0, sine_h2_pct = 15, top_lowcut_hz = 150 }
+roles = { ghosts = 1, restrikes = 3, level_spread_db = 10, cutoff_spread_oct = 1.5 }
+phrase_end = { up = 3, dive = 3, sub_out = 2, chance_pct = 70 }
+arrangement = { lead_parts = ["a", "b", "c"], lead_pct = 70, strike_parts = ["a", "b", "c"], strike_pct = 75 }
+width_pct = 0
+bus = { clip_db = 2, hard_pct = 0, out_db = 0 }
+
+[bass.bank]
+# the riff (root, flat second, root, tritone) and its cut-downs, three hits holding: the riff; the first three held; the
+# root twice and the tritone held; the riff with a push on 14
+home = [
+    { steps = "x..x .... x..x ....", notes = [0, 1, 0, 6] },
+    { steps = "x..x .... x... ....", notes = [0, 1, 0] },
+    { steps = "x... .... x..x ....", notes = [0, 0, 6] },
+    { steps = "x..x .... x..x .x..", notes = [0, 1, 0, 6, 1] },
+]
+# the answer: long notes and space (the sub 85 % of the track, held up to 19 sixteenths): the root a bar; the root and
+# the flat second a half bar each; the root and the note below on the and of 2; the root three beats and the tritone
+answer = [
+    { steps = "x... .... .... ....", notes = [0] },
+    { steps = "x... .... x... ....", notes = [0, 1] },
+    { steps = "x... ..x. .... ....", notes = [0, -2] },
+    { steps = "x... .... .... x...", notes = [0, 6] },
+]
+# the turnarounds: eighths climbing to the tritone; the flat second held a bar (the dread note); quarters; the flat
+# second stuttered
+turn = [
+    { steps = "x... .... x.x. x.x.", notes = [0, 0, 1, 1, 6] },
+    { steps = "x... .... .... ....", notes = [1] },
+    { steps = "x... x... x... x...", notes = [0, 1, 0, 6] },
+    { steps = "x... .... xxxx ....", notes = [0, 1, 1, 1, 1] },
+]
+
+[bass.loudness_db]
+Saws = 0
+Warm = 3
+Grit = -1
+Dirty = 0
+Reese = -2
+Pulse = -1
+FM = 2
+Organ = -2
+Rumble = 2
+Sub = 3
+Square = -2
+Hoover = -2
+Fifths = -2
+Metal = 2
+Sync = -2
+Bright = -3
+Wub = 1
+Bite = 2
+Tine = 2
+Clang = 2
+Gnarl = -5
+Wide = 0
+Power = -1
+Void = 3
+Boil = -7
+Marsh = 0
+Tar = 1
+Shiver = 1
+Chasm = 1
+Wail = -3
+
+# home: each beat its own shape: a rise, a dip twice, a gate, a fall. The answer: the top slower and held, half-note
+# sines, a fall on every beat, gated eighths into a slow rise. The turns: a rise, a gate, a fall and a rise; falls into a
+# sixteenth gate. Fast wobble (triplets, sixteenths) is an accent at a phrase's end, not the groove: the second turn's
+# last beats and a rare lift (the fast bars only rarely)
+[bass.motion]
+home = [
+    ["rise 1/4", "dip 1/8", "gate 1/4", "fall 1/8"],
+    ["rise 1/4", "dip 1/8", "gate 1/4", "fall 1/4"],
+    ["rise 1/4", "dip 1/8", "dip 1/4", "gate 1/8"],
+]
+answer = [
+    ["sine 1/2", "sine 1/2", "tri 1/4", "fall 1/2"],
+    ["fall 1/4", "fall 1/4", "fall 1/8", "fall 1/4"],
+    ["gate 1/8", "gate 1/8", "rise 1/2", "rise 1/2"],
+]
+turn = [["rise 1/8", "gate 1/4", "fall 1/8", "rise 1/4"], ["fall 1/8", "fall 1/8t", "gate 1/8", "gate 1/16"]]
+lift = { end = 15, any = 0, oct = 16, res = 55, code = 4 }
+
+[bass.sub_motion]
+home = [
+    ["pulse 1/8", "pulse 1/8", "pulse 1/8", "pulse 1/16"],
+    ["pulse 1/8", "pulse 1/16", "pulse 1/8", "fade 1/4"],
+    ["dive 1/8", "pulse 1/8", "pulse 1/8", "pulse 1/4"],
+]
+answer = [["pulse 1/16", "pulse 1/16", "pulse 1/8", "pulse 1/8"], ["pulse 1/4", "pulse 1/8", "hold", "pulse 1/16"]]
+turn = [["pulse 1/8", "pulse 1/16", "fade 1/2", "hold"]]
+depths = { dive_st = 2.0, fade_db = 6, pulse_db = 9 }
+
+[lead]
+expansion = { mode = "lock", follow_pct = 100, res_pct = 60, lock_pct = 0 }
+# the riff thinned, shifted, up an octave
+answers = { octave = 2, fifth = 2, third = 1, mirror = 1, reverse = 0, rotate = 2, sparse = 3, accents = 2 }
+lengths = [8, 16]
+
+[pluck]
+rate = "1/8"
+width_pct = 100
+dynamics = { phrase = 0, head = -1, half = -2, beat = -3, eighth = -5, sixteenth = -6, ghost = -12, ghost_pct = 5 }
+articulation = { open = 40, mute = 15, twice = 0 }
+
+[pad]
+stab_steps = "x... .... .... ...."
+
+[arrangement]
+breakdown = { kick = 0, hat = 1, build_bars = 4, pad_rise = 60, dub = 0 }
+moves = { builds = ["sub_out", "sweep", "call", "close"], drops = ["slam", "dropout", "half", "new_bass"] }
+
+# B without the pad
+[arrangement.parts]
+intro = { out = ["kick", "snare", "lead", "pluck"], pattern = "keep" }
+a = { out = [], pattern = 0 }
+b = { out = ["pad"], pattern = 1 }
+c = { out = ["hats", "lead", "pad", "pluck"], pattern = 4 }
+outro = { out = ["snare", "bass", "lead", "pluck"], pattern = "keep" }
+
+[space]
+latched = ["pump"]
+echo_times = ["1/4", "3/8"]
+reverb_types = ["plate", "gated"]
+pan_pct = {}
+
+[space.fx]
+wow = "default"
+flutter = "default"
+tape_drive = "default"
+dull = "default"
+vinyl = "default"
+crackle = "default"
+hiss = "default"
+tone = "default"
+pump_depth = 50
+pump_release = 58
+pump_every = 0
+pump_target = 80
+
+[roam]
+BRIGHT = [9, 39]
+DETUNE = [25, 55]
+PE_ATK = [47, 77]
+PE_HOLD = [20, 50]
+PE_REL = [57, 87]
+PL_DEPTH = [9, 39]
+PL_RATE = [2, 7]
+MOTION = [30, 60]
+DR_CUT = [31, 61]
+DR_RES = [54, 78]
+DE_DEC = [40, 70]
+BL_LEN = [55, 85]
+BL_MOVE = [0, 12]
+BL_GLIDE = [0, 22]
+AC_CUT = [15, 45]
+AC_DENS = [0, 55]
+AC_RES = [58, 82]
+AC_ENV = [43, 73]
+AC_DEC = [21, 51]
+AC_SLIDE = [15, 45]
+CM_DENS = [0, 55]
+CM_DEC = [25, 55]
+CM_VU = [0, 80]
+CM_MOTIF = [0, 80]
+CM_LEAP = [0, 80]
+DRIVE = [32, 86]
+LK_KICK = [0, 60]
+LK_SNARE = [0, 60]
+LK_HAT = [0, 60]
+SWING = [0, 8]
+GHOST = [12, 36]
+HUMAN = [0, 12]
+DR_GEN = [5, 25]
+REVERB = [8, 56]
+ECHO = [4, 54]
+SIZE = [55, 85]
+SEND = [30, 70]
+SEND1 = [30, 70]
+SEND2 = [30, 70]
+SEND3 = [30, 70]
+SEND4 = [30, 70]
+PAN = [40, 60]
+PAN1 = [50, 50]
+PAN2 = [32, 68]
+PAN3 = [28, 72]
+PAN4 = [50, 50]
+
+[[piece]]
+title = "chew the beam"
+note = "home: F# dorian dub, the gnarl riff, no pluck"
+tempo = 142
+key = "F#"
+mode = "dorian"
+chord = "dub"
+pad_sound = "Abyss"
+bass_sound = "Gnarl"
+lead_sound = "Sync"
+pluck_sound = "SLD MOAN"
+kick_kit = "Dread"
+snare_kit = "Dread"
+hat_kit = "Dread"
+perc_kit = "Neuro"
+bass_line = "riff"
+pad_level = 48
+lead_level = 41
+bass_level = 94
+drive = 62
+reverb = 30
+echo = 32
+lead_density = 28
+pluck_density = 0
+evolve = 50
+
+[[piece]]
+title = "boiler milk"
+note = "a clean held sub, the shiver top doing all the moving, F phrygian fourths"
+tempo = 140
+key = "F"
+mode = "phrygian"
+chord = "fourths"
+pad_sound = "Frost"
+bass_sound = "Shiver"
+lead_sound = "Pluck"
+pluck_sound = "MOLD WIND"
+kick_kit = "Ritual"
+snare_kit = "Neuro"
+hat_kit = "Cathode"
+perc_kit = "Void"
+bass_line = "hold"
+pad_level = 35
+lead_level = 0
+bass_level = 66
+drive = 44
+reverb = 26
+echo = 22
+lead_density = 0
+pluck_density = 14
+evolve = 46
+
+[[piece]]
+title = "gravity rash"
+note = "the bite on the pushed kicks, gaps between, G aeolian sus, grave hum"
+tempo = 141
+key = "G"
+mode = "aeolian"
+chord = "sus"
+pad_sound = "Gloam"
+bass_sound = "Bite"
+lead_sound = "Toll"
+pluck_sound = "GRAVE HUM"
+kick_kit = "Nave"
+snare_kit = "Crush"
+hat_kit = "Crush"
+perc_kit = "Void"
+bass_line = "kick"
+pad_level = 52
+lead_level = 0
+bass_level = 90
+drive = 56
+reverb = 34
+echo = 38
+lead_density = 0
+pluck_density = 22
+evolve = 52
+
+[[piece]]
+title = "rust has a pulse"
+note = "the foundry: one kick a bar, scrap and anvil metal, clang on the root rhythm, iron bass"
+tempo = 141
+key = "D#"
+mode = "harm min"
+chord = "fourths"
+pad_sound = "Toll"
+bass_sound = "Clang"
+lead_sound = "Toll"
+pluck_sound = "IRON BASS"
+kick_kit = "Anvil"
+snare_kit = "Scrap"
+hat_kit = "Scrap"
+perc_kit = "Anvil"
+bass_line = "root"
+pad_level = 100
+lead_level = 36
+bass_level = 100
+drive = 70
+reverb = 32
+echo = 28
+lead_density = 24
+pluck_density = 20
+evolve = 54
+
+[[piece]]
+title = "basement lung"
+note = "the sparse one, the marsh sub held long, the snare the impact, D phrygian, the room"
+tempo = 138
+key = "D"
+mode = "phrygian"
+chord = "dub"
+pad_sound = "Mourn"
+bass_sound = "Marsh"
+lead_sound = "Thorn"
+pluck_sound = "FUNRL STR"
+kick_kit = "Rumble"
+snare_kit = "Dread"
+hat_kit = "Ritual"
+perc_kit = "Void"
+bass_line = "hold"
+pad_level = 65
+lead_level = 0
+bass_level = 66
+drive = 46
+reverb = 44
+echo = 42
+lead_density = 0
+pluck_density = 16
+evolve = 36
+
+[[piece]]
+title = "jaw furnace"
+note = "the drive, the dirty riff over steady eighths, venom acid, G# phrygian, dry"
+tempo = 142
+key = "G#"
+mode = "phrygian"
+chord = "triads"
+pad_sound = "Frost"
+bass_sound = "Dirty"
+lead_sound = "Venom"
+pluck_sound = "DREAD GUT"
+kick_kit = "Cathode"
+snare_kit = "Crush"
+hat_kit = "Crush"
+perc_kit = "Neuro"
+bass_line = "riff"
+pad_level = 35
+lead_level = 44
+bass_level = 96
+drive = 74
+reverb = 18
+echo = 16
+lead_density = 34
+pluck_density = 12
+evolve = 58
+
+[[piece]]
+title = "bone tariff"
+note = "the drummer: the busiest perc, skins and anvil, clang on the kicks, E aeolian, little else"
+tempo = 140
+key = "E"
+mode = "aeolian"
+chord = "dub"
+pad_sound = "Abyss"
+bass_sound = "Clang"
+lead_sound = "Pluck"
+pluck_sound = "DOOM TUB"
+kick_kit = "Ritual"
+snare_kit = "Neuro"
+hat_kit = "Ritual"
+perc_kit = "Anvil"
+bass_line = "kick"
+pad_level = 30
+lead_level = 0
+bass_level = 98
+drive = 64
+reverb = 24
+echo = 30
+lead_density = 0
+pluck_density = 10
+evolve = 60
+
+[[piece]]
+title = "the wall is meat"
+note = "the driven acid as the guitar riff over a planted power sub, drive gtr"
+tempo = 139
+key = "A"
+mode = "aeolian"
+chord = "sus"
+pad_sound = "Gloam"
+bass_sound = "Power"
+lead_sound = "Driven"
+pluck_sound = "DRIVE GTR"
+kick_kit = "Tomb"
+snare_kit = "Scrap"
+hat_kit = "Anvil"
+perc_kit = "Neuro"
+bass_line = "hold"
+pad_level = 39
+lead_level = 36
+bass_level = 70
+drive = 66
+reverb = 26
+echo = 24
+lead_density = 40
+pluck_density = 30
+evolve = 56
+
+[[piece]]
+title = "slag baptism"
+note = "the choir: choir pad and sld moan up front, B locrian sevenths, reese low under"
+tempo = 138
+key = "B"
+mode = "locrian"
+chord = "7ths"
+pad_sound = "Choir"
+bass_sound = "Reese"
+lead_sound = "Driven"
+pluck_sound = "SLD MOAN"
+kick_kit = "Coffin"
+snare_kit = "Tomb"
+hat_kit = "Dread"
+perc_kit = "Void"
+bass_line = "root"
+pad_level = 87
+lead_level = 0
+bass_level = 84
+drive = 48
+reverb = 46
+echo = 40
+lead_density = 0
+pluck_density = 40
+evolve = 44
+
+[[piece]]
+title = "the weight looked back"
+note = "the one that develops most, A# locrian, shiver riff, sync acid"
+tempo = 139
+key = "A#"
+mode = "locrian"
+chord = "fourths"
+pad_sound = "Mourn"
+bass_sound = "Shiver"
+lead_sound = "Sync"
+pluck_sound = "SHARD BAR"
+kick_kit = "Nave"
+snare_kit = "Tomb"
+hat_kit = "Anvil"
+perc_kit = "Anvil"
+bass_line = "riff"
+pad_level = 57
+lead_level = 45
+bass_level = 94
+drive = 58
+reverb = 36
+echo = 36
+lead_density = 30
+pluck_density = 24
+evolve = 72

@@ -1,0 +1,18 @@
+# The tree of seeds: every random stream from root 5, from the power-on. tests/root_check.sh runs this twice (the renders and
+# FLIP's landing are the same), with root 6 (they differ) and with FLIP tapped 10 ms later (the same render before it, another
+# stir, another FLIP).
+seed 0
+root 5
+reboot
+wait 2000
+wav play.wav
+wait 8000
+wavstop
+wait 1500 # before FLIP
+tapkey b10
+wait 3000
+expect dice 1
+expect flipsig >-1
+wav flip.wav
+wait 8000
+wavstop

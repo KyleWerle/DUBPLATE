@@ -1,0 +1,60 @@
+# SAVE stores what plays: a refilled slot and pattern 1's rolled top are stored as heard, never the patterns from before. The climb mark
+# lights for them; after the save they are the piece's own, and they come back after a power cycle. (Seed 0, one piece, the auto-DJ's
+# 8-bar grooves.)
+seed 0
+wait 1500
+adv 1
+setui 0 0
+# pattern 2, then pattern 3: the drums leave pattern 2 and it is refilled
+press SEQ
+wait 500
+release SEQ
+expect view 33
+press SEL
+tapkey w1
+release SEL
+wait 4000
+press SEL
+tapkey w2
+release SEL
+wait 4000
+expect par48 2
+expect rolled 2
+# pattern 1 again, and the auto-DJ: the second round rolls its top
+press SEL
+tapkey w0
+release SEL
+tap HOME
+wait 300
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+spin K1 1
+wait 50
+expect djon 1
+until djphase 1 30000
+until djphase 0 30000
+expect rolled 7
+expect far >0
+expect slotdiff0 >0
+expect slotdiff1 >0
+# Global, SAVE: the slots as they play
+tap GLO
+expect view 31
+patmark
+tap SAVE
+wait 300
+expect saved 1
+expect rolled 0
+expect slotdiff 0
+expect markdiff 0
+expect far 0
+wait 4000
+expect dirty 0
+seed 0
+reboot
+wait 3000
+expect playing 1
+expect markdiff 0
+expect far 0

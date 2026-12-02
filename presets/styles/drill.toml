@@ -1,0 +1,609 @@
+# Chicago and modern drill at 140-145: the hats and perc bounce (3+3+2 twice a bar), the snare on 3 with a late hit,
+# sparse kicks, and the 808 on its own line (the style's bank: held notes, slides, rests), driven so it reads on a small
+# speaker. A dark minor loop on the pluck, wide, repeats under it with the pad. Each piece is one place in the style,
+# and its slot matches its role: the piece's drum patterns come from its index (en_piece_pats_g), so the bare slot holds
+# the held 808, the busiest the urgency. The 808 levels are set by sound (the sines, Sub and Void, render loudest); the
+# pluck's density by role.
+name = "DRILL"
+index = 5
+letter = "D"
+knob = 5
+drumless = false
+about = "Chicago drill: half-time 140, long sliding 808s on the kicks, ratcheting hats, a hard snare on 3, a dark loop under, 140-145 BPM"
+tempo = [138, 144]
+
+[base]
+CH_LOOP = 1
+BL_LEN = 30
+BL_MOVE = 30
+BL_GLIDE = 25
+BASSOCT = -1
+PULSE = 70
+SWING = 0
+NOISE = 0
+GHOST = 10
+HUMAN = 2
+BRIGHT = 30
+DETUNE = 45
+PE_ATK = 70
+PE_HOLD = 40
+PE_REL = 80
+PL_RATE = 4
+PL_DEPTH = 20
+PL_CHO = 60
+DR_CUT = 34
+DR_RES = 20
+DL_RATE = 0
+DL_DEPTH = 0
+DL_SHAPE = 0
+DL_DEST = 0
+AC_CUT = 30
+AC_RES = 30
+AC_ENV = 30
+AC_DEC = 30
+AC_OCT = 0
+ECHO = 12
+ETIME = 3
+RV_TYPE = 2
+RV_X = 30
+RV_DAMP = 60
+RV_PRE = 40
+MOTION = 40
+EVOLVE = 50
+CM_LVL = 48
+CM_OCT = 0
+CM_MOTIF = 85
+CM_VU = 60
+CM_DEC = 50
+MC_RATIO = 2
+MC_THR = 14
+MC_MAKE = 35
+LV_KICK = 100
+LV_SNARE = 88
+LV_CLAP = 40
+LV_HAT = 72
+LV_OPEN_HAT = 30
+LV_PERC = 36
+DE_KICK = 25
+
+[pools]
+pluck = [
+    "VOID BELL",
+    "GLS TOLL",
+    "HOLLOW BL",
+    "ASH PIANO",
+    "DARK PIZZ",
+    "SUB PULSE",
+    "IRON BASS",
+    "DREAD GUT",
+    "MUTE KEYS",
+    "DEAD KAL",
+    "MARIMBULA",
+]
+pad = ["Strings", "Eclipse", "Mourn", "Frost", "Rot"]
+bass = ["Sub", "Fifths", "Bite", "Clang", "Void", "Shiver"]
+bass_never = []
+lead = ["Saw", "Sync", "Clav", "Raze"]
+kick = ["Pound", "Ritual", "Machine", "Tomb", "Static", "Cathode"]
+# crisp and short
+snare = ["Crush", "Slam", "Machine", "Neuro", "Cathode"]
+hat = ["Nave", "Marrow", "Cathode", "Scrap"]
+perc = ["Pound", "Nave", "Dread", "Scrap", "Cathode", "Neuro"]
+kin = ["HEAVY", "FOOTWORK"]
+
+# a dark loop round home: i-VI, i-iv, now and then on to the raised dominant; four bars a chord, and home holds for
+# another four most times (the references' 808 sits on the key's root for 44-65 % of its notes; the 808 follows the
+# root)
+[chords]
+tonic = 5
+cadence_every = 4
+cadence_to = 4
+back = 0
+bars = 4
+raised_dominant = 1
+moves = [[0, 5, 7], [5, 0, 6], [5, 4, 3], [4, 0, 9], [0, 3, 5], [3, 0, 6], [3, 4, 2]]
+stay_pct = 60
+
+[drums]
+ghost_snare = ".... .x.. .... ...."
+# none in the 808's space
+ghost_kick = ".... .... .... ...."
+step_mods = ["accent_one", "soft_offhat", "drill_hats"]
+kick_accent = { phrase_pct = "kit", arrive = 0, pair_pct = 90, loose_ms = 0, intro_pct = 0 }
+duck = { depth_pct = 100, release_ms = 0 }
+bus = { punch_db = 3, body_db = -2, clip_db = 7, hard_pct = 20, out_db = 0 }
+perc_bars = { all = 60, all_but_2nd = 40, 1st_3rd = 0, 2nd_4th = 0, 4th = 0, ghost_pct = 40 }
+roam_lanes = ["hat", "open_hat", "perc"]
+mix_fader = ["kick", "hats", "snare", "perc"]
+late_ms = { kick = 0, snare = 0, hat = 0, perc = 0 }
+
+[drums.patterns]
+kick = [
+    "x... ..x. .... ....",
+    "x... ..x. x... ..x.",
+    "x... .... .... x...",
+    "x..x .... x..x ....",
+    "x... .... ..x. ..x.",
+    "x..x ..x. .... ..x.",
+    "x..x ..x. ...x ....",
+    "x... ..xx .... ..x.",
+]
+snare = [".... .... x... ..x.", ".... .... x... ....", ".... .... x..x ....", ".... .... x... x..."]
+clap = [".... .... x... ....", ".... .... .... ....", ".... .... x... ....", ".... .... .... ...."]
+hat = [
+    "x..x ..x. x..x ..x.",
+    "x..x .xx. x..x ..x.",
+    "x..x ..x. x.xx ..x.",
+    "x..x ..x. x.xx .xxx",
+    "x..x ..x. x..x x...",
+    "x..x ..x. x..x ..xx",
+    "x..x .... x..x ....",
+    "x.x. x.x. x..x ..x.",
+]
+open_hat = [".... .... .... ....", ".... .... .... ....", ".... .... .... ....", ".... .... .... ..x."]
+perc = [
+    ".... .... .... ....",
+    "...x .... ...x ....",
+    ".... .... .... ....",
+    ".... .... .... ..x.",
+    ".... ..x. .... ....",
+    ".... .... ...x ....",
+    ".... .... .... ....",
+    ".... ..x. .... ..x.",
+]
+
+# ghost hats on the ratchet steps roll now and then; the kick out for a bar (the silence is the hit); a fill ends most
+# phrases
+[drums.variation]
+perc_ghost_steps = "...x .... ...x ...."
+hat_ghost_steps = ".... .x.. ..x. .x.x"
+ghost_pct = 12
+drop_pct = 10
+fill_end_pct = 40
+fill_any_pct = 6
+sibling_pct = 30
+new_main_pct = 40
+pair_kick_out = ".... .... .... ...."
+kick_out_fill_pct = 35
+
+[bass]
+root_steps = "x... ...x ..x. ...."
+riff = { steps = "x... ...x ..x. ....", notes = [0, 0, 12, -2] }
+bank_snap = "scale"
+# rests, octave slides, holds
+changes = { thin = 1, hold = 2, lift = 2, pickup = 0, shift = 1, rest = 3 }
+fall_s = 2.5
+drone = { chance_pct = 0, most_bars = 0 }
+# the 808's driven body over a lighter clean sub
+layers = { sub_db = 0, top_db = 0, sine_drive = 5.5, sine_h2_pct = 80, top_lowcut_hz = 150 }
+roles = { ghosts = 0, restrikes = 0, level_spread_db = 4, cutoff_spread_oct = 0.0 }
+# the 808 dives
+phrase_end = { up = 1, dive = 4, sub_out = 2, chance_pct = 60 }
+arrangement = { lead_parts = ["a", "b", "c"], lead_pct = 50, strike_parts = [], strike_pct = 0 }
+width_pct = 0
+bus = { clip_db = 17, hard_pct = 0, out_db = 0 }
+sub_motion = {}
+
+[bass.bank]
+# the 808 cut loose from the kick (the references: 2-4 notes a bar, the root 44-65 % of them, silent 57-67 % of the
+# time); a note straight after another slides into it (Glide): the root twice, short; the root sliding up to the minor
+# third and out; the root, then again sliding down to the note below; the root and a pickup on 15 into the next bar
+home = [
+    { steps = "x..x ..x. .x.. ....", notes = [0, "-", 0, "-"] },
+    { steps = "x... x..x .... ....", notes = [0, 3, "-"] },
+    { steps = "x..x .... ..x. x.x.", notes = [0, "-", 0, -2, "-"] },
+    { steps = "x... x... .... ..x.", notes = [0, "-", 0] },
+]
+# the answer: the root sliding up the octave and out; the root, a gap, the fifth below; the root held to the snare, the
+# third late; three short stabs of the root
+answer = [
+    { steps = "x... x..x .... ....", notes = [0, 12, "-"] },
+    { steps = "x..x ..x. ..x. ....", notes = [0, "-", -5, "-"] },
+    { steps = "x... .x.. ...x ..x.", notes = [0, "-", 3, "-"] },
+    { steps = "x.xx .x.. .... x.x.", notes = [0, "-", 0, "-", 0, "-"] },
+]
+# the turnarounds take the 808 away before the bar to come: a stab and a silent bar; a silent bar; the root sliding up
+# the octave on the snare and out; the root sliding down to the fifth below and out
+turn = [
+    { steps = "x... x... .... ....", notes = [0, "-"] },
+    { steps = "x... .... .... ....", notes = ["-"] },
+    { steps = "x... x... x... ....", notes = [0, 12, "-"] },
+    { steps = "x... .x.. .x.. ....", notes = [0, -5, "-"] },
+]
+
+[bass.loudness_db]
+Saws = 1
+Warm = 4
+Grit = -1
+Dirty = 1
+Reese = -1
+Pulse = 0
+FM = 2
+Organ = 0
+Rumble = 4
+Sub = 4
+Square = -1
+Hoover = -1
+Fifths = 0
+Metal = 2
+Sync = -1
+Bright = -3
+Wub = 2
+Bite = 1
+Tine = -1
+Clang = -2
+Gnarl = -5
+Wide = 1
+Power = 0
+Void = 6
+Boil = -7
+Marsh = 1
+Tar = 2
+Shiver = -2
+Chasm = 2
+Wail = -3
+
+# the 808 does not wobble; a lift now and then grinds it
+[bass.motion]
+home = [["knob", "knob", "knob", "knob"]]
+answer = []
+turn = [["knob", "knob", "knob", "knob"]]
+lift = { end = 25, any = 0, oct = 6, res = 10, code = 0 }
+
+[lead]
+expansion = { mode = "lock", follow_pct = 50, res_pct = 70, lock_pct = 0 }
+answers = { octave = 1, fifth = 0, third = 0, mirror = 0, reverse = 0, rotate = 2, sparse = 2, accents = 1 }
+lengths = [8, 16]
+
+[pluck]
+rate = "3/16"
+width_pct = 170
+# an even loop
+dynamics = { phrase = 0, head = -1, half = -2, beat = -2, eighth = -3, sixteenth = -4, ghost = -10, ghost_pct = 6 }
+articulation = { open = 25, mute = 35, twice = 12 }
+
+[pad]
+stab_steps = "x... .... x... ...."
+
+[arrangement]
+breakdown = { kick = 0, hat = 1, build_bars = 2, pad_rise = 40, dub = 0 }
+moves = { builds = ["sub_out", "stutter", "call"], drops = ["dropout", "tapestop", "new_bass"] }
+
+# C is the 808 and the kick
+[arrangement.parts]
+intro = { out = ["kick", "snare", "lead", "pluck"], pattern = "keep" }
+a = { out = [], pattern = 0 }
+b = { out = [], pattern = 1 }
+c = { out = ["hats"], pattern = 2 }
+outro = { out = ["snare", "bass", "lead", "pluck"], pattern = "keep" }
+
+[space]
+latched = []
+echo_times = ["3/16", "3/8"]
+reverb_types = ["plate", "gated"]
+pan_pct = {}
+
+[space.fx]
+wow = "default"
+flutter = "default"
+tape_drive = "default"
+dull = "default"
+vinyl = "default"
+crackle = "default"
+hiss = "default"
+tone = "default"
+pump_depth = "default"
+pump_release = "default"
+pump_every = "default"
+pump_target = "default"
+
+# the pad: detuned wide
+# the bass: short Length (the figures hold the notes), slides of 70-170 ms
+# the pluck: a loop that repeats, few leaps
+[roam]
+BRIGHT = [15, 45]
+DETUNE = [32, 60]
+PE_ATK = [55, 85]
+PE_HOLD = [25, 55]
+PE_REL = [65, 95]
+PL_DEPTH = [5, 35]
+PL_RATE = [2, 7]
+MOTION = [25, 55]
+DR_CUT = [30, 54]
+DR_RES = [8, 32]
+DE_DEC = [40, 70]
+BL_LEN = [20, 45]
+BL_MOVE = [22, 38]
+BL_GLIDE = [15, 40]
+AC_CUT = [20, 50]
+AC_DENS = [0, 55]
+AC_RES = [18, 42]
+AC_ENV = [15, 45]
+AC_DEC = [15, 45]
+AC_SLIDE = [15, 45]
+CM_DENS = [8, 40]
+CM_DEC = [35, 65]
+CM_VU = [40, 90]
+CM_MOTIF = [65, 95]
+CM_LEAP = [0, 40]
+DRIVE = [44, 90]
+LK_KICK = [0, 60]
+LK_SNARE = [0, 60]
+LK_HAT = [0, 60]
+SWING = [0, 4]
+GHOST = [0, 22]
+HUMAN = [0, 10]
+DR_GEN = [15, 40]
+REVERB = [2, 42]
+ECHO = [0, 34]
+SIZE = [55, 85]
+SEND = [35, 60]
+SEND1 = [35, 60]
+SEND2 = [35, 60]
+SEND3 = [35, 60]
+SEND4 = [35, 60]
+PAN = [40, 60]
+PAN1 = [50, 50]
+PAN2 = [32, 68]
+PAN3 = [28, 72]
+PAN4 = [50, 50]
+
+[[piece]]
+title = "the block folds"
+note = "home: the bounce and the 808's line, C# harmonic minor, Sub, a void bell loop, strings far under"
+tempo = 142
+key = "C#"
+mode = "harm min"
+chord = "triads"
+pad_sound = "Strings"
+bass_sound = "Sub"
+lead_sound = "Saw"
+pluck_sound = "VOID BELL"
+kick_kit = "Pound"
+snare_kit = "Slam"
+hat_kit = "Cathode"
+perc_kit = "Pound"
+bass_line = "riff"
+pad_level = 20
+lead_level = 0
+bass_level = 59
+drive = 68
+reverb = 18
+echo = 10
+lead_density = 0
+pluck_density = 50
+evolve = 50
+
+[[piece]]
+title = "cold start ritual"
+note = "the dread: D locrian fourths, Void against four kicks, a dark pizzicato loop"
+tempo = 140
+key = "D"
+mode = "locrian"
+chord = "fourths"
+pad_sound = "Mourn"
+bass_sound = "Void"
+lead_sound = "Clav"
+pluck_sound = "DARK PIZZ"
+kick_kit = "Tomb"
+snare_kit = "Crush"
+hat_kit = "Scrap"
+perc_kit = "Scrap"
+bass_line = "riff"
+pad_level = 23
+lead_level = 0
+bass_level = 66
+drive = 62
+reverb = 26
+echo = 16
+lead_density = 0
+pluck_density = 40
+evolve = 54
+
+[[piece]]
+title = "the curb bent"
+note = "the bounce: Bite growling up the octave, F aeolian sevenths, a marimbula loop, cathode kick"
+tempo = 143
+key = "F"
+mode = "aeolian"
+chord = "7ths"
+pad_sound = "Eclipse"
+bass_sound = "Bite"
+lead_sound = "Raze"
+pluck_sound = "MARIMBULA"
+kick_kit = "Cathode"
+snare_kit = "Neuro"
+hat_kit = "Marrow"
+perc_kit = "Pound"
+bass_line = "riff"
+pad_level = 17
+lead_level = 0
+bass_level = 92
+drive = 66
+reverb = 18
+echo = 12
+lead_density = 0
+pluck_density = 45
+evolve = 52
+
+[[piece]]
+title = "blue exhaust"
+note = "the orchestra: strings up, F# harmonic minor triads, Sub under a low sync line, the busiest bell loop"
+tempo = 141
+key = "F#"
+mode = "harm min"
+chord = "triads"
+pad_sound = "Strings"
+bass_sound = "Sub"
+lead_sound = "Sync"
+pluck_sound = "HOLLOW BL"
+kick_kit = "Pound"
+snare_kit = "Cathode"
+hat_kit = "Marrow"
+perc_kit = "Nave"
+bass_line = "riff"
+pad_level = 48
+lead_level = 32
+bass_level = 62
+drive = 64
+reverb = 26
+echo = 14
+lead_density = 24
+pluck_density = 60
+evolve = 56
+
+[[piece]]
+title = "no tire tracks"
+note = "the sparse one: kicks 0, 10, 14, the Sub sliding across the gaps, E phrygian dub, glass far off, the room"
+tempo = 140
+key = "E"
+mode = "phrygian"
+chord = "dub"
+pad_sound = "Frost"
+bass_sound = "Sub"
+lead_sound = "Saw"
+pluck_sound = "GLS TOLL"
+kick_kit = "Ritual"
+snare_kit = "Neuro"
+hat_kit = "Nave"
+perc_kit = "Nave"
+bass_line = "riff"
+pad_level = 25
+lead_level = 0
+bass_level = 62
+drive = 56
+reverb = 34
+echo = 26
+lead_density = 0
+pluck_density = 35
+evolve = 40
+
+[[piece]]
+title = "cold ignition"
+note = "the grind: machine kit and Clang on the double kick, G phrygian fourths, muted keys, most drive, dry"
+tempo = 142
+key = "G"
+mode = "phrygian"
+chord = "fourths"
+pad_sound = "Rot"
+bass_sound = "Clang"
+lead_sound = "Clav"
+pluck_sound = "MUTE KEYS"
+kick_kit = "Machine"
+snare_kit = "Machine"
+hat_kit = "Scrap"
+perc_kit = "Scrap"
+bass_line = "riff"
+pad_level = 14
+lead_level = 0
+bass_level = 100
+drive = 78
+reverb = 12
+echo = 8
+lead_density = 0
+pluck_density = 35
+evolve = 56
+
+[[piece]]
+title = "trunk winter"
+note = "the held 808: Void under the barest kicks and hats, A aeolian sus, a slow ash piano, stays put"
+tempo = 140
+key = "A"
+mode = "aeolian"
+chord = "sus"
+pad_sound = "Frost"
+bass_sound = "Void"
+lead_sound = "Sync"
+pluck_sound = "ASH PIANO"
+kick_kit = "Ritual"
+snare_kit = "Crush"
+hat_kit = "Nave"
+perc_kit = "Nave"
+bass_line = "riff"
+pad_level = 28
+lead_level = 0
+bass_level = 60
+drive = 60
+reverb = 28
+echo = 20
+lead_density = 0
+pluck_density = 30
+evolve = 44
+
+[[piece]]
+title = "the street moved first"
+note = "the urgency: the busiest slot, 145, a raze answer, G# aeolian, Void, dry"
+tempo = 145
+key = "G#"
+mode = "aeolian"
+chord = "triads"
+pad_sound = "Rot"
+bass_sound = "Void"
+lead_sound = "Raze"
+pluck_sound = "DARK PIZZ"
+kick_kit = "Pound"
+snare_kit = "Slam"
+hat_kit = "Cathode"
+perc_kit = "Dread"
+bass_line = "riff"
+pad_level = 11
+lead_level = 34
+bass_level = 61
+drive = 76
+reverb = 10
+echo = 6
+lead_density = 40
+pluck_density = 45
+evolve = 62
+
+[[piece]]
+title = "snow teeth"
+note = "the hats: every ratchet, no clap, cathode hats, Shiver, A# dorian ninths, a sparse marimbula"
+tempo = 144
+key = "A#"
+mode = "dorian"
+chord = "9ths"
+pad_sound = "Eclipse"
+bass_sound = "Shiver"
+lead_sound = "Sync"
+pluck_sound = "MARIMBULA"
+kick_kit = "Cathode"
+snare_kit = "Machine"
+hat_kit = "Cathode"
+perc_kit = "Dread"
+bass_line = "riff"
+pad_level = 17
+lead_level = 0
+bass_level = 100
+drive = 70
+reverb = 16
+echo = 10
+lead_density = 0
+pluck_density = 35
+evolve = 58
+
+[[piece]]
+title = "ice in the speakers"
+note = "the motif: the plain grid, a narrow saw figure over a void bell loop, B harmonic minor sevenths"
+tempo = 141
+key = "B"
+mode = "harm min"
+chord = "7ths"
+pad_sound = "Mourn"
+bass_sound = "Shiver"
+lead_sound = "Saw"
+pluck_sound = "VOID BELL"
+kick_kit = "Tomb"
+snare_kit = "Cathode"
+hat_kit = "Nave"
+perc_kit = "Pound"
+bass_line = "riff"
+pad_level = 20
+lead_level = 27
+bass_level = 100
+drive = 64
+reverb = 22
+echo = 18
+lead_density = 22
+pluck_density = 55
+evolve = 48

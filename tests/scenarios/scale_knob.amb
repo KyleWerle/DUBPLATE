@@ -1,0 +1,12 @@
+# GLOBAL's second knob is SCALE: it sets the piece's scale (P_MODE, par72) the way ALGORITHM does.
+seed 0
+wait 3000
+tap GLO
+wait 500
+turn K2 -30 20
+wait 300
+expect par72 0
+turn K2 3
+wait 500
+expect par72 3
+shot scale.png

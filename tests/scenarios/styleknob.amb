@@ -1,0 +1,35 @@
+# The Play screen's fourth knob is STYLE: turned while playing, the picker follows and the style locks after 2 s of rest and comes on its 2-bar line. Motion is on Global's fourth knob.
+# The knob walks the styles in its own order (presets/styles: each style's knob: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK,
+# BATTLE, ATMOS, DAYBREAK) and wraps at both ends: two turns right from HEAVY is BATTLE. Stopped, a turn comes at once.
+seed 0
+wait 9000
+expect playing 1
+expect genre 0
+spin K4 1
+wait 50
+expect genre 0
+shot k4_queued.png
+spin K4 1
+wait 50
+shot k4_queued2.png
+until genre 4 10000
+shot k4_landed.png
+tap GLO
+wait 300
+shot global.png
+# stopped, the knob wraps: right from DAYBREAK to ROOTS, left from ROOTS to DAYBREAK
+tap HOME
+wait 300
+expect view 0
+tap PLAY
+wait 300
+expect playing 0
+spin K4 2
+wait 100
+expect genre 8
+spin K4 1
+wait 100
+expect genre 9
+spin K4 -1
+wait 100
+expect genre 8

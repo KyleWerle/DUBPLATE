@@ -1,0 +1,42 @@
+# The two drops: ATMOS blooms (no slam, the tracks coming back one at a time), and a NEW BASS drop takes another bass,
+# which stays on the piece as a FLIP's sound does. Drop moves: 4 BLOOM, 5 NEW BASS.
+splash 3000
+seed 3
+reboot
+wait 5000
+spin K4 -2
+wait 1500
+expect genre 6
+# CHANGE at 0, so only a drop can put a sound on the piece
+tap HOME
+wait 900
+spin K3 -100
+expect par6 0
+tap HOME
+wait 900
+tap SAVE
+wait 100
+tap PLAY
+wait 12000
+# held SAVE: white key 4 the breakdown, then white key 1 (A) out of it by way of the drop
+press SAVE
+tapkey w4
+release SAVE
+wait 6000
+expect sec 1
+expect dropmove 4
+press SAVE
+tapkey w1
+release SAVE
+wait 6000
+expect sec 0
+expect dice 0
+# HEAVY: breakdowns and drops until one brings a new bass
+spin K4 -3
+wait 8000
+expect genre 0
+press SAVE
+tapkey w4
+release SAVE
+wait 5000
+expect sec 1

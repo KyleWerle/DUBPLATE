@@ -1,0 +1,23 @@
+# HOME held opens SETTINGS (key change, saver, lights, genre); the genre knob switches the bank.
+# (fxpage: -1 the menu closed, 0 the keys, 1.. an effect's edit page.)
+seed 0
+wait 3000
+adv 1
+# HOME held: SETTINGS
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+shot settings.png
+# the genre: the Play screen's fourth knob, STYLE (GLO leaves the settings page; HOME goes to the Play screen); playing, it comes on the bar
+tap GLO
+wait 100
+expect view 31
+tap HOME
+wait 100
+expect view 0
+spin K4 1
+until genre 3 10000
+spin K4 -1
+until genre 0 10000

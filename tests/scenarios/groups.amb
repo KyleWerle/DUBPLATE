@@ -1,0 +1,36 @@
+# A section button from another section returns to the page last on there; pressed inside, it goes to the next page.
+wait 3000
+adv 1
+tap ENV
+wait 100
+expect view 1
+tap ENV
+wait 100
+expect view 2
+tap LFO
+wait 100
+expect view 5
+tap ENV
+wait 100
+expect view 2
+tap ENV
+wait 100
+expect view 3
+# the second page (Bass filter), away to EDIT, LFO returns to it
+tap LFO
+tap LFO
+wait 100
+expect view 6
+tap EDIT
+wait 100
+expect view 10
+tap LFO
+wait 100
+expect view 6
+# ARP: the pluck (Pluck, Pluck 2, Deja vu, Pluck steps)
+tap ARP
+wait 100
+expect view 15
+tap ARP
+wait 100
+expect view 16

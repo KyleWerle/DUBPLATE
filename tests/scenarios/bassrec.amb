@@ -1,0 +1,91 @@
+# The bass and the pad recorded. A bass take writes a bar of notes, each from the chord's root and as long as its key was held, and the
+# bass plays that line from then on, following the chords. A pad take writes a chord a bar into the piece's progression (the lowest key
+# held is the chord's degree), starting from the chords just heard, and every part follows it. Both are stored with the piece, and REC
+# held a second gives each back to the composer.
+seed 0
+wait 3000
+expect playing 1
+expect recd 0
+expect progn 0
+# KEYS to the bass, and a take on it: it starts empty, and the bass plays the player's line
+spin K3 -10
+spin K3 3
+expect jamv 3
+tap REC
+wait 50
+expect recparts 8
+expect recd 2
+expect bassline 1
+shot bass_count.png
+wait 4000
+expect rec 5
+expect bassnotes 0
+key w0 down
+wait 400
+key w0 up
+wait 100
+tapkey w4
+wait 300
+tapkey w2
+wait 200
+expect bassnotes >1
+shot bass.png
+# the pad's page: the take goes on there; a pad not yet recorded starts from the chords just heard, as many bars as the chords' Loop (two here)
+tap ENV
+wait 100
+expect jamv 1
+expect progn 2
+shot band_pad.png
+tap HOME
+wait 100
+key w4 down
+wait 2200
+key w4 up
+expect takesteps >2
+shot pad.png
+tap REC
+wait 200
+expect rec 0
+expect recd 6
+expect progn 2
+# the key held over the bar line: both bars are the fifth degree (4)
+expect prog 44
+wait 7000
+expect deg 4
+shot parts_rec.png
+# stored with the piece: after a power cycle the bass line and the progression are back
+tap GLO
+wait 100
+tap SAVE
+wait 4000
+expect saved 1
+seed 0
+reboot
+wait 3000
+expect recd 6
+expect progn 2
+expect bassline 1
+expect bassnotes >1
+# an object written before bass lines (488 bytes) loads with none
+expect recslen 688
+recscut 488
+seed 0
+reboot
+wait 3000
+expect progn 2
+expect bassnotes 0
+# REC held a second on the bass, then on the pad: each the composer's again
+spin K3 -10
+spin K3 3
+press REC
+wait 1200
+release REC
+expect recd 4
+expect bassline 0
+spin K3 -2
+expect jamv 1
+press REC
+wait 1200
+release REC
+expect recd 0
+expect progn 0

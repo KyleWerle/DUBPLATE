@@ -1,0 +1,8 @@
+# The bass's phrase end (bass v2): on the last beat of a 4-bar phrase HEAVY's bass goes up, dives, takes its sub out or speeds
+# its wobble, seven phrases in ten. Forty seconds of the first piece: several phrase ends, at least one gesture.
+seed 0
+wait 3000
+expect genre 0
+expect playing 1
+wait 40000
+expect blends >0

@@ -1,0 +1,44 @@
+# The drum slots' rolling window. When the drums leave a slot, the slot is filled anew: its kick, snare and clap from one written pairing
+# of the style, its hats, open hat and perc each one of the style's own figures or (by the piece's Generated share) drawn on its weights.
+# Never the core groove (pattern 1), never a slot edited in the sequencer. SAVE stores the slots as they play, so the climb mark counts a refill.
+seed 0
+wait 3000
+expect playing 1
+# the generator makes figures the style never wrote, on its weights
+expect rollgen >20
+# GHOST, its first piece: the bottom of its range (10 to 35 %)
+pick 2 0
+wait 3000
+expect par89 10
+expect rolled 0
+# the sequencer: pattern 2, then pattern 3; the drums leave pattern 2 and it is refilled
+press SEQ
+wait 500
+release SEQ
+expect view 33
+press SEL
+tapkey w1
+release SEL
+wait 4000
+expect par48 1
+expect rolled 0
+press SEL
+tapkey w2
+release SEL
+wait 4000
+expect par48 2
+expect rolled 2
+expect rolldiff >0
+# the climb mark lights for the pattern chosen and the refill: SAVE would store both (two segments)
+expect far 2
+# a step toggled in pattern 3 keeps it: the drums leave it, and it stays as edited
+tapkey w5
+wait 100
+expect kept 4
+press SEL
+tapkey w1
+release SEL
+wait 4000
+expect par48 1
+expect rolled 2
+expect kept 4

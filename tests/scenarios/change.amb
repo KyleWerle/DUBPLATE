@@ -1,0 +1,72 @@
+# CHANGE (PERFORM's third knob, the piece's Evolve): on every turn of the auto-DJ's plan, FLIP's kind of changes, as many as
+# the amount says. At 100 with 8-bar grooves the turns soon put something on the piece (dice); a new piece starts clean,
+# and at 0 its turns change nothing. A frozen acid (Acid steps, Frozen) is the player's alone: FLIP leaves its sound and
+# line as they are.
+seed 4
+wait 3000
+adv 1
+tap HOME
+wait 900
+expect view 34
+spin K3 -100
+spin K3 100
+expect par6 100
+spin K2 -4
+expect djlen 0
+spin K1 1
+expect djon 1
+expect dice 0
+# what CHANGE sits out and rolls comes back at the next turn (before CHANGE's own first turn; a style with drums to roll)
+expect chback 0
+wait 60000
+expect dice 1
+shot change_on.png
+# another style (Play's STYLE knob): it arrives clean and its intro is no turn; CHANGE at 0. ATMOS, since it never drops (a
+# drop's NEW BASS marks the piece as a turn does)
+tap HOME
+wait 100
+expect view 0
+spin K4 3
+until genre 6 20000
+wait 500
+expect dice 0
+tap HOME
+wait 900
+expect view 34
+spin K3 -100
+expect par6 0
+wait 60000
+expect dice 0
+# the acid frozen: FLIP, three taps at a time, four times over, never touches its sound
+tap EDIT
+tap EDIT
+tap EDIT
+tap EDIT
+tap EDIT
+wait 100
+expect view 14
+spin K4 1
+expect par173 1
+tap HOME
+wait 100
+expect view 0
+expect wovr6 -1
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+tapkey 25
+tapkey 25
+tapkey 25
+wait 2500
+expect dice 1
+expect wovr6 -1
+expect par173 1

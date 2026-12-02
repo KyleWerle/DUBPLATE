@@ -1,0 +1,59 @@
+# Auto-DJ: PERFORM's first knob turns it on, its second is the groove's length (8, 16, 32, 64 bars); the AUTO DJ settings page's
+# Pieces (EVERY ROUND) brings a new piece each round. A groove, a drum fill in its last bar, a breakdown, a build (its move the
+# engine's pick: the DJ holds no effect; only HEAVY's latched pump is on), the drop, and the groove again, on the bar clock. The timings below are for the first piece (seed 0, 142 BPM).
+seed 0
+wait 1500
+adv 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+wait 50
+expect djlen 0
+spin K1 1
+wait 50
+expect djon 1
+expect piece 0
+wait 11700
+# 12 s: the groove, bars counting
+expect djphase 0
+expect sec 0
+# about 20 s: the breakdown, on a phrase's first bar
+until djphase 1 12000
+expect sec 1
+expect phrasebar 0
+# about 28 s: the build
+until djphase 2 16000
+expect sec 2
+expect fxmask 8388608
+# about 36 s: the groove again, the drop on a phrase's first bar
+until djphase 0 16000
+expect sec 0
+expect phrasebar 0
+expect fxmask 8388608
+# off: it stops running the sections
+spin K1 -1
+wait 50
+expect djon 0
+wait 22000
+expect sec 0
+# new pieces on (AUTO DJ, Pieces: EVERY ROUND): one round later another piece plays
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+turn SELECT -1
+wait 100
+expect fxpage 17
+spin K1 1
+wait 50
+expect uiv0 1
+tap HOME
+wait 300
+expect view 34
+spin K1 1
+wait 50
+expect djon 1
+wait 40000
+expect piece >0

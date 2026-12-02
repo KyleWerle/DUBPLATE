@@ -1,0 +1,30 @@
+# HOLD: held SAVE and the playing section's key keep the auto-DJ in that section; its count stops. The same key again
+# lets go, and the count carries on from where it was. A SAVE tap moves on to the next section and lets go too.
+seed 0
+dj 0
+wait 3000
+expect playing 1
+tap HOME
+wait 300
+expect view 34
+spin K1 1
+expect djon 1
+until djn 3 12000
+savenow
+wait 50
+expect djhold >0
+expect djn 3
+wait 8000
+expect djhold >0
+expect djn 3
+savenow
+wait 50
+expect djhold 0
+# on from 3: two bars to 5 (from 0 it would take five, over 8 s)
+until djn 5 5000
+savenow
+wait 50
+expect djhold >0
+tap SAVE
+wait 50
+expect djhold 0

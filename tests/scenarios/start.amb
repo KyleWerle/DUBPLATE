@@ -1,0 +1,22 @@
+# power-on: with a seed and nothing stored, a piece at random in ROOTS, the first style on the knob, as its recipe has it (seed 0, the
+# tests' default: HEAVY's first piece, exact)
+wait 300
+adv 1
+expect genre 0
+expect piece 0
+expect tempo 142
+seed 2
+reboot
+adv 1
+wait 300
+# ROOTS's piece 09 (drips keep time, 139 BPM), with its own drum patterns (the first): the 3-3-2 hats
+expect genre 9
+expect piece 8
+expect tempo 139
+expect par48 0
+expect lane0 0x4941
+expect lane3 0x4949
+expect lane4 0x4000
+expect edited 0
+expect playing 1
+shot start.png

@@ -1,0 +1,21 @@
+# Power-up: the needle drop card, then the UI stopped. PLAY starts the music; PLAY on the card drops the needle.
+splash 3000
+seed 0
+reboot
+wait 1200
+shot boot_loading.png
+wait 1300
+shot boot_ready.png
+wait 2500
+expect playing 0
+tap PLAY
+wait 300
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+reboot
+wait 1000
+tap PLAY
+wait 300
+expect playing 1

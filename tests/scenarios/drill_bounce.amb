@@ -1,0 +1,62 @@
+# DRILL bounces: in every piece's core pattern the hats land on 0 3 8 11 (the bounce, 3+3+2 twice; most add 6 and 14), the snare on 8
+# and the kick on the one. D04, the fullest grid, runs straight eighths in the first half and bounces in the second (0 6 8 11 14).
+# The busier patterns (1, 2, 4) keep the bounce's hats too.
+seed 0
+wait 3000
+adv 1
+expect genre 0
+# DRILL is one turn back from HEAVY on the knob
+spin K4 -1
+until genre 5 10000
+until piece 0 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+expect pats1_3 &0x0909
+expect pats2_3 &0x0909
+expect pats4_3 &0x0909
+turn PRESET 1
+until piece 1 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 2 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 3 10000
+expect pats0_3 &0x4941
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 4 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 5 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 6 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 7 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 8 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001
+turn PRESET 1
+until piece 9 10000
+expect pats0_3 &0x0909
+expect pats0_1 &0x0100
+expect pats0_0 &0x0001

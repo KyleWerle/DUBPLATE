@@ -1,0 +1,57 @@
+# The keys follow the page, and a take follows the keys. A part's page sets KEYS to that part; on Play, KEYS picks it. A take started
+# on the lead goes on into the pluck when the keys go to the pluck's page, each part by its own first-take rule (the pluck, never
+# recorded, starts empty). Every part the take writes into is in hand while it runs and a phrase after REC stops.
+seed 0
+wait 3000
+expect playing 1
+# a part's page sets the keys' part
+tap ENV
+wait 100
+expect jamv 1
+tap LFO
+wait 100
+expect jamv 3
+tap HOME
+wait 100
+expect jamv 3
+# Play: KEYS picks the lead, and a take starts on it
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 50
+expect recparts 4
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+# the pluck's page: the take goes on into the pluck, emptied for its first take
+tap ARP
+wait 100
+expect jamv 0
+expect recparts 5
+expect rec 5
+expect pluckhead 0
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+tapkey w4
+wait 300
+expect pluckhead >0
+expect hand 160
+# REC stops: both parts keep what was played, in hand for a phrase, then the automation's again
+tap REC
+wait 50
+expect rec 0
+expect recparts 0
+expect par173 1
+hitszero
+wait 2000
+expect acidfired >0
+expect hand 160
+wait 10000
+expect hand 0
+expect pluckhead >0

@@ -1,0 +1,30 @@
+# The auto-DJ's ramp (+12 BPM, one round of 64 bars a piece): the tempo goes up over the first half and back down over the
+# second, on the piece's own tempo; a SAVE at the top stores the piece's tempo, not the ramp's.
+seed 0
+wait 3000
+pick 0 0
+wait 1000
+adv 1
+setui 0 0
+setui 15 0
+setui 16 4
+tap HOME
+wait 900
+expect view 34
+spin K3 -100
+spin K2 -4
+spin K2 3
+expect djlen 3
+spin K1 1
+expect djon 1
+expect tempo 142
+wait 56000
+expect tempoheard >149
+tap GLO
+tap SAVE
+wait 3500
+tap HOME
+expect tempo 142
+wait 50000
+expect tempoheard <147
+expect tempo 142

@@ -1,0 +1,68 @@
+# The pressing: a saved piece keeps the streams' root its material came from, and every load of it plays from there.
+# On root 5: piece 1 taken up is a climb (a pressing of its own) and is saved with it. Stopped, another style and back loads
+# piece 1 from the bank twice; each plays the same notes from the top (tests/pressing_check.sh compares their MIDI). A
+# power-on that returns to piece 1 plays it from its own pressing; FLIP after it is a climb from the session's root.
+# pressing_check.sh runs this again with root 6 before that power-on (another day): the 64 bars after it are sample-identical,
+# and FLIP lands elsewhere.
+seed 0
+root 5
+reboot
+adv 1
+wait 500
+dj 0
+expect playing 1
+expect piece 0
+expect presssession 1
+spin PRESET 1
+until piece 1 8000
+expect pressed 1
+expect presssession 0
+pressmark
+tap GLO
+tap SAVE
+wait 500
+expect saved 2
+expect pressstored 1
+expect recslen 688
+tap PLAY
+wait 60000 # the store written while stopped, the tails gone
+expect playing 0
+# load one: another style and back, PLAY from the top, 64 bars
+pick 1 1
+wait 500
+expect genre 1
+expect presskept 0
+pick 0 1
+wait 500
+expect genre 0
+expect piece 1
+expect presskept 1
+tap PLAY
+wait 110000
+tap PLAY
+wait 60000
+# load two: the same again
+pick 1 1
+wait 500
+pick 0 1
+wait 500
+expect presskept 1
+tap PLAY
+wait 110000
+tap PLAY
+wait 60000
+# a power-on returns to piece 1, the piece stored last: its own pressing, 64 bars, then FLIP
+seed 3
+reboot
+wait 500
+expect piece 1
+expect presskept 1
+expect presssession 0
+expect playing 1
+wav boot.wav
+wait 110000
+wavstop
+tapkey b10
+wait 4000
+expect dice 1
+expect flipsig >-1

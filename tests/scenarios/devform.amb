@@ -1,0 +1,31 @@
+# A save in a development form of this firmware's version (the same form byte, another record size: a build before the release
+# wrote it) is not read and does not lock the style: its pieces play as recipes, and a save writes the style's bank over it.
+# Only a later version's form locks (golden.amb).
+objload 5 tests/golden/v1_bank_heavy.bin
+seed 0
+reboot
+adv 1
+wait 300
+expect locked 0
+expect saved 9
+objrec 5 376
+reboot
+adv 1
+wait 300
+expect locked 0
+expect saved 0
+expect bankver 1
+expect par71 6
+tap GLO
+wait 100
+spin K1 2
+tap SAVE
+wait 400
+expect saved 1
+expect locked 0
+expect bankver 1
+reboot
+adv 1
+wait 300
+expect saved 1
+expect locked 0

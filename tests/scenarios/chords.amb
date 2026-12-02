@@ -1,0 +1,46 @@
+# the Chords page (ENV four times): the kind of chord, the voicing, the pad's chorus and how many chords repeat; Root is
+# the Global page's. The first piece plays the dub shape, an m9 without the fifth (1 b3 b7 9), close.
+wait 800
+adv 1
+expect chordiv 0x40D
+tap ENV
+tap ENV
+tap ENV
+tap ENV
+expect view 4
+expect par92 5
+expect par93 0
+# ninths: 1 3 7 9 (the fifth out), from the scale: in this minor key the dub shape's notes
+turn K1 -2
+expect par92 3
+wait 200
+expect chordiv 0x40D
+shot chords_9ths.png
+# minor-major 7: 1 b3 5 7, a fixed shape
+turn K1 5
+expect par92 8
+wait 200
+expect chordiv 0x889
+# fourths: 1 4 b7 b3, an m11
+turn K1 -2
+expect par92 6
+wait 200
+expect chordiv 0x429
+# dub: the minor 9 shape, the same on any chord (the chords move on by themselves)
+turn K1 -1
+expect par92 5
+wait 200
+expect chordiv 0x40D
+expect chordroot 6
+wait 18000
+expect chordroot 8
+expect chordiv 0x40D
+# open: drop 2 keeps the notes, spreads them
+turn K2 1
+expect par93 1
+wait 200
+expect chordiv 0x40D
+# Loop: how many chords repeat
+turn K4 2
+expect par150 3
+expect edited 1

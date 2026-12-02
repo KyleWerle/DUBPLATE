@@ -1,0 +1,16 @@
+# A piece's pluck sound (a player's own voice, past the built-in ones) comes back after a restart as it was stored.
+seed 0
+wait 3000
+adv 1
+setpar 99 34
+wait 100
+expect par99 34
+tap GLO
+tap SAVE
+wait 500
+expect saved 1
+# as written now: it comes back as it is
+reboot
+adv 1
+wait 500
+expect par99 34

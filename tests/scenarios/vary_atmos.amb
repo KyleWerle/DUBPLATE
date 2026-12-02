@@ -1,0 +1,13 @@
+# atmos's drums for about 40 bars: how much the groove moves.
+splash 3000
+seed 5
+reboot
+wait 5000
+spin K4 -2
+wait 1500
+expect genre 6
+# a new style starts on its intro: SAVE steps on to A, the whole groove
+tap SAVE
+wait 100
+tap PLAY
+wait 64000

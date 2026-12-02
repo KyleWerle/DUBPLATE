@@ -1,0 +1,10 @@
+# The auto-DJ bar by bar, 16-bar grooves: the engine's section, the DJ's plan, the forecast (djtrace)
+seed 11
+wait 1500
+setui 1 1
+tap HOME
+wait 900
+spin K1 1
+wait 100
+expect djon 1
+djtrace 400

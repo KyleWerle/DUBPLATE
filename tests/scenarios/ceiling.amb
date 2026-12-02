@@ -1,0 +1,108 @@
+# The output never passes the limiter's -1 dBFS ceiling: every style's first piece for 15 s with the knob at its middle (1024),
+# then at full (4096), the auto-DJ running as from the first boot. (-0.9: the peak is read on samples, the ceiling held to 0.1 dB.)
+seed 0
+wait 3000
+adv 1
+expect playing 1
+master 1024
+pick 0 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 1 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 2 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 3 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 4 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 5 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 6 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 7 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 8 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 9 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+master 4096
+pick 0 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 1 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 2 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 3 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 4 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 5 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 6 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 7 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 8 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9
+pick 9 0
+wait 2000
+peakreset
+wait 15000
+expect peak_db_max -0.9

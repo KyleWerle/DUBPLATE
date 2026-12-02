@@ -1,0 +1,22 @@
+# A stored piece is where power-up returns: ATMOS piece 2 stored, then a power cycle with a random seed.
+splash 3000
+seed 0
+reboot
+wait 5000
+spin K4 3
+wait 1500
+expect genre 6
+spin PRESET 1
+wait 1500
+expect piece 1
+tap GLO
+wait 300
+tap SAVE
+wait 4000
+expect saved 2
+seed 77
+reboot
+wait 5000
+expect genre 6
+expect piece 1
+shot back.png
