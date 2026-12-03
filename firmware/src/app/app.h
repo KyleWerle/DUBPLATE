@@ -7,7 +7,7 @@
 #include "../dsp/amb.h"
 
 #ifndef EN_VERSION                       /* a release build passes its own (tools/build.py --release) */
-#define EN_VERSION "0.9"
+#define EN_VERSION "0.9.1"
 #endif
 #define NPIECES EN_NPIECES
 

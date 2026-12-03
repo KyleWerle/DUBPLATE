@@ -4370,7 +4370,14 @@ static void band_blit(uint32_t y)
     cv_blit(0, y);
 }
 
-static uint32_t hash(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
+/* the screens' signatures: a screen is redrawn when its hash changes. The shift folds the high bits down, so a high bit folded in twice (an
+ * effect in both fx_mask and fx_lock: the sweep is bit 30, the scratch bit 31) still changes the hash; the multiply alone carries it only up */
+static uint32_t hash(uint32_t h, uint32_t v)
+{
+    h = (h ^ v) * 16777619u;
+    return h ^ h >> 16;
+}
+static uint32_t noise(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }   /* the drawings' noise (vinyl, random shapes) */
 
 /* a rectangle with rounded corners (radius r, up to 6) */
 static void cv_round(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c)
@@ -5279,7 +5286,7 @@ static float lfo_wave(int shape, float ph)       /* -1..1; ph in cycles */
     case 1: return f < 0.5f ? 4.0f * f - 1.0f : 3.0f - 4.0f * f;
     case 2: return 2.0f * f - 1.0f;
     case 3: return f < 0.5f ? 1.0f : -1.0f;
-    case 4: return (float)(hash(2166136261u, (uint32_t)(ph * 4.0f + 100.0f)) >> 8 & 255u) * (1.0f / 127.5f) - 1.0f;
+    case 4: return (float)(noise(2166136261u, (uint32_t)(ph * 4.0f + 100.0f)) >> 8 & 255u) * (1.0f / 127.5f) - 1.0f;
     default: return 0.6f * fm_sinf(ph * FM_TWO_PI) + 0.4f * fm_sinf(ph * 2.7f * FM_TWO_PI + 1.3f);
     }
 }
@@ -5353,7 +5360,7 @@ static int draw_fxscope(int p)
         const float hiss = FS(EN_FXS_VN_HISS), lv = 0.15f + 0.85f * FS(EN_FXS_VN_LEVEL), ck = FS(EN_FXS_VN_CRACK);
         const uint32_t t0 = scope_tick() * 3u;
         for (x = 0; x < SC_W; x++) {
-            const uint32_t n = hash(2166136261u, (uint32_t)x + t0), pop = hash(n >> 7, ((uint32_t)x + t0) / 4u);
+            const uint32_t n = noise(2166136261u, (uint32_t)x + t0), pop = noise(n >> 7, ((uint32_t)x + t0) / 4u);
             float y = 0.5f + hiss * 0.18f * ((float)(n & 255u) * (1.0f / 127.5f) - 1.0f);
             if ((pop & 127u) < (uint32_t)(ck * 14.0f))
                 y += (pop & 256u ? 1.0f : -1.0f) * lv * 0.42f;
@@ -5885,7 +5892,7 @@ static void draw_scope(int kind)
             switch (st) {
             case 1: idx = n - 1 - k % n; break;
             case 2: idx = q < n ? q : per - q; break;
-            case 3: idx = (int)(hash(31u, (uint32_t)k) >> 9) % n; break;
+            case 3: idx = (int)(noise(31u, (uint32_t)k) >> 9) % n; break;
             case 4: idx = (2 * k) % n; break;
             case 5: idx = (3 * k) % n; break;
             default: idx = k % n; break;

@@ -738,7 +738,11 @@ static int expect(const char *what, const char *val)
         got = ui.w_tgt[atoi(what + 4) % NWK];
     else if (!strcmp(what, "fxpage"))             /* the FX menu's page: 0 the keys, 1.. an effect's edit page */
         got = ui.fx_menu ? ui.fx_page : -1;
-    else if (!strcmp(what, "fxmaskhi"))           /* the effects held: bits 32 and up */
+    else if (!strncmp(what, "fxlit", 5)) {        /* fxlitK: the FX menu's key K drawn lit on the screen (inside its tile, past the name: not the background) */
+        const int k = atoi(what + 5) % NKEYS;
+        const uint16_t px = fb[(MAIN_Y + 16 + (k % 9) * 14 + 10) * 240 + (k / 9) * 80 + 76];
+        got = px != (uint16_t)(K_BG >> 8 | (K_BG & 0xFFu) << 8);
+    } else if (!strcmp(what, "fxmaskhi"))           /* the effects held: bits 32 and up */
         got = (int)(uint32_t)(ui.fx_mask >> 32);
     else if (!strcmp(what, "hdrfx"))              /* the effect the header names (a black key held), -1 none */
         got = ui.bk_held ? HOME_FX[ui.bk_named] : -1;

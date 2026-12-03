@@ -1,0 +1,314 @@
+# Every effect key, latched then tapped off, goes dark on the screen (fxlitK reads the tile), in the first and second banks.
+# The sweep (F3) and the scratch (F#4, second bank) are checked lit as well: their bits (30, 31) are the ones a weak screen hash drops.
+wait 3000
+dj 0
+adv 1
+tap FX
+tapkey 17
+wait 10
+expect fxlock 0
+tapkey 0
+wait 100
+expect fxlit0 1
+tapkey 0
+wait 100
+expect fxlock 0
+expect fxlit0 0
+tapkey 1
+wait 100
+tapkey 1
+wait 100
+expect fxlock 0
+expect fxlit1 0
+tapkey 2
+wait 100
+tapkey 2
+wait 100
+expect fxlock 0
+expect fxlit2 0
+tapkey 3
+wait 100
+tapkey 3
+wait 100
+expect fxlock 0
+expect fxlit3 0
+tapkey 4
+wait 100
+tapkey 4
+wait 100
+expect fxlock 0
+expect fxlit4 0
+tapkey 5
+wait 100
+tapkey 5
+wait 100
+expect fxlock 0
+expect fxlit5 0
+tapkey 6
+wait 100
+tapkey 6
+wait 100
+expect fxlock 0
+expect fxlit6 0
+tapkey 7
+wait 100
+tapkey 7
+wait 100
+expect fxlock 0
+expect fxlit7 0
+tapkey 8
+wait 100
+tapkey 8
+wait 100
+expect fxlock 0
+expect fxlit8 0
+tapkey 9
+wait 100
+tapkey 9
+wait 100
+expect fxlock 0
+expect fxlit9 0
+tapkey 10
+wait 100
+tapkey 10
+wait 100
+expect fxlock 0
+expect fxlit10 0
+tapkey 11
+wait 100
+tapkey 11
+wait 100
+expect fxlock 0
+expect fxlit11 0
+tapkey 12
+wait 100
+tapkey 12
+wait 100
+expect fxlock 0
+expect fxlit12 0
+tapkey 13
+wait 100
+tapkey 13
+wait 100
+expect fxlock 0
+expect fxlit13 0
+tapkey 14
+wait 100
+tapkey 14
+wait 100
+expect fxlock 0
+expect fxlit14 0
+tapkey 15
+wait 100
+tapkey 15
+wait 100
+expect fxlock 0
+expect fxlit15 0
+tapkey 16
+wait 100
+tapkey 16
+wait 100
+expect fxlock 0
+expect fxlit16 0
+tapkey 17
+wait 100
+tapkey 17
+wait 100
+expect fxlock 0
+expect fxlit17 0
+tapkey 18
+wait 100
+tapkey 18
+wait 100
+expect fxlock 0
+expect fxlit18 0
+tapkey 19
+wait 100
+tapkey 19
+wait 100
+expect fxlock 0
+expect fxlit19 0
+tapkey 20
+wait 100
+tapkey 20
+wait 100
+expect fxlock 0
+expect fxlit20 0
+tapkey 21
+wait 100
+tapkey 21
+wait 100
+expect fxlock 0
+expect fxlit21 0
+tapkey 22
+wait 100
+tapkey 22
+wait 100
+expect fxlock 0
+expect fxlit22 0
+tapkey 23
+wait 100
+tapkey 23
+wait 100
+expect fxlock 0
+expect fxlit23 0
+tapkey 24
+wait 100
+tapkey 24
+wait 100
+expect fxlock 0
+expect fxlit24 0
+tapkey 26
+wait 100
+tapkey 26
+wait 100
+expect fxlock 0
+expect fxlit26 0
+spin SELECT 1
+wait 100
+expect fxbank 1
+tapkey 0
+wait 100
+tapkey 0
+wait 100
+expect fxlock 0
+expect fxlit0 0
+tapkey 1
+wait 100
+tapkey 1
+wait 100
+expect fxlock 0
+expect fxlit1 0
+tapkey 2
+wait 100
+tapkey 2
+wait 100
+expect fxlock 0
+expect fxlit2 0
+tapkey 3
+wait 100
+tapkey 3
+wait 100
+expect fxlock 0
+expect fxlit3 0
+tapkey 4
+wait 100
+tapkey 4
+wait 100
+expect fxlock 0
+expect fxlit4 0
+tapkey 5
+wait 100
+tapkey 5
+wait 100
+expect fxlock 0
+expect fxlit5 0
+tapkey 6
+wait 100
+tapkey 6
+wait 100
+expect fxlock 0
+expect fxlit6 0
+tapkey 7
+wait 100
+tapkey 7
+wait 100
+expect fxlock 0
+expect fxlit7 0
+tapkey 9
+wait 100
+tapkey 9
+wait 100
+expect fxlock 0
+expect fxlit9 0
+tapkey 10
+wait 100
+tapkey 10
+wait 100
+expect fxlock 0
+expect fxlit10 0
+tapkey 11
+wait 100
+tapkey 11
+wait 100
+expect fxlock 0
+expect fxlit11 0
+tapkey 12
+wait 100
+tapkey 12
+wait 100
+expect fxlock 0
+expect fxlit12 0
+tapkey 13
+wait 100
+expect fxlit13 1
+tapkey 13
+wait 100
+expect fxlock 0
+expect fxlit13 0
+tapkey 14
+wait 100
+tapkey 14
+wait 100
+expect fxlock 0
+expect fxlit14 0
+tapkey 15
+wait 100
+tapkey 15
+wait 100
+expect fxlock 0
+expect fxlit15 0
+tapkey 16
+wait 100
+tapkey 16
+wait 100
+expect fxlock 0
+expect fxlit16 0
+tapkey 17
+wait 100
+tapkey 17
+wait 100
+expect fxlock 0
+expect fxlit17 0
+tapkey 18
+wait 100
+tapkey 18
+wait 100
+expect fxlock 0
+expect fxlit18 0
+tapkey 19
+wait 100
+tapkey 19
+wait 100
+expect fxlock 0
+expect fxlit19 0
+tapkey 20
+wait 100
+tapkey 20
+wait 100
+expect fxlock 0
+expect fxlit20 0
+tapkey 21
+wait 100
+tapkey 21
+wait 100
+expect fxlock 0
+expect fxlit21 0
+tapkey 22
+wait 100
+tapkey 22
+wait 100
+expect fxlock 0
+expect fxlit22 0
+tapkey 23
+wait 100
+tapkey 23
+wait 100
+expect fxlock 0
+expect fxlit23 0
+tapkey 24
+wait 100
+tapkey 24
+wait 100
+expect fxlock 0
+expect fxlit24 0

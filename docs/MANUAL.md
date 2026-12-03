@@ -10,7 +10,7 @@ There are ten styles with ten pieces each. Every style has its own sounds, its o
 screen. FLIP and CHANGE move each part inside the style's range, so a piece keeps moving and stays in its style.
 Each power-on presses a new record: the same piece grows its own way, and a saved piece replays exactly.
 
-This is version 0.9, a public beta. If something sounds wrong or breaks, report it (section 19 says how).
+This is version 0.9.1, a public beta. If something sounds wrong or breaks, report it (section 19 says how).
 
 DUBPLATE is a fork of [DARK-1](https://github.com/sparky480v/Dark-1) by Polystellarflow, which is a
 fork of PERF-1. The instrument underneath (the pages, the sequencer, the effects, the saves) comes from

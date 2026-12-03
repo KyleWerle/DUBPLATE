@@ -1,5 +1,9 @@
 # DUBPLATE changelog
 
+## 0.9.1 (2026-12-03)
+
+- **FX menu:** unlatching SWEEP (F3) or SCRATCH (F#4 on the BEAT FX bank) turned the effect off but left its key lit. The key now goes dark.
+
 ## 0.9 (public beta, 2026-12-02)
 
 DUBPLATE is dubstep firmware for the M-VAVE FM-1, a modification of DARK-1. 0.9 is the first public release, a beta:
