@@ -10,5 +10,6 @@
   "image": "docs/card.png",
   "color": "#D71926",
   "play": "https://kylewerle.github.io/DUBPLATE/emu/",
-  "editor": "https://kylewerle.github.io/DUBPLATE/editor/"
+  "editor": "https://kylewerle.github.io/DUBPLATE/editor/",
+  "verify": "hub-699d1770"
 }
