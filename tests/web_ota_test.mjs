@@ -6,7 +6,7 @@ import { Updater, WAIT, pack7, unpack7 } from "../web/fm1ota.js";
 import { packageProblem, sha256Hex } from "../web/fm1pkg.js";
 
 Object.assign(WAIT, { upgrade: 5, loader: 5, findLoader: 500, reboot: 5, back: 300, poll: 10 });
-const PRODUCT = "FM-1_38000900";
+const PRODUCT = "FM-1_38000000";
 const OTA_ID = "ota-fm1_1";
 const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
 const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];

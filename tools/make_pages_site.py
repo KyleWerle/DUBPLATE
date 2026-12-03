@@ -26,7 +26,7 @@ WHAT = json.loads((SRC / "fmhub.json").read_text(encoding="utf-8"))["what"]
 pkg = SRC / "build" / f"DUBPLATE-{ver}.fwsc"
 raw = pkg.read_bytes()
 product = product_of(raw)
-if not re.fullmatch(r"FM-1_38\d{6}", product):
+if product != "FM-1_38000000":
     sys.exit(f"{pkg}: identity {product!r}: make a release build (tools/release.sh {ver})")
 if b"FELUCCA-LOADER-1" not in raw:
     sys.exit(f"{pkg}: no update loader in it")
