@@ -1,5 +1,5 @@
-# Styles: STYLE (the Play screen's fourth knob) switches the bank of ten pieces (ten styles, in the knob's order: ROOTS, GHOST, MINIMAL,
-# GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, DAYBREAK; the knob wraps); the same piece number plays. A style brings its effects
+# Styles: STYLE (the Play screen's fourth knob) switches the bank of ten pieces (eleven styles, in the knob's order: ROOTS, GHOST, MINIMAL,
+# GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, UPDRAFT, DAYBREAK; the knob wraps); the same piece number plays. A style brings its effects
 # latched on (presets/styles: space.latched; in fxlock vinyl 33554432, tape 2097152, pump 8388608) and its piece's tempo. A choice
 # while playing comes on its bar: each waits until it comes. Every style's bank stores (allstyles, genrestore); a style left and come
 # back is its bank as stored, unsaved changes gone.
@@ -36,6 +36,14 @@ until genre 6 10000
 expect piece 1
 expect tempo 139
 expect fxlock 35651584
+peakreset
+wait 2500
+expect peak_db_min -40
+spin K4 1
+until genre 10 10000
+expect piece 1
+expect tempo 160
+expect fxlock 2097152
 peakreset
 wait 2500
 expect peak_db_min -40

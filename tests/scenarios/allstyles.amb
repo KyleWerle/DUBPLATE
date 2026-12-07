@@ -43,6 +43,16 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
+until genre 10 10000
+setpar 99 30
+wait 100
+tap GLO
+tap SAVE
+wait 4000
+expect saved 1
+tap HOME
+wait 300
+spin K4 1
 until genre 8 10000
 setpar 99 28
 wait 100
@@ -116,6 +126,9 @@ expect par99 24
 spin K4 1
 until genre 6 10000
 expect par99 26
+spin K4 1
+until genre 10 10000
+expect par99 30
 spin K4 1
 until genre 8 10000
 expect par99 28

@@ -1,0 +1,18 @@
+# updraft's drums for 72 bars of A after its 16-bar drumless opening: how much the break moves (no auto-DJ: the part holds).
+splash 3000
+seed 5
+reboot
+wait 5000
+dj 0
+spin K4 -2
+wait 1500
+expect genre 10
+# a new style starts on its intro: SAVE steps on to A, though Play from the top still opens drumless and rolls into A
+tap SAVE
+wait 100
+tap PLAY
+wait 10000
+expect part 0
+wait 120000
+expect part 1
+expect sec 0

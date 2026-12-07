@@ -58,8 +58,8 @@ header and the files differ.
 | `drums.patterns` | { kick, snare, clap, hat, open_hat, perc } | The style's step banks, one list a lane, each step string 16 sixteenths (x a hit). A piece's six patterns take their steps from the banks by its slot and the pattern; the first pattern is the style's core, the last a fill or build. |
 | `drums.ghost_snare` | 16 steps, "x... ..x. .... x..." | Steps where a soft snare may sound that the pattern lacks. |
 | `drums.ghost_kick` | 16 steps, "x... ..x. .... x..." | Steps where a soft kick may sound that the pattern lacks. |
-| `drums.step_mods` | a list from: soft_offhat, accent_backbeat, accent_one, late_snare, hat_roll, ghost_hats, flam_perc, accent_offhat, drill_hats, stutter, late_kick, soft_snare, accent_three | The style's step tricks: soft_offhat, accent_backbeat, accent_one, late_snare, hat_roll, ghost_hats, flam_perc, accent_offhat; drill_hats (the hats ratchet off the bounce: a triplet on 5, a 1/32 pair on 10, four 1/64s on 13, a six-hit roll on 15); stutter (footwork's: the perc in triplets on 3 and 11, a 1/32 pair on 14, the clap doubled on 13); late_kick (the kick about 19 ms behind the hats); soft_snare (full on 3, soft on its other steps); accent_three (the half-time backbeat: the snare on 3 accented). |
-| `drums.variation` | { perc_ghost_steps, hat_ghost_steps, ghost_pct, drop_pct, fill_end_pct, fill_any_pct, sibling_pct, new_main_pct, pair_kick_out, kick_out_fill_pct } | How the groove varies bar to bar (amb.c var_bar). |
+| `drums.step_mods` | a list from: soft_offhat, accent_backbeat, accent_one, late_snare, hat_roll, ghost_hats, flam_perc, accent_offhat, drill_hats, stutter, late_kick, soft_snare, accent_three, written_ghosts | The style's step tricks: soft_offhat, accent_backbeat, accent_one, late_snare, hat_roll, ghost_hats, flam_perc, accent_offhat; drill_hats (the hats ratchet off the bounce: a triplet on 5, a 1/32 pair on 10, four 1/64s on 13, a six-hit roll on 15); stutter (footwork's: the perc in triplets on 3 and 11, a 1/32 pair on 14, the clap doubled on 13); late_kick (the kick about 19 ms behind the hats); soft_snare (full on 3, soft on its other steps); accent_three (the half-time backbeat: the snare on 3 accented); written_ghosts (a written snare on a ghost_snare step plays as a ghost, so a pattern holds its own ghosts). |
+| `drums.variation` | { perc_ghost_steps, hat_ghost_steps, ghost_pct, drop_pct, fill_end_pct, fill_any_pct, sibling_pct, new_main_pct, pair_kick_out, kick_out_fill_pct, .. } | How the groove varies bar to bar (amb.c var_bar). |
 | `drums.variation.perc_ghost_steps` | 16 steps, "x... ..x. .... x..." | Steps where the perc may ghost. |
 | `drums.variation.hat_ghost_steps` | 16 steps, "x... ..x. .... x..." | Steps where the hats may ghost. |
 | `drums.variation.ghost_pct` | a number | The chance (%) of a ghost on those steps. |
@@ -70,6 +70,7 @@ header and the files differ.
 | `drums.variation.new_main_pct` | a number | The chance (%) of another main pattern after a drop. |
 | `drums.variation.pair_kick_out` | 16 steps, "x... ..x. .... x..." | The kick steps the second bar of each pair leaves out (a two-bar figure from one bar). |
 | `drums.variation.kick_out_fill_pct` | a number | The share (%) of the style's fills that take the kick out for the bar instead of a snare gesture. |
+| `drums.variation.figure_pct` | a number | The chance (%) a phrase plays the four-bar figure: the 2nd and 4th bars on the piece's two siblings, every lane with them (the snare too), in place of sibling_pct's swaps. 0: none. |
 | `drums.kick_accent` | { phrase_pct, arrive, pair_pct, loose_ms, intro_pct } | The kick's accents (groove.inc kick_place_vel, drums.inc kick_role). |
 | `drums.kick_accent.phrase_pct` | a number or "kit" | The chance (%) a phrase's first kick is a pressure hit, deep and round; kit: the kit family's own chance. |
 | `drums.kick_accent.arrive` | a number | 1: the first kick after a bar or more without one is a pressure hit (an arrival). |
@@ -88,11 +89,15 @@ header and the files differ.
 | `drums.perc_bars` | { all, all_but_2nd, 1st_3rd, 2nd_4th, 4th, ghost_pct } | Where the perc plays in a piece's bars of four: a weight each for all, all but the 2nd, the 1st and 3rd, the 2nd and 4th, the 4th alone; then the share (%) of the steps off the beat that are ghosts. |
 | `drums.roam_lanes` | a list from: kick, snare, clap, hat, open_hat, perc | The drum lanes FLIP and CHANGE may thin or fill, hold on another pattern, or play on some bars only. |
 | `drums.mix_fader` | a list from: kick, hats, snare, perc, bass, lead, pad, pluck | The tracks on the drums' side of the MIX fader. |
-| `drums.late_ms` | { kick, snare, hat, perc } | The drums' feel (groove.inc lane_late): how late (ms) each lane lands, the same every hit and every bar, so the groove repeats one feel; the swing and Humanize add theirs on top. 0: on the grid. |
+| `drums.late_ms` | { kick, snare, hat, perc, ghost } | The drums' feel (groove.inc lane_late): how late (ms) each lane lands, the same every hit and every bar, so the groove repeats one feel; the swing and Humanize add theirs on top. 0: on the grid. |
 | `drums.late_ms.kick` | a number | How late (ms) every kick lands, and with it the beat: the bass, the lead, the pluck and the pad's stabs land as late (groove.inc beat_late). kick_accent.loose_ms adds each kick's own amount, and a bass note struck with the kick waits for it. |
 | `drums.late_ms.snare` | a number | The snare's and the clap's (ms): above the kick's it drags, below it pushes. |
 | `drums.late_ms.hat` | a number | The closed and the open hat's (ms). |
 | `drums.late_ms.perc` | a number | The perc's (ms). |
+| `drums.late_ms.ghost` | a number | How late (ms) a ghost snare lands at most, each its own amount from 40 % of it up, on top of the snare's. 0: with the snare. |
+| `drums.ride` | { tail_pct, noise_pct } | The open-hat lane as a ride (amb.c hat_fire): the kit's own open hat, not choked by the closed hat, ringing longer. Left out: an open hat the closed one chokes. |
+| `drums.ride.tail_pct` | a number | The ride's tail against the kit's open hat (%). 0: no ride. |
+| `drums.ride.noise_pct` | a number | The ride's noise against the kit's open hat (%): under 100 the metal rings out as a ping, over it a wash. |
 | `space.pan_pct` | { hat, perc, pad } | The side parts' places, for width round a centred bass, kick and snare (amb.c AUX_PAN): each part keeps one place, nothing moves over time and nothing alternates hit by hit. A place is a gain on each side, so the mono sum stays the sound. 0 or left out: the part where it always sits. |
 | `space.pan_pct.hat` | a number | The hats' place, % of the way out: below 0 left, above 0 right; the closed and the open hat together. |
 | `space.pan_pct.perc` | a number | The perc's place, % of the way out: below 0 left, above 0 right. |
@@ -131,12 +136,17 @@ header and the files differ.
 | `lead.expansion` | { mode, follow_pct, res_pct, lock_pct } | The lead track as the bass line's expansion (amb.c ax_step): mode free (its own 303 line), lock (with the bass's notes), answer (in the bass's rests) or over (moving while the bass holds); how far its cutoff follows the bass's wobble (%), its resonance (%), and in free the chance (%) a phrase locks to the bass. |
 | `lead.answers` | { octave, fifth, third, mirror, reverse, rotate, sparse, accents } | The lead line's phrases when its Answer knob is on Style (amb.c ac_phrase): A B A and a turnaround; a weight for each answer. |
 | `lead.lengths` | a list of numbers | The lengths (steps) FLIP and CHANGE may give the lead line. |
-| `pluck.rate` | one of: 1/4, 3/16, 1/8, 1/16 | The pluck's rate: 1/4, 3/16, 1/8 or 1/16. |
+| `pluck.rate` | one of: 1/4, 3/16, 1/8, 1/16, 1/2 | The pluck's rate: 1/4, 3/16, 1/8, 1/16 or 1/2. |
 | `pluck.width_pct` | a number | The pluck's stereo spread, % of its family's width. |
 | `pluck.dynamics` | { phrase, head, half, beat, eighth, sixteenth, ghost, ghost_pct } | The pluck's level by a note's role, in dB under the loudest (amb.c cm_role_vel): the first note of the 8-bar phrase, of any other bar, on the bar's middle, on a beat, an eighth, a sixteenth, a ghost; ghost_pct: how often another note is a ghost. |
 | `pluck.articulation` | { open, mute, twice } | The pluck's articulations (%): open (the first note rings longer), mute (a note between the beats damped short), twice (a note on the beat struck again a thirty-second later, softer). |
 | `pad.stab_steps` | 16 steps, "x... ..x. .... x..." | The pad's own stab rhythm when its sound stabs (Comp: Auto). |
-| `arrangement.breakdown` | { kick, hat, build_bars, pad_rise, dub } | What a breakdown keeps (kick, hat: 1 keeps), the build's bars (2 at least), how far the pad rises (%), and dub (1: the breakdown keeps the snare on 3 into the echo, the sub out until the drop). |
+| `arrangement.breakdown` | { kick, hat, build_bars, pad_rise, dub, bass } | What a breakdown keeps (kick, hat: 1 keeps), the build's bars (2 at least), how far the pad rises (%), and dub (1: the breakdown keeps the snare on 3 into the echo, the sub out until the drop). |
+| `arrangement.breakdown.bass` | one of: held, falls, out | The bass in a breakdown: held (no new notes; the note sounding and the drone hold on), falls (the note sounding fades by the style's fall, the drone lets go), out (the note sounding is let go on the breakdown's first step, the drone lets go). May stay out (held). |
+| `arrangement.open` | { bars, entry } | The opening: Play from the top, and the style or one of its pieces coming in while playing, plays the INTRO part for this many bars, then drops into A. The Intro setting, when on, takes its place. May stay out (no opening). |
+| `arrangement.open.bars` | a number | The opening's bars (0: none, the jam starts in A). |
+| `arrangement.open.entry` | one of: slam, roll, either | How the groove comes in after the opening: slam (the drop's hit on the one), roll (a snare roll through the opening's last beat, then the drop's hit) or either (each opening picks one, half and half). |
+| `arrangement.intro_order` | { kick, hats, snare, perc, bass, lead, pad, pluck } | Where each track starts in the Intro setting's fade (and a BLOOM drop's), in hundredths of its length; 0: in from the start. May stay out (the hats, the perc, the kick, the snare, the bass, the pluck, the lead). |
 | `arrangement.moves` | { builds, drops } | The builds and the drops the style may play; the engine picks one of each, never the last one twice. |
 | `arrangement.parts` | { intro, a, b, c, outro } | The groove's parts on SAVE: each leaves some tracks out and plays a pattern (keep: the one playing). A: the piece's first pattern, all in; B another with a layer out; C the contrast. |
 | `space.fx` | { wow, flutter, tape_drive, dull, vinyl, crackle, hiss, tone, pump_depth, pump_release, .. } | The style's latched effects (ui.c genre_fx): tape wow, flutter, drive, dull; vinyl level, crackle, hiss, tone; pump depth, release, every, target. default: the engine's. |
@@ -144,6 +154,7 @@ header and the files differ.
 | `space.echo_times` | a list from: 1/8, 3/16, 1/4, 3/8, 1/2, bar | The echo times FLIP may pick. |
 | `space.reverb_types` | a list from: plate, shimmer, gated | The reverb types FLIP may pick. |
 | `tempo` | [lo, hi] | The tempo band [lowest, highest] in BPM. FLIP moves the tempo a step or two inside it and bounces at its ends. |
+| `slow` | a list from: bass, wobble, pluck | The lanes on the slow clock, at half the drums' speed: bass (the line's phrases, held figures, phrase ends and strikes, and the sub's motion; not a line on the kicks, the player's line or the keys), wobble (the bass's motion bank and its LFO), pluck. A slow bar is two drum bars, its sixteenths on the even drum sixteenths; a drop on a slow bar's second half starts a new one. Left out: none. |
 | `roam` | { BRIGHT, DETUNE, PE_ATK, PE_HOLD, PE_REL, PL_DEPTH, PL_RATE, MOTION, DR_CUT, DR_RES, .. } | Where FLIP and CHANGE may move each knob in this style: [lo, hi]. An offset that would leave the range bounces back in, so a value travels without settling at an end. Usually the spread of the ten pieces widened by 8-15. lo = hi: the knob stays put. A player's value outside the range widens it. |
 | `[[piece]]` | ten tables | The style's ten pieces, in order (E01 .. E10). Each piece is one place in the style, and its slot matches its role: the piece's drum patterns come from its slot (amb.c en_piece_pats_g). |
 | `piece.note` | text | What the piece is, for the people who build it. The firmware ignores it. |
@@ -151,7 +162,7 @@ header and the files differ.
 | `piece.tempo` | a number | BPM. |
 | `piece.key` | one of: C, C#, D, D#, E, F, F#, G, G#, A, A#, B | The key: C .. B, sharps (C#, not Db). |
 | `piece.mode` | a name | The scale: a name from the engine's list (ionian, dorian, phrygian, aeolian, harm min, blues min ..). |
-| `piece.chord` | one of: auto, triads, 7ths, 9ths, sus, dub, fourths, dim7, minmaj, cluster, 6/9 | The chord kind: triads, 7ths, 9ths, sus, dub, fourths, 6/9 .. |
+| `piece.chord` | one of: auto, triads, 7ths, 9ths, sus, dub, fourths, dim7, minmaj, cluster, 6/9, sus2, fifths | The chord kind: triads, 7ths, 9ths, sus, dub, fourths, 6/9, sus2, fifths .. |
 | `piece.pad_sound` | a name | The pad, by name (pools.pad). |
 | `piece.bass_sound` | a name | The bass, by name (pools.bass). |
 | `piece.lead_sound` | a name | The lead line (the acid track), by name (pools.lead). |
@@ -173,3 +184,4 @@ header and the files differ.
 | `piece.drift` | a number | Bars a chord, where the piece sets its own (0: the style's, chords.bars). May stay out (0). |
 | `piece.octave` | a number | The bass an octave up (1) or down (-1) from the style's base BASSOCT. May stay out (0). |
 | `piece.wobble` | a number | The bass's wobble depth, where the piece sets its own (0: the style's). May stay out (0). |
+| `piece.pluck_rate` | one of: style, 1/4, 3/16, 1/8, 1/16, 1/2 | The pluck's rate, where the piece sets its own (style: the style's, pluck.rate). May stay out (0). |

@@ -14,14 +14,15 @@
     DK_GENRE(6, "ATMOS", 'A', "atmospheric: long pads in a wide reverb, a held sub, glass and bells far off, no drums, 130-140 BPM") \
     DK_GENRE(7, "GRIME", 'E', "grime: hard-quantized 140, sparse syncopated kicks, a held square bass with room, string stabs, cold and dry, 138-141 BPM") \
     DK_GENRE(8, "DAYBREAK", 'Y', "dawn over the lake: bright major pads in the low mids, a soft house kick, swung hats, a small moving sub, 120-130 BPM") \
-    DK_GENRE(9, "ROOTS", 'R', "deep dub: a clean sub held long with space between, a tight snare on 3, skanks and siren thrown into the echo, 138-141 BPM")
+    DK_GENRE(9, "ROOTS", 'R', "deep dub: a clean sub held long with space between, a tight snare on 3, skanks and siren thrown into the echo, 138-141 BPM") \
+    DK_GENRE(10, "UPDRAFT", 'U', "floating jungle: the amen rebuilt with late ghost snares, open pads held long, sparse bells far back, 155-174 BPM")
 
-#define DK_NGENRE 10
-enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMOS, DK_GRIME, DK_DAYBREAK, DK_ROOTS, DK_NSTYLE };
+#define DK_NGENRE 11
+enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMOS, DK_GRIME, DK_DAYBREAK, DK_ROOTS, DK_UPDRAFT, DK_NSTYLE };
 /* The style's place on the STYLE knob, from 1. The order tells a night from dusk to dawn: ROOTS at the canal lock,
  * GHOST's warm garage, MINIMAL's stairwell, cold and hard through GRIME and DRILL to HEAVY's dread, a second wind at
  * 160 (FOOTWORK, BATTLE), the lake with no drums (ATMOS), the daylight (DAYBREAK). The knob wraps. */
-#define DK_STYLE_ORDER_TABLE {DK_ROOTS, DK_GHOST, DK_MINIMAL, DK_GRIME, DK_DRILL, DK_HEAVY, DK_FOOTWORK, DK_BATTLE, DK_ATMOS, DK_DAYBREAK}
+#define DK_STYLE_ORDER_TABLE {DK_ROOTS, DK_GHOST, DK_MINIMAL, DK_GRIME, DK_DRILL, DK_HEAVY, DK_FOOTWORK, DK_BATTLE, DK_ATMOS, DK_UPDRAFT, DK_DAYBREAK}
 /* true: the style composes no drums (no patterns, fills, ghosts, variations or drop hits). The player's recording
  * and the performance effects still play. */
 #define DK_DRUMLESS (1u << DK_ATMOS)
@@ -108,6 +109,14 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     P_ETIME, 1, P_SIZE, 82, P_RV_DAMP, 70, P_RV_PRE, 80, P_MOTION, 35, P_EVOLVE, 40, P_CM_LVL, 70, P_CM_OCT, 0, \
     P_CM_DEC, 55, P_MC_RATIO, 2, P_MC_THR, 18, P_MC_MAKE, 50, P_DE_TRIG, 2, LV(0), 86, LV(1), 84, LV(2), 40, \
     LV(3), 95, LV(4), 60, LV(5), 65
+#define DK_B_UPDRAFT \
+    P_CH_LOOP, 2, P_DRIFT, 60, P_BL_LEN, 85, P_BL_MOVE, 10, P_BL_GLIDE, 6, P_BASSOCT, 0, P_PULSE, 78, P_SWING, 6, \
+    P_NOISE, 12, P_NZ_COLOR, 1, P_GHOST, 85, P_HUMAN, 8, P_BRIGHT, 22, P_DETUNE, 64, P_PE_ATK, 88, P_PE_HOLD, 55, \
+    P_PE_REL, 84, P_PE_REST, 30, P_PL_RATE, 6, P_PL_DEPTH, 36, P_PL_CHO, 66, P_DR_CUT, 26, P_DR_RES, 24, P_DL_RATE, 2, \
+    P_DL_DEPTH, 10, P_DL_SHAPE, 0, P_DL_DEST, 0, P_AC_CUT, 30, P_AC_RES, 30, P_AC_ENV, 20, P_AC_DEC, 80, P_AC_LEN, 8, \
+    P_AC_RANGE, 2, P_AC_MUT, 20, P_AC_OCT, 0, P_ECHO, 46, P_ETIME, 3, P_RV_TYPE, 0, P_RV_X, 70, P_RV_DAMP, 74, \
+    P_RV_PRE, 70, P_MOTION, 50, P_EVOLVE, 56, P_CM_LVL, 56, P_CM_OCT, 1, P_CM_DEC, 76, P_CM_VU, 24, P_MC_RATIO, 2, \
+    P_MC_THR, 18, P_MC_MAKE, 38, LV(0), 86, LV(1), 70, LV(2), 66, LV(3), 58, LV(4), 32, LV(5), 64
 
 /* title: The piece's title: the screen's piece messages and the style picker. The id (E01) stays on the 4-character
  * readouts. */
@@ -221,7 +230,18 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
         "silt turns over", \
         "the walk between locks", \
         "drips keep time", \
-        "water finds its level" }   /* ROOTS */ \
+        "water finds its level" },   /* ROOTS */ \
+    { \
+        "the air holds us", \
+        "a kite with no string", \
+        "sunlight through the wing", \
+        "the ground runs under", \
+        "low cloud engine", \
+        "voices above the weather", \
+        "nothing under the wings", \
+        "bells in thin air", \
+        "the same sky for hours", \
+        "climbing without stairs" }   /* UPDRAFT */ \
 }
 
 /* piece: The pieces' tempo, key, mode, chord, pad_sound, bass_sound, lead_sound, pluck_sound, kick_kit, snare_kit,
@@ -337,121 +357,143 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
         {141, 8, 5, 2, 28, 1, 15, 46, 1, 11, 6, 20, 6, 27, 0, 96, 6, 30, 64, 20, 14, 52}, \
         {140, 6, 2, 2, 17, 26, 34, 41, 13, 19, 7, 10, 6, 51, 0, 100, 10, 24, 56, 20, 16, 44}, \
         {139, 3, 5, 1, 18, 7, 12, 42, 9, 15, 13, 13, 6, 62, 0, 100, 8, 28, 60, 20, 14, 40}, \
-        {140, 10, 1, 2, 5, 28, 22, 12, 14, 12, 19, 10, 6, 30, 100, 96, 6, 30, 68, 30, 12, 58} }   /* ROOTS */ \
+        {140, 10, 1, 2, 5, 28, 22, 12, 14, 12, 19, 10, 6, 30, 100, 96, 6, 30, 68, 30, 12, 58} },   /* ROOTS */ \
+    { \
+        {166, 5, 5, 3, 11, 1, 15, 16, 4, 12, 21, 17, 6, 40, 0, 90, 22, 62, 46, 12, 30, 56}, \
+        {160, 1, 1, 12, 15, 9, 9, 43, 11, 20, 4, 6, 1, 44, 0, 88, 12, 74, 58, 12, 60, 52}, \
+        {170, 2, 3, 3, 9, 8, 22, 2, 20, 11, 4, 19, 6, 42, 32, 90, 20, 60, 44, 18, 40, 58}, \
+        {155, 7, 5, 11, 20, 23, 7, 17, 10, 12, 15, 5, 2, 32, 0, 96, 34, 44, 30, 12, 22, 54}, \
+        {172, 10, 5, 5, 28, 4, 15, 10, 14, 19, 21, 17, 6, 46, 0, 98, 28, 52, 40, 12, 26, 56}, \
+        {164, 4, 1, 11, 1, 28, 29, 12, 12, 7, 21, 19, 6, 44, 0, 98, 18, 68, 50, 12, 24, 58}, \
+        {158, 8, 0, 12, 23, 9, 15, 30, 11, 20, 4, 6, 6, 46, 30, 82, 14, 72, 54, 16, 70, 50}, \
+        {174, 11, 0, 3, 2, 26, 22, 13, 17, 11, 18, 5, 6, 50, 0, 98, 20, 64, 58, 12, 80, 58}, \
+        {162, 0, 5, 12, 27, 1, 7, 23, 20, 7, 4, 19, 0, 34, 0, 80, 30, 50, 36, 12, 20, 50}, \
+        {168, 6, 1, 11, 16, 4, 29, 2, 4, 12, 21, 5, 6, 44, 34, 96, 24, 58, 48, 18, 32, 74} }   /* UPDRAFT */ \
 }
 
-/* piece: The pieces' drift, octave, wobble (each: DOCS piece.<key>). */
+/* piece: The pieces' drift, octave, wobble, pluck_rate (each: DOCS piece.<key>). */
 #define DK_PIECE_HARM_TABLE { \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* HEAVY */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* HEAVY */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* MINIMAL */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* MINIMAL */ \
     { \
-        {0, 0, 0}, \
-        {10, 0, 0}, \
-        {10, 0, 0}, \
-        {99, 0, 0}, \
-        {85, 0, 0}, \
-        {10, 0, 0}, \
-        {0, 0, 0}, \
-        {99, 0, 0}, \
-        {0, 0, 0}, \
-        {10, 0, 0} },   /* GHOST */ \
+        {0, 0, 0, 0}, \
+        {10, 0, 0, 0}, \
+        {10, 0, 0, 0}, \
+        {99, 0, 0, 0}, \
+        {85, 0, 0, 0}, \
+        {10, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {99, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {10, 0, 0, 0} },   /* GHOST */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* FOOTWORK */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* FOOTWORK */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* BATTLE */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* BATTLE */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* DRILL */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* DRILL */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* ATMOS */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* ATMOS */ \
     { \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0}, \
-        {0, -1, 0} },   /* GRIME */ \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0}, \
+        {0, -1, 0, 0} },   /* GRIME */ \
     { \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {0, 0, 0} },   /* DAYBREAK */ \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0} },   /* DAYBREAK */ \
     { \
-        {85, 1, 0}, \
-        {0, 0, 0}, \
-        {100, 0, 35}, \
-        {100, 0, 0}, \
-        {85, 0, 0}, \
-        {0, 0, 0}, \
-        {85, 0, 35}, \
-        {0, 0, 0}, \
-        {0, 0, 0}, \
-        {85, 0, 0} }   /* ROOTS */ \
+        {85, 1, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {100, 0, 35, 0}, \
+        {100, 0, 0, 0}, \
+        {85, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {85, 0, 35, 0}, \
+        {0, 0, 0, 0}, \
+        {0, 0, 0, 0}, \
+        {85, 0, 0, 0} },   /* ROOTS */ \
+    { \
+        {60, 0, 0, 0}, \
+        {85, 0, 0, 5}, \
+        {60, 0, 0, 0}, \
+        {30, 0, 0, 0}, \
+        {60, 0, 0, 0}, \
+        {85, 0, 0, 0}, \
+        {99, 0, 0, 5}, \
+        {60, 0, 0, 5}, \
+        {99, 0, 0, 0}, \
+        {30, 0, 0, 0} }   /* UPDRAFT */ \
 }
 
 /* pools.pluck: The plucks, 12 at most. A pool spans the families (woods and blocks, strings, keys, bells and metal,
@@ -467,7 +509,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {13, 43, 12, 57, 59, 55, 16, 2, 34, 47, 25, 30},   /* ATMOS */ \
     {10, 45, 41, 36, 58, 40, 29, 38, 14, 21, 32, 20},   /* GRIME */ \
     {2, 12, 20, 13, 57, 16, 9, 59, 51, 23, 30, 22},   /* DAYBREAK */ \
-    {18, 22, 39, 45, 32, 46, 20, 56, 41, 42, 12, 23}   /* ROOTS */ \
+    {18, 22, 39, 45, 32, 46, 20, 56, 41, 42, 12, 23},   /* ROOTS */ \
+    {16, 10, 23, 17, 43, 13, 57, 22, 2, 12, 30, 55}   /* UPDRAFT */ \
 }
 
 /* pools.pad: The pads, 12 at most. The pads sound much alike (all dark, none reaching 4 kHz): the pool spreads the
@@ -482,7 +525,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {1, 7, 9, 11, 24, 26, 28, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {2, 3, 6, 19, 21, 23, 27, 255, 255, 255, 255, 255},   /* GRIME */ \
     {1, 2, 3, 5, 9, 10, 11, 13, 26, 27, 255, 255},   /* DAYBREAK */ \
-    {8, 6, 25, 17, 18, 24, 28, 5, 22, 16, 255, 255}   /* ROOTS */ \
+    {8, 6, 25, 17, 18, 24, 28, 5, 22, 16, 255, 255},   /* ROOTS */ \
+    {11, 15, 23, 1, 16, 28, 2, 20, 9, 27, 5, 24}   /* UPDRAFT */ \
 }
 
 /* pools.bass: The basses, 12 at most. */
@@ -496,7 +540,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {1, 4, 7, 9, 12, 22, 23, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {9, 10, 16, 19, 25, 27, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {18, 14, 1, 9, 26, 255, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {9, 23, 1, 26, 7, 28, 142, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {9, 23, 1, 26, 7, 28, 142, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {1, 9, 23, 8, 28, 26, 4, 149, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.bass_never: The basses the style never takes, not even from its kin. */
@@ -510,7 +555,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     0,   /* GRIME */ \
     134742016,   /* DAYBREAK */ \
-    192523389   /* ROOTS */ \
+    192523389,   /* ROOTS */ \
+    152774668   /* UPDRAFT */ \
 }
 
 /* pools.lead: The lead line's sounds, 12 at most. */
@@ -524,7 +570,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {7, 15, 18, 22, 255, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {1, 5, 9, 11, 26, 27, 30, 255, 255, 255, 255, 255},   /* GRIME */ \
     {17, 15, 29, 5, 7, 255, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {22, 15, 12, 1, 34, 17, 255, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {22, 15, 12, 1, 34, 17, 255, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {15, 22, 29, 7, 9, 255, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.kick: The kick kits, 12 at most. */
@@ -538,7 +585,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {9, 10, 11, 17, 20, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {4, 6, 8, 13, 16, 255, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {1, 4, 5, 9, 17, 19, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {0, 1, 5, 9, 13, 14, 255, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {0, 1, 5, 9, 13, 14, 255, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {4, 10, 11, 12, 14, 20, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.snare: The snare and clap kits, 12 at most. */
@@ -552,7 +600,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {10, 11, 20, 255, 255, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {1, 6, 8, 10, 255, 255, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {0, 6, 7, 12, 13, 19, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {0, 8, 12, 15, 19, 10, 11, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {0, 8, 12, 15, 19, 10, 11, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {12, 20, 11, 7, 19, 255, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.hat: The hat kits, 12 at most. The hats differ in decay and brightness more than in character. */
@@ -566,7 +615,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {11, 15, 18, 255, 255, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {19, 20, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {5, 6, 7, 9, 14, 19, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {6, 7, 10, 13, 19, 20, 255, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {6, 7, 10, 13, 19, 20, 255, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {4, 21, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.perc: The perc kits, 12 at most: a knock, a bright slap and a metal at least. */
@@ -580,7 +630,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {11, 19, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {12, 19, 20, 21, 4, 2, 17, 255, 255, 255, 255, 255},   /* GRIME */ \
     {11, 15, 17, 13, 10, 6, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {11, 10, 13, 17, 20, 6, 19, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {11, 10, 13, 17, 20, 6, 19, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {5, 6, 17, 19, 18, 255, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* pools.kin: The styles a short pool borrows from, in order, until it holds 12. A borrowed sound is always rare. */
@@ -594,7 +645,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {2, 1, 255, 255, 255, 255, 255, 255, 255},   /* ATMOS */ \
     {5, 1, 255, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {2, 6, 255, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {1, 6, 255, 255, 255, 255, 255, 255, 255}   /* ROOTS */ \
+    {1, 6, 255, 255, 255, 255, 255, 255, 255},   /* ROOTS */ \
+    {6, 1, 255, 255, 255, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* chords: The chord habits. */
@@ -608,7 +660,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {6, 4, 5, 0, 8, 0, {{0, 5, 7}, {5, 0, 6}, {0, 3, 5}, {3, 0, 5}, {0, 6, 4}, {6, 0, 5}, {5, 3, 3}, {0, 0, 0}}, 0},   /* ATMOS */ \
     {5, 4, 6, 0, 2, 0, {{0, 5, 7}, {5, 6, 7}, {6, 0, 7}, {0, 2, 5}, {2, 6, 5}, {0, 6, 4}, {0, 0, 0}, {0, 0, 0}}, 0},   /* GRIME */ \
     {6, 4, 4, 1, 2, 0, {{0, 3, 6}, {3, 0, 5}, {0, 5, 5}, {5, 3, 6}, {3, 4, 4}, {4, 0, 6}, {0, 1, 4}, {1, 4, 5}}, 0},   /* DAYBREAK */ \
-    {8, 4, 3, 1, 4, 0, {{0, 3, 6}, {3, 0, 8}, {0, 6, 5}, {6, 0, 8}, {0, 1, 4}, {1, 0, 8}, {0, 5, 2}, {5, 0, 6}}, 50}   /* ROOTS */ \
+    {8, 4, 3, 1, 4, 0, {{0, 3, 6}, {3, 0, 8}, {0, 6, 5}, {6, 0, 8}, {0, 1, 4}, {1, 0, 8}, {0, 5, 2}, {5, 0, 6}}, 50},   /* ROOTS */ \
+    {5, 4, 0, 0, 8, 0, {{0, 5, 7}, {5, 0, 6}, {0, 3, 6}, {3, 0, 5}, {0, 6, 5}, {6, 0, 5}, {5, 3, 3}, {3, 6, 3}}, 20}   /* UPDRAFT */ \
 }
 
 /* drums.patterns: The style's step banks, one list a lane, each step string 16 sixteenths (x a hit). A piece's six
@@ -624,7 +677,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}},   /* ATMOS */ \
     {{1089, 19785, 1, 1097, 69, 2113, 17473, 1033}, {4104, 1024, 272, 256}, {4096, 1024, 4104, 0}, {20552, 1028, 10580, 17476, 0, 20560, 1092, 4112}, {0, 0, 16384, 0}, {0, 32768, 128, 0, 0, 2048, 0, 0}},   /* GRIME */ \
     {{4369, 1025, 4353, 4369, 5393, 1281, 4497, 1089}, {4112, 256, 4112, 0}, {4112, 0, 4112, 4096}, {21845, 65535, 16453, 17604, 56797, 23901, 50245, 21877}, {17476, 17476, 1028, 16448}, {43690, 8738, 2056, 34952, 10280, 514, 41120, 2570}},   /* DAYBREAK */ \
-    {{1, 5, 17, 4417, 257, 18753, 20801, 18761}, {256, 16704, 256, 33024}, {0, 0, 0, 0}, {4369, 18761, 17476, 18761, 265, 17732, 336, 17476}, {0, 0, 16384, 0}, {0, 512, 0, 8192, 32, 0, 2048, 0}}   /* ROOTS */ \
+    {{1, 5, 17, 4417, 257, 18753, 20801, 18761}, {256, 16704, 256, 33024}, {0, 0, 0, 0}, {4369, 18761, 17476, 18761, 265, 17732, 336, 17476}, {0, 0, 16384, 0}, {0, 512, 0, 8192, 32, 0, 2048, 0}},   /* ROOTS */ \
+    {{1029, 3077, 1025, 17413, 1089, 33797, 3073, 1093}, {21200, 5528, 39568, 21584}, {0, 0, 0, 0}, {21973, 21845, 54484, 54741, 23893, 5265, 21461, 46549}, {21845, 21973, 21844, 54613}, {128, 512, 0, 4, 128, 512, 32768, 1024}}   /* UPDRAFT */ \
 }
 
 /* drums.ghost_snare: Steps where a soft snare may sound that the pattern lacks. */
@@ -638,7 +692,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     0,   /* GRIME */ \
     32770,   /* DAYBREAK */ \
-    0   /* ROOTS */ \
+    0,   /* ROOTS */ \
+    18760   /* UPDRAFT */ \
 }
 
 /* drums.ghost_kick: Steps where a soft kick may sound that the pattern lacks. */
@@ -652,14 +707,16 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     0,   /* GRIME */ \
     1152,   /* DAYBREAK */ \
-    0   /* ROOTS */ \
+    0,   /* ROOTS */ \
+    2048   /* UPDRAFT */ \
 }
 
 /* drums.step_mods: The style's step tricks: soft_offhat, accent_backbeat, accent_one, late_snare, hat_roll,
  * ghost_hats, flam_perc, accent_offhat; drill_hats (the hats ratchet off the bounce: a triplet on 5, a 1/32 pair on
  * 10, four 1/64s on 13, a six-hit roll on 15); stutter (footwork's: the perc in triplets on 3 and 11, a 1/32 pair on
  * 14, the clap doubled on 13); late_kick (the kick about 19 ms behind the hats); soft_snare (full on 3, soft on its
- * other steps); accent_three (the half-time backbeat: the snare on 3 accented). */
+ * other steps); accent_three (the half-time backbeat: the snare on 3 accented); written_ghosts (a written snare on a
+ * ghost_snare step plays as a ghost, so a pattern holds its own ghosts). */
 #define DK_MOD_TABLE { \
     4320,   /* HEAVY */ \
     132,   /* MINIMAL */ \
@@ -670,21 +727,23 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     32,   /* ATMOS */ \
     132,   /* GRIME */ \
     1153,   /* DAYBREAK */ \
-    2181   /* ROOTS */ \
+    2181,   /* ROOTS */ \
+    8224   /* UPDRAFT */ \
 }
 
 /* drums.variation: How the groove varies bar to bar (amb.c var_bar). */
 #define DK_VAR_TABLE { \
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* HEAVY */ \
-    {0, 8738, 10, 12, 25, 3, 18, 30, 0, 0},   /* MINIMAL */ \
-    {8224, 514, 20, 3, 25, 2, 8, 25, 0, 0},   /* GHOST */ \
-    {46774, 9252, 20, 14, 40, 8, 28, 60, 0, 0},   /* FOOTWORK */ \
-    {19018, 9252, 20, 8, 45, 10, 30, 50, 0, 0},   /* BATTLE */ \
-    {2056, 42016, 12, 10, 40, 6, 30, 40, 0, 35},   /* DRILL */ \
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* ATMOS */ \
-    {0, 514, 8, 6, 40, 4, 35, 50, 0, 0},   /* GRIME */ \
-    {8738, 43690, 15, 6, 25, 4, 20, 40, 0, 0},   /* DAYBREAK */ \
-    {0, 0, 0, 8, 30, 2, 12, 30, 61166, 35}   /* ROOTS */ \
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* HEAVY */ \
+    {0, 8738, 10, 12, 25, 3, 18, 30, 0, 0, 0},   /* MINIMAL */ \
+    {8224, 514, 20, 3, 25, 2, 8, 25, 0, 0, 0},   /* GHOST */ \
+    {46774, 9252, 20, 14, 40, 8, 28, 60, 0, 0, 0},   /* FOOTWORK */ \
+    {19018, 9252, 20, 8, 45, 10, 30, 50, 0, 0, 0},   /* BATTLE */ \
+    {2056, 42016, 12, 10, 40, 6, 30, 40, 0, 35, 0},   /* DRILL */ \
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* ATMOS */ \
+    {0, 514, 8, 6, 40, 4, 35, 50, 0, 0, 0},   /* GRIME */ \
+    {8738, 43690, 15, 6, 25, 4, 20, 40, 0, 0, 0},   /* DAYBREAK */ \
+    {0, 0, 0, 8, 30, 2, 12, 30, 61166, 35, 0},   /* ROOTS */ \
+    {0, 514, 20, 3, 25, 2, 30, 25, 0, 0, 70}   /* UPDRAFT */ \
 }
 
 /* drums.kick_accent: The kick's accents (groove.inc kick_place_vel, drums.inc kick_role). */
@@ -698,7 +757,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {255, 0, 90, 0, 0},   /* ATMOS */ \
     {255, 0, 90, 0, 0},   /* GRIME */ \
     {70, 1, 80, 0, 0},   /* DAYBREAK */ \
-    {255, 1, 85, 50, 50}   /* ROOTS */ \
+    {255, 1, 85, 50, 50},   /* ROOTS */ \
+    {255, 0, 90, 0, 0}   /* UPDRAFT */ \
 }
 
 /* drums.duck: The kick's duck. */
@@ -712,7 +772,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {100, 0},   /* ATMOS */ \
     {65, 400},   /* GRIME */ \
     {120, 320},   /* DAYBREAK */ \
-    {70, 250}   /* ROOTS */ \
+    {70, 250},   /* ROOTS */ \
+    {190, 900}   /* UPDRAFT */ \
 }
 
 /* drums.bus: The drum bus: the drums as the difference they make to the mix, shaped, then clipped. The reverb and
@@ -727,7 +788,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 0, 0, 0},   /* ATMOS */ \
     {4, -2, 7, 30, 0},   /* GRIME */ \
     {2, 0, 8, 0, 0},   /* DAYBREAK */ \
-    {8, 0, 8, 0, 2}   /* ROOTS */ \
+    {8, 0, 8, 0, 2},   /* ROOTS */ \
+    {2, 0, 7, 0, 0}   /* UPDRAFT */ \
 }
 
 /* drums.perc_bars: Where the perc plays in a piece's bars of four: a weight each for all, all but the 2nd, the 1st
@@ -742,7 +804,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {100, 0, 0, 0, 0, 50},   /* ATMOS */ \
     {40, 0, 30, 30, 0, 20},   /* GRIME */ \
     {60, 30, 0, 10, 0, 40},   /* DAYBREAK */ \
-    {20, 20, 20, 10, 30, 20}   /* ROOTS */ \
+    {20, 20, 20, 10, 30, 20},   /* ROOTS */ \
+    {20, 0, 0, 40, 40, 20}   /* UPDRAFT */ \
 }
 
 /* drums.roam_lanes: The drum lanes FLIP and CHANGE may thin or fill, hold on another pattern, or play on some bars
@@ -757,7 +820,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     56,   /* GRIME */ \
     56,   /* DAYBREAK */ \
-    56   /* ROOTS */ \
+    56,   /* ROOTS */ \
+    56   /* UPDRAFT */ \
 }
 
 /* drums.mix_fader: The tracks on the drums' side of the MIX fader. */
@@ -771,22 +835,40 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     15,   /* ATMOS */ \
     15,   /* GRIME */ \
     15,   /* DAYBREAK */ \
-    15   /* ROOTS */ \
+    15,   /* ROOTS */ \
+    15   /* UPDRAFT */ \
 }
 
 /* drums.late_ms: The drums' feel (groove.inc lane_late): how late (ms) each lane lands, the same every hit and every
  * bar, so the groove repeats one feel; the swing and Humanize add theirs on top. 0: on the grid. */
 #define DK_LATE_TABLE { \
-    {0, 0, 0, 0},   /* HEAVY */ \
-    {0, 0, 0, 0},   /* MINIMAL */ \
-    {20, 28, 14, 24},   /* GHOST */ \
-    {0, 0, 0, 0},   /* FOOTWORK */ \
-    {0, 0, 0, 0},   /* BATTLE */ \
-    {0, 0, 0, 0},   /* DRILL */ \
-    {0, 0, 0, 0},   /* ATMOS */ \
-    {0, 0, 0, 0},   /* GRIME */ \
-    {0, 0, 0, 0},   /* DAYBREAK */ \
-    {0, 0, 0, 0}   /* ROOTS */ \
+    {0, 0, 0, 0, 0},   /* HEAVY */ \
+    {0, 0, 0, 0, 0},   /* MINIMAL */ \
+    {20, 28, 14, 24, 0},   /* GHOST */ \
+    {0, 0, 0, 0, 0},   /* FOOTWORK */ \
+    {0, 0, 0, 0, 0},   /* BATTLE */ \
+    {0, 0, 0, 0, 0},   /* DRILL */ \
+    {0, 0, 0, 0, 0},   /* ATMOS */ \
+    {0, 0, 0, 0, 0},   /* GRIME */ \
+    {0, 0, 0, 0, 0},   /* DAYBREAK */ \
+    {0, 0, 0, 0, 0},   /* ROOTS */ \
+    {0, 0, 0, 0, 25}   /* UPDRAFT */ \
+}
+
+/* drums.ride: The open-hat lane as a ride (amb.c hat_fire): the kit's own open hat, not choked by the closed hat,
+ * ringing longer. Left out: an open hat the closed one chokes. */
+#define DK_RIDE_TABLE { \
+    {0, 100},   /* HEAVY */ \
+    {0, 100},   /* MINIMAL */ \
+    {0, 100},   /* GHOST */ \
+    {0, 100},   /* FOOTWORK */ \
+    {0, 100},   /* BATTLE */ \
+    {0, 100},   /* DRILL */ \
+    {0, 100},   /* ATMOS */ \
+    {0, 100},   /* GRIME */ \
+    {0, 100},   /* DAYBREAK */ \
+    {0, 100},   /* ROOTS */ \
+    {70, 40}   /* UPDRAFT */ \
 }
 
 /* space.pan_pct: The side parts' places, for width round a centred bass, kick and snare (amb.c AUX_PAN): each part
@@ -802,7 +884,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 0},   /* ATMOS */ \
     {0, 0, 0},   /* GRIME */ \
     {0, 0, 0},   /* DAYBREAK */ \
-    {0, 0, 0}   /* ROOTS */ \
+    {0, 0, 0},   /* ROOTS */ \
+    {-25, 25, 90}   /* UPDRAFT */ \
 }
 
 /* bass.root_steps: The root's rhythm, for the pieces whose bass_line is root. */
@@ -816,7 +899,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     1,   /* ATMOS */ \
     1089,   /* GRIME */ \
     17476,   /* DAYBREAK */ \
-    257   /* ROOTS */ \
+    257,   /* ROOTS */ \
+    9281   /* UPDRAFT */ \
 }
 
 /* bass.riff: The riff, for the pieces whose bass_line is riff when the bank is empty: its steps and a note a hit. */
@@ -830,7 +914,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {1, {0, 0, -5, 0}},   /* ATMOS */ \
     {4161, {0, 0, -5, 0}},   /* GRIME */ \
     {17476, {0, 0, 7, 12}},   /* DAYBREAK */ \
-    {4097, {0, -5, 0, 0}}   /* ROOTS */ \
+    {4097, {0, -5, 0, 0}},   /* ROOTS */ \
+    {1025, {0, -5, 0, 0}}   /* UPDRAFT */ \
 }
 
 /* bass.bank: The bass's bank of bar figures (amb.c bl_plan). home plays in every part but B; answer plays in B
@@ -847,7 +932,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{1, {0, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, -128, 0, 0, 0, 0, 0, 0}}, {4097, {0, -128, 0, 0, 0, 0, 0, 0}}, {256, {0, 0, 0, 0, 0, 0, 0, 0}}, {1, {-5, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, -2, 0, 0, 0, 0, 0, 0}}, {257, {-5, 0, 0, 0, 0, 0, 0, 0}}, {17, {0, -128, 0, 0, 0, 0, 0, 0}}, {1, {-128, 0, 0, 0, 0, 0, 0, 0}}, {257, {-128, 0, 0, 0, 0, 0, 0, 0}}, {1, {7, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, 5, 0, 0, 0, 0, 0, 0}}},   /* ATMOS */ \
     {{4161, {0, 0, 0, 0, 0, 0, 0, 0}}, {37057, {0, 5, -5, -5, -128, 0, 0, 0}}, {17061, {0, -1, 0, -1, 0, -128, 0, 0}}, {321, {0, 1, 0, 0, 0, 0, 0, 0}}, {8193, {0, 12, 0, 0, 0, 0, 0, 0}}, {42241, {-128, 0, -1, 0, -1, 0, 0, 0}}, {4161, {0, 0, -5, 0, 0, 0, 0, 0}}, {257, {0, -128, 0, 0, 0, 0, 0, 0}}, {17, {0, -128, 0, 0, 0, 0, 0, 0}}, {1, {-128, 0, 0, 0, 0, 0, 0, 0}}, {24577, {0, 12, -128, 0, 0, 0, 0, 0}}, {4353, {0, -2, -128, 0, 0, 0, 0, 0}}},   /* GRIME */ \
     {{17476, {0, 0, 0, 0, 0, 0, 0, 0}}, {18761, {0, 0, 7, 0, 0, 12, 0, 0}}, {9509, {0, 12, 0, 0, 12, 7, 0, 0}}, {17476, {0, 0, 7, 12, 0, 0, 0, 0}}, {257, {0, 7, 0, 0, 0, 0, 0, 0}}, {4369, {0, 0, 4, 7, 0, 0, 0, 0}}, {16705, {0, 7, 0, -5, 0, 0, 0, 0}}, {2313, {0, 2, 0, 4, 0, 0, 0, 0}}, {21845, {0, 2, 4, 5, 7, 9, 11, 12}}, {4369, {12, 7, 4, 0, 0, 0, 0, 0}}, {17476, {0, 0, 7, -2, 0, 0, 0, 0}}, {1, {0, 0, 0, 0, 0, 0, 0, 0}}},   /* DAYBREAK */ \
-    {{1025, {0, -128, 0, 0, 0, 0, 0, 0}}, {8481, {0, -128, 0, -128, 0, 0, 0, 0}}, {17473, {0, -128, -5, -128, 0, 0, 0, 0}}, {4161, {0, -128, -2, 0, 0, 0, 0, 0}}, {4417, {0, -128, 5, -128, 0, 0, 0, 0}}, {2305, {-5, 0, -128, 0, 0, 0, 0, 0}}, {4113, {-128, 0, -128, 0, 0, 0, 0, 0}}, {16705, {0, -128, 3, -128, 0, 0, 0, 0}}, {17, {0, -128, 0, 0, 0, 0, 0, 0}}, {257, {0, -128, 0, 0, 0, 0, 0, 0}}, {2305, {0, -2, -128, 0, 0, 0, 0, 0}}, {1089, {0, 1, -128, 0, 0, 0, 0, 0}}}   /* ROOTS */ \
+    {{1025, {0, -128, 0, 0, 0, 0, 0, 0}}, {8481, {0, -128, 0, -128, 0, 0, 0, 0}}, {17473, {0, -128, -5, -128, 0, 0, 0, 0}}, {4161, {0, -128, -2, 0, 0, 0, 0, 0}}, {4417, {0, -128, 5, -128, 0, 0, 0, 0}}, {2305, {-5, 0, -128, 0, 0, 0, 0, 0}}, {4113, {-128, 0, -128, 0, 0, 0, 0, 0}}, {16705, {0, -128, 3, -128, 0, 0, 0, 0}}, {17, {0, -128, 0, 0, 0, 0, 0, 0}}, {257, {0, -128, 0, 0, 0, 0, 0, 0}}, {2305, {0, -2, -128, 0, 0, 0, 0, 0}}, {1089, {0, 1, -128, 0, 0, 0, 0, 0}}},   /* ROOTS */ \
+    {{21833, {0, -128, 0, -128, -5, -128, 0, 0}}, {5289, {0, -128, -5, -128, 0, 7, 0, 0}}, {9509, {0, -128, 7, -128, -5, -128, 0, 0}}, {43289, {0, 0, -128, 7, -128, 0, -128, 0}}, {10313, {-5, -128, 0, -128, -5, 0, 0, 0}}, {10532, {0, -128, 0, -128, 3, 0, 0, 0}}, {10537, {0, -128, 3, -128, 0, -128, 0, 0}}, {10825, {0, -128, -2, -128, 0, -5, 0, 0}}, {10497, {-128, 0, -128, -5, 0, 0, 0, 0}}, {5289, {0, -128, -5, -7, -128, 0, 0, 0}}, {5289, {0, -128, 5, 7, -128, 0, 0, 0}}, {43264, {0, -128, -5, -128, 0, 0, 0, 0}}}   /* UPDRAFT */ \
 }
 
 /* bass.bank_snap: How the bank's notes meet the scale: scale (a note outside it falls to the scale note below) or
@@ -863,7 +949,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     1,   /* ATMOS */ \
     1,   /* GRIME */ \
     1,   /* DAYBREAK */ \
-    1   /* ROOTS */ \
+    1,   /* ROOTS */ \
+    1   /* UPDRAFT */ \
 }
 
 /* bass.changes: The weights of the bank's phrase changes (amb.c bl_make): thinned to the beats, held long, the
@@ -879,7 +966,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 3, 1, 0, 0, 4},   /* ATMOS */ \
     {1, 3, 1, 0, 1, 3},   /* GRIME */ \
     {1, 1, 2, 3, 1, 1},   /* DAYBREAK */ \
-    {1, 3, 0, 1, 1, 3}   /* ROOTS */ \
+    {1, 3, 0, 1, 1, 3},   /* ROOTS */ \
+    {1, 2, 0, 1, 0, 4}   /* UPDRAFT */ \
 }
 
 /* bass.fall_s: How long a held note's top takes to fall to a third, in seconds (0: the line's own 0.43 s). */
@@ -893,7 +981,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     60,   /* ATMOS */ \
     0,   /* GRIME */ \
     0,   /* DAYBREAK */ \
-    40   /* ROOTS */ \
+    40,   /* ROOTS */ \
+    50   /* UPDRAFT */ \
 }
 
 /* bass.drone: The drone's long notes, in a piece whose chord holds 16 bars or more (drift over 95). */
@@ -907,7 +996,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0},   /* ATMOS */ \
     {0, 0},   /* GRIME */ \
     {0, 0},   /* DAYBREAK */ \
-    {40, 4}   /* ROOTS */ \
+    {40, 4},   /* ROOTS */ \
+    {30, 2}   /* UPDRAFT */ \
 }
 
 /* bass.layers: The bass's two layers: the clean sub and the driven, filtered top. */
@@ -921,43 +1011,44 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 10, 15, 15},   /* ATMOS */ \
     {0, 4, 10, 15, 5},   /* GRIME */ \
     {-15, 0, 10, 15, 15},   /* DAYBREAK */ \
-    {2, 18, 10, 15, 15}   /* ROOTS */ \
+    {2, 18, 10, 15, 15},   /* ROOTS */ \
+    {0, -6, 10, 15, 15}   /* UPDRAFT */ \
 }
 
 /* bass.loudness_db: How loud each bass sound plays in this style, in dB against the style's median sound. A sound
  * swapped in (NEW BASS, FLIP, CHANGE) plays at the piece's own sound's loudness. Measured, not set by ear: `just
  * bass-loud`, then tools/measure/bass_loud.py. */
 #define DK_DRONE_LOUD_TABLE { \
-    {0, 1, -1, 1, 0, 1, 2, 0, -1, 0},   /* Saws */ \
-    {3, 3, -2, 4, 3, 4, 4, 2, 0, 0},   /* Warm */ \
-    {-1, -1, 1, -1, -1, -1, 0, 0, 1, 0},   /* Grit */ \
-    {0, 1, 0, 2, 0, 1, 2, 1, 0, 0},   /* Dirty */ \
-    {-2, -2, 1, -2, -2, -1, -2, -1, 0, -1},   /* Reese */ \
-    {-1, 0, 2, 0, -1, 0, 0, 0, 1, 1},   /* Pulse */ \
-    {2, 2, 5, 0, 2, 2, 0, 4, 8, 8},   /* FM */ \
-    {-2, -1, 0, 0, -1, 0, 0, -1, -1, -2},   /* Organ */ \
-    {2, 3, -2, 4, 3, 4, 4, 1, 0, 0},   /* Rumble */ \
-    {3, 3, 10, 5, 5, 4, 6, 2, 10, 12},   /* Sub */ \
-    {-2, -1, 0, -1, -2, -1, 0, -2, 0, 0},   /* Square */ \
-    {-2, -2, 0, -2, -2, -1, -1, -2, 0, -1},   /* Hoover */ \
-    {-2, -1, -1, -1, -1, 0, 0, -1, -1, -1},   /* Fifths */ \
-    {2, 1, 4, 1, 2, 2, 0, 3, 6, 7},   /* Metal */ \
-    {-2, -1, 0, -1, -1, -1, -1, -1, 1, 0},   /* Sync */ \
-    {-3, -2, 0, -3, -3, -3, -2, -2, -1, -1},   /* Bright */ \
-    {1, 2, 1, 3, 1, 2, 3, 1, 1, 1},   /* Wub */ \
-    {2, 1, 3, 0, 2, 1, 0, 4, 5, 7},   /* Bite */ \
-    {2, -1, 0, -2, 2, -1, -2, 3, 3, 5},   /* Tine */ \
-    {2, -2, 0, -2, 3, -2, -3, 2, 1, 3},   /* Clang */ \
-    {-5, -5, 0, -5, -4, -5, -5, -3, 0, -2},   /* Gnarl */ \
-    {0, 1, -2, 1, 0, 1, 1, -1, -1, -1},   /* Wide */ \
-    {-1, 0, 0, 0, -1, 0, 1, 0, 0, 0},   /* Power */ \
-    {3, 6, 9, 5, 5, 6, 5, 3, 8, 10},   /* Void */ \
-    {-7, -7, -1, -7, -6, -7, -7, -4, -1, -4},   /* Boil */ \
-    {0, 1, 0, 1, 0, 1, 2, 0, 0, -1},   /* Marsh */ \
-    {1, 2, -1, 2, 2, 2, 2, 0, -1, -2},   /* Tar */ \
-    {1, -3, -3, -3, 2, -2, -3, 0, -1, 1},   /* Shiver */ \
-    {1, 2, -1, 2, 1, 2, 3, 0, 0, 0},   /* Chasm */ \
-    {-3, -3, 1, -2, -2, -3, -3, -1, 1, 2}   /* Wail */ \
+    {0, 1, -1, 1, 0, 1, 2, 0, -1, 0, 0},   /* Saws */ \
+    {3, 3, -2, 4, 3, 4, 4, 2, 0, 0, 4},   /* Warm */ \
+    {-1, -1, 1, -1, -1, -1, 0, 0, 1, 0, 0},   /* Grit */ \
+    {0, 1, 0, 2, 0, 1, 2, 1, 0, 0, 0},   /* Dirty */ \
+    {-2, -2, 1, -2, -2, -1, -2, -1, 0, -1, -3},   /* Reese */ \
+    {-1, 0, 2, 0, -1, 0, 0, 0, 1, 1, 0},   /* Pulse */ \
+    {2, 2, 5, 0, 2, 2, 0, 4, 8, 8, 2},   /* FM */ \
+    {-2, -1, 0, 0, -1, 0, 0, -1, -1, -2, 0},   /* Organ */ \
+    {2, 3, -2, 4, 3, 4, 4, 1, 0, 0, 1},   /* Rumble */ \
+    {3, 3, 10, 5, 5, 4, 6, 2, 10, 12, 8},   /* Sub */ \
+    {-2, -1, 0, -1, -2, -1, 0, -2, 0, 0, -3},   /* Square */ \
+    {-2, -2, 0, -2, -2, -1, -1, -2, 0, -1, -4},   /* Hoover */ \
+    {-2, -1, -1, -1, -1, 0, 0, -1, -1, -1, -3},   /* Fifths */ \
+    {2, 1, 4, 1, 2, 2, 0, 3, 6, 7, 0},   /* Metal */ \
+    {-2, -1, 0, -1, -1, -1, -1, -1, 1, 0, -2},   /* Sync */ \
+    {-3, -2, 0, -3, -3, -3, -2, -2, -1, -1, -2},   /* Bright */ \
+    {1, 2, 1, 3, 1, 2, 3, 1, 1, 1, -2},   /* Wub */ \
+    {2, 1, 3, 0, 2, 1, 0, 4, 5, 7, 1},   /* Bite */ \
+    {2, -1, 0, -2, 2, -1, -2, 3, 3, 5, -1},   /* Tine */ \
+    {2, -2, 0, -2, 3, -2, -3, 2, 1, 3, -4},   /* Clang */ \
+    {-5, -5, 0, -5, -4, -5, -5, -3, 0, -2, -3},   /* Gnarl */ \
+    {0, 1, -2, 1, 0, 1, 1, -1, -1, -1, -2},   /* Wide */ \
+    {-1, 0, 0, 0, -1, 0, 1, 0, 0, 0, -2},   /* Power */ \
+    {3, 6, 9, 5, 5, 6, 5, 3, 8, 10, 7},   /* Void */ \
+    {-7, -7, -1, -7, -6, -7, -7, -4, -1, -4, -5},   /* Boil */ \
+    {0, 1, 0, 1, 0, 1, 2, 0, 0, -1, -3},   /* Marsh */ \
+    {1, 2, -1, 2, 2, 2, 2, 0, -1, -2, 1},   /* Tar */ \
+    {1, -3, -3, -3, 2, -2, -3, 0, -1, 1, -8},   /* Shiver */ \
+    {1, 2, -1, 2, 1, 2, 3, 0, 0, 0, -2},   /* Chasm */ \
+    {-3, -3, 1, -2, -2, -3, -3, -1, 1, 2, -1}   /* Wail */ \
 }
 
 /* bass.roles: The bass notes' roles (amb.c bl_shape). */
@@ -971,7 +1062,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 2, 4, 6, 0},   /* ATMOS */ \
     {0, 1, 4, 5, 0},   /* GRIME */ \
     {1, 1, 6, 8, 0},   /* DAYBREAK */ \
-    {0, 1, 4, 6, 0}   /* ROOTS */ \
+    {0, 1, 4, 6, 0},   /* ROOTS */ \
+    {0, 0, 9, 4, 8}   /* UPDRAFT */ \
 }
 
 /* bass.phrase_end: The gesture on the last beat of a 4-bar phrase: a weight each for up (an octave or a fifth), dive
@@ -986,7 +1078,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {1, 0, 1, 25},   /* ATMOS */ \
     {3, 2, 2, 70},   /* GRIME */ \
     {3, 0, 2, 40},   /* DAYBREAK */ \
-    {0, 2, 4, 50}   /* ROOTS */ \
+    {0, 2, 4, 50},   /* ROOTS */ \
+    {0, 2, 3, 25}   /* UPDRAFT */ \
 }
 
 /* bass.arrangement: Where the bass's expansion (the lead track's voice) and the top's strikes play: the parts and
@@ -1001,7 +1094,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {14, 50, 31, 50},   /* ATMOS */ \
     {14, 70, 14, 75},   /* GRIME */ \
     {14, 50, 14, 40},   /* DAYBREAK */ \
-    {6, 50, 14, 40}   /* ROOTS */ \
+    {6, 50, 14, 40},   /* ROOTS */ \
+    {10, 30, 10, 20}   /* UPDRAFT */ \
 }
 
 /* bass.width_pct: The bass's stereo above 250 Hz (%): its top, decorrelated, as the side. The sub stays mono and a
@@ -1016,7 +1110,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     60,   /* GRIME */ \
     0,   /* DAYBREAK */ \
-    0   /* ROOTS */ \
+    0,   /* ROOTS */ \
+    0   /* UPDRAFT */ \
 }
 
 /* bass.bus: The bass bus: the bass (sub and top together, not the lead) clipped before the mix. All 0: off. */
@@ -1030,7 +1125,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 0},   /* ATMOS */ \
     {5, 0, 0},   /* GRIME */ \
     {0, 0, 0},   /* DAYBREAK */ \
-    {0, 0, 0}   /* ROOTS */ \
+    {0, 0, 0},   /* ROOTS */ \
+    {0, 0, 0}   /* UPDRAFT */ \
 }
 
 /* bass.motion: The bass's wobble (amb.c bm_step): bars of four beats, each beat a shape and a cycle restarted on the
@@ -1048,7 +1144,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 0, 1, 0, 0, 0, 0, 0},   /* ATMOS */ \
     {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 0, 1, 15, 0, 6, 10, 0},   /* GRIME */ \
     {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 0, 1, 15, 3, 8, 15, 0},   /* DAYBREAK */ \
-    {{{0, 0, 0, 0}, {21, 21, 21, 21}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 1, 1, 0, 0, 0, 0, 0}   /* ROOTS */ \
+    {{{0, 0, 0, 0}, {21, 21, 21, 21}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 1, 1, 0, 0, 0, 0, 0},   /* ROOTS */ \
+    {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 0, 1, 0, 0, 0, 0, 0}   /* UPDRAFT */ \
 }
 
 /* bass.sub_motion: The sub motion (bass.inc sm_step): the bass's own sub moving, apart from the wobble: bars of four
@@ -1070,7 +1167,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* ATMOS */ \
     {{{16, 0, 16, 0}, {16, 84, 0, 0}, {0, 16, 0, 83}, {16, 0, 84, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 2, 1, 1, 13, 0, 0, 17, 0, 0, 0, 0, 0},   /* GRIME */ \
     {{{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* DAYBREAK */ \
-    {{{65, 0, 0, 0}, {0, 0, 65, 0}, {66, 0, 0, 17}, {0, 65, 0, 0}, {65, 0, 65, 0}, {0, 0, 17, 65}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 3, 2, 1, 50, 0, 11, 0, 0, 0, 0, 16, 25}   /* ROOTS */ \
+    {{{65, 0, 0, 0}, {0, 0, 65, 0}, {66, 0, 0, 17}, {0, 65, 0, 0}, {65, 0, 65, 0}, {0, 0, 17, 65}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 3, 2, 1, 50, 0, 11, 0, 0, 0, 0, 16, 25},   /* ROOTS */ \
+    {{{0, 0, 0, 0}, {17, 0, 0, 0}, {0, 0, 0, 83}, {67, 0, 0, 0}, {0, 0, 17, 83}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 3, 1, 1, 30, 0, 6, 8, 0, 0, 0, 0, 0}   /* UPDRAFT */ \
 }
 
 /* lead.expansion: The lead track as the bass line's expansion (amb.c ax_step): mode free (its own 303 line), lock
@@ -1086,7 +1184,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {3, 40, 50, 0},   /* ATMOS */ \
     {1, 100, 80, 0},   /* GRIME */ \
     {2, 20, 40, 0},   /* DAYBREAK */ \
-    {2, 0, 30, 0}   /* ROOTS */ \
+    {2, 0, 30, 0},   /* ROOTS */ \
+    {3, 30, 40, 0}   /* UPDRAFT */ \
 }
 
 /* lead.answers: The lead line's phrases when its Answer knob is on Style (amb.c ac_phrase): A B A and a turnaround;
@@ -1101,7 +1200,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {2, 0, 2, 1, 0, 0, 3, 0},   /* ATMOS */ \
     {2, 1, 0, 0, 1, 3, 1, 2},   /* GRIME */ \
     {2, 2, 2, 1, 0, 1, 2, 0},   /* DAYBREAK */ \
-    {1, 2, 1, 0, 0, 1, 4, 0}   /* ROOTS */ \
+    {1, 2, 1, 0, 0, 1, 4, 0},   /* ROOTS */ \
+    {2, 1, 2, 1, 0, 0, 3, 0}   /* UPDRAFT */ \
 }
 
 /* lead.lengths: The lengths (steps) FLIP and CHANGE may give the lead line. */
@@ -1115,10 +1215,11 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     65792,   /* ATMOS */ \
     272,   /* GRIME */ \
     65792,   /* DAYBREAK */ \
-    65792   /* ROOTS */ \
+    65792,   /* ROOTS */ \
+    65792   /* UPDRAFT */ \
 }
 
-/* pluck.rate: The pluck's rate: 1/4, 3/16, 1/8 or 1/16. */
+/* pluck.rate: The pluck's rate: 1/4, 3/16, 1/8, 1/16 or 1/2. */
 #define DK_PLUCK_RATE_TABLE { \
     2,   /* HEAVY */ \
     0,   /* MINIMAL */ \
@@ -1129,7 +1230,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     0,   /* ATMOS */ \
     2,   /* GRIME */ \
     2,   /* DAYBREAK */ \
-    0   /* ROOTS */ \
+    0,   /* ROOTS */ \
+    2   /* UPDRAFT */ \
 }
 
 /* pluck.width_pct: The pluck's stereo spread, % of its family's width. */
@@ -1143,7 +1245,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     100,   /* ATMOS */ \
     100,   /* GRIME */ \
     100,   /* DAYBREAK */ \
-    100   /* ROOTS */ \
+    100,   /* ROOTS */ \
+    100   /* UPDRAFT */ \
 }
 
 /* pluck.dynamics: The pluck's level by a note's role, in dB under the loudest (amb.c cm_role_vel): the first note of
@@ -1159,7 +1262,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, -2, -3, -5, -7, -9, -14, 10},   /* ATMOS */ \
     {0, -1, -2, -3, -5, -7, -12, 8},   /* GRIME */ \
     {0, -1, -3, -4, -6, -8, -14, 12},   /* DAYBREAK */ \
-    {0, -1, -3, -4, -6, -8, -14, 8}   /* ROOTS */ \
+    {0, -1, -3, -4, -6, -8, -14, 8},   /* ROOTS */ \
+    {0, -2, -4, -5, -8, -10, -15, 15}   /* UPDRAFT */ \
 }
 
 /* pluck.articulation: The pluck's articulations (%): open (the first note rings longer), mute (a note between the
@@ -1174,7 +1278,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {60, 10, 3},   /* ATMOS */ \
     {15, 50, 10},   /* GRIME */ \
     {55, 15, 5},   /* DAYBREAK */ \
-    {50, 20, 3}   /* ROOTS */ \
+    {50, 20, 3},   /* ROOTS */ \
+    {60, 10, 2}   /* UPDRAFT */ \
 }
 
 /* pad.stab_steps: The pad's own stab rhythm when its sound stabs (Comp: Auto). */
@@ -1188,22 +1293,58 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     1,   /* ATMOS */ \
     771,   /* GRIME */ \
     17476,   /* DAYBREAK */ \
-    4112   /* ROOTS */ \
+    4112,   /* ROOTS */ \
+    1   /* UPDRAFT */ \
 }
 
 /* arrangement.breakdown: What a breakdown keeps (kick, hat: 1 keeps), the build's bars (2 at least), how far the pad
  * rises (%), and dub (1: the breakdown keeps the snare on 3 into the echo, the sub out until the drop). */
 #define DK_SECT_TABLE { \
-    {0, 1, 4, 60, 0},   /* HEAVY */ \
-    {1, 1, 8, 40, 0},   /* MINIMAL */ \
-    {0, 0, 4, 100, 0},   /* GHOST */ \
-    {0, 1, 4, 80, 0},   /* FOOTWORK */ \
-    {1, 1, 2, 50, 0},   /* BATTLE */ \
-    {0, 1, 2, 40, 0},   /* DRILL */ \
-    {0, 0, 8, 120, 0},   /* ATMOS */ \
-    {1, 0, 4, 60, 0},   /* GRIME */ \
-    {0, 0, 4, 120, 0},   /* DAYBREAK */ \
-    {0, 1, 4, 40, 1}   /* ROOTS */ \
+    {0, 1, 4, 60, 0, 0},   /* HEAVY */ \
+    {1, 1, 8, 40, 0, 0},   /* MINIMAL */ \
+    {0, 0, 4, 100, 0, 0},   /* GHOST */ \
+    {0, 1, 4, 80, 0, 0},   /* FOOTWORK */ \
+    {1, 1, 2, 50, 0, 0},   /* BATTLE */ \
+    {0, 1, 2, 40, 0, 0},   /* DRILL */ \
+    {0, 0, 8, 120, 0, 0},   /* ATMOS */ \
+    {1, 0, 4, 60, 0, 0},   /* GRIME */ \
+    {0, 0, 4, 120, 0, 0},   /* DAYBREAK */ \
+    {0, 1, 4, 40, 1, 0},   /* ROOTS */ \
+    {0, 0, 4, 120, 0, 2}   /* UPDRAFT */ \
+}
+
+/* arrangement.open: The opening: Play from the top, and the style or one of its pieces coming in while playing,
+ * plays the INTRO part for this many bars, then drops into A. The Intro setting, when on, takes its place. May stay
+ * out (no opening). */
+#define DK_OPEN_TABLE { \
+    {0, 0},   /* HEAVY */ \
+    {0, 0},   /* MINIMAL */ \
+    {0, 0},   /* GHOST */ \
+    {0, 0},   /* FOOTWORK */ \
+    {0, 0},   /* BATTLE */ \
+    {0, 0},   /* DRILL */ \
+    {0, 0},   /* ATMOS */ \
+    {0, 0},   /* GRIME */ \
+    {0, 0},   /* DAYBREAK */ \
+    {0, 0},   /* ROOTS */ \
+    {16, 2}   /* UPDRAFT */ \
+}
+
+/* arrangement.intro_order: Where each track starts in the Intro setting's fade (and a BLOOM drop's), in hundredths
+ * of its length; 0: in from the start. May stay out (the hats, the perc, the kick, the snare, the bass, the pluck,
+ * the lead). */
+#define DK_IN_AT_TABLE { \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* HEAVY */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* MINIMAL */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* GHOST */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* FOOTWORK */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* BATTLE */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* DRILL */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* ATMOS */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* GRIME */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* DAYBREAK */ \
+    {40, 6, 52, 20, 62, 82, 0, 72},   /* ROOTS */ \
+    {70, 70, 70, 70, 12, 85, 0, 30}   /* UPDRAFT */ \
 }
 
 /* arrangement.moves: The builds and the drops the style may play; the engine picks one of each, never the last one
@@ -1218,7 +1359,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {70, 16},   /* ATMOS */ \
     {49, 39},   /* GRIME */ \
     {99, 19},   /* DAYBREAK */ \
-    {65, 3}   /* ROOTS */ \
+    {65, 3},   /* ROOTS */ \
+    {67, 49}   /* UPDRAFT */ \
 }
 
 /* arrangement.parts: The groove's parts on SAVE: each leaves some tracks out and plays a pattern (keep: the one
@@ -1233,7 +1375,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{165, 255}, {0, 0}, {0, 1}, {5, 2}, {180, 255}},   /* ATMOS */ \
     {{49, 255}, {0, 0}, {64, 1}, {226, 4}, {180, 255}},   /* GRIME */ \
     {{175, 255}, {0, 0}, {32, 1}, {47, 3}, {180, 255}},   /* DAYBREAK */ \
-    {{60, 255}, {0, 0}, {128, 1}, {226, 4}, {180, 255}}   /* ROOTS */ \
+    {{60, 255}, {0, 0}, {128, 1}, {226, 4}, {180, 255}},   /* ROOTS */ \
+    {{47, 255}, {0, 0}, {128, 1}, {224, 4}, {181, 255}}   /* UPDRAFT */ \
 }
 
 /* space.fx: The style's latched effects (ui.c genre_fx): tape wow, flutter, drive, dull; vinyl level, crackle, hiss,
@@ -1248,7 +1391,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {28, 24, 10, 60, 30, 46, 40, 24, 255, 255, 255, 255},   /* ATMOS */ \
     {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},   /* GRIME */ \
     {12, 10, 8, 30, 255, 255, 255, 255, 255, 255, 255, 255},   /* DAYBREAK */ \
-    {10, 8, 10, 20, 16, 20, 18, 30, 255, 255, 255, 255}   /* ROOTS */ \
+    {10, 8, 10, 20, 16, 20, 18, 30, 255, 255, 255, 255},   /* ROOTS */ \
+    {16, 12, 10, 40, 20, 20, 20, 30, 255, 255, 255, 255}   /* UPDRAFT */ \
 }
 
 /* space.latched: The effects latched on: vinyl, tape, pump, phaser. */
@@ -1262,7 +1406,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     3,   /* ATMOS */ \
     0,   /* GRIME */ \
     2,   /* DAYBREAK */ \
-    3   /* ROOTS */ \
+    3,   /* ROOTS */ \
+    2   /* UPDRAFT */ \
 }
 
 /* space.echo_times: The echo times FLIP may pick. */
@@ -1276,7 +1421,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     56,   /* ATMOS */ \
     6,   /* GRIME */ \
     26,   /* DAYBREAK */ \
-    14   /* ROOTS */ \
+    14,   /* ROOTS */ \
+    26   /* UPDRAFT */ \
 }
 
 /* space.reverb_types: The reverb types FLIP may pick. */
@@ -1290,7 +1436,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     3,   /* ATMOS */ \
     5,   /* GRIME */ \
     3,   /* DAYBREAK */ \
-    1   /* ROOTS */ \
+    1,   /* ROOTS */ \
+    3   /* UPDRAFT */ \
 }
 
 /* tempo: The tempo band [lowest, highest] in BPM. FLIP moves the tempo a step or two inside it and bounces at its
@@ -1305,7 +1452,26 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {130, 140},   /* ATMOS */ \
     {138, 141},   /* GRIME */ \
     {120, 130},   /* DAYBREAK */ \
-    {138, 141}   /* ROOTS */ \
+    {138, 141},   /* ROOTS */ \
+    {155, 174}   /* UPDRAFT */ \
+}
+
+/* slow: The lanes on the slow clock, at half the drums' speed: bass (the line's phrases, held figures, phrase ends
+ * and strikes, and the sub's motion; not a line on the kicks, the player's line or the keys), wobble (the bass's
+ * motion bank and its LFO), pluck. A slow bar is two drum bars, its sixteenths on the even drum sixteenths; a drop
+ * on a slow bar's second half starts a new one. Left out: none. */
+#define DK_SLOW_TABLE { \
+    0,   /* HEAVY */ \
+    0,   /* MINIMAL */ \
+    0,   /* GHOST */ \
+    0,   /* FOOTWORK */ \
+    0,   /* BATTLE */ \
+    0,   /* DRILL */ \
+    0,   /* ATMOS */ \
+    0,   /* GRIME */ \
+    0,   /* DAYBREAK */ \
+    0,   /* ROOTS */ \
+    7   /* UPDRAFT */ \
 }
 
 /* roam: Where FLIP and CHANGE may move each knob in this style: [lo, hi]. An offset that would leave the range
@@ -1321,5 +1487,6 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{5, 35}, {45, 75}, {75, 100}, {25, 55}, {75, 100}, {70, 100}, {2, 7}, {35, 65}, {11, 41}, {18, 42}, {40, 70}, {85, 100}, {0, 10}, {68, 92}, {15, 45}, {0, 45}, {18, 42}, {5, 35}, {65, 95}, {15, 45}, {0, 55}, {65, 95}, {0, 80}, {0, 80}, {0, 80}, {0, 38}, {0, 60}, {0, 60}, {0, 60}, {12, 30}, {0, 12}, {22, 38}, {20, 60}, {56, 100}, {28, 84}, {55, 85}, {40, 80}, {40, 80}, {40, 80}, {40, 80}, {40, 80}, {40, 60}, {50, 50}, {32, 68}, {28, 72}, {50, 50}},   /* ATMOS */ \
     {{15, 45}, {1, 31}, {0, 19}, {20, 50}, {15, 45}, {0, 25}, {2, 7}, {25, 55}, {33, 63}, {8, 32}, {40, 70}, {25, 55}, {0, 12}, {0, 6}, {35, 65}, {5, 71}, {8, 32}, {9, 39}, {15, 45}, {15, 45}, {0, 45}, {15, 45}, {0, 80}, {0, 80}, {0, 80}, {32, 86}, {0, 60}, {0, 60}, {0, 60}, {0, 3}, {0, 12}, {0, 8}, {0, 20}, {2, 42}, {0, 38}, {55, 85}, {35, 60}, {35, 60}, {35, 60}, {35, 60}, {35, 60}, {40, 60}, {50, 50}, {32, 68}, {28, 72}, {50, 50}},   /* GRIME */ \
     {{30, 60}, {45, 75}, {59, 89}, {35, 65}, {71, 100}, {21, 51}, {2, 7}, {45, 75}, {20, 50}, {16, 40}, {30, 60}, {55, 85}, {0, 12}, {0, 24}, {19, 49}, {20, 60}, {28, 52}, {25, 55}, {55, 85}, {15, 45}, {13, 48}, {55, 85}, {0, 80}, {0, 80}, {0, 80}, {4, 40}, {0, 60}, {0, 60}, {0, 60}, {14, 34}, {10, 34}, {20, 40}, {10, 30}, {30, 62}, {20, 54}, {55, 85}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {40, 60}, {50, 50}, {32, 68}, {28, 72}, {50, 50}},   /* DAYBREAK */ \
-    {{4, 30}, {15, 45}, {50, 80}, {20, 50}, {40, 70}, {5, 35}, {2, 7}, {20, 50}, {12, 36}, {10, 34}, {40, 70}, {80, 100}, {0, 8}, {0, 24}, {12, 40}, {10, 50}, {10, 34}, {10, 40}, {40, 70}, {15, 45}, {0, 35}, {40, 70}, {0, 80}, {0, 80}, {0, 80}, {0, 24}, {0, 60}, {0, 60}, {0, 60}, {0, 4}, {0, 12}, {0, 10}, {0, 15}, {16, 44}, {44, 80}, {72, 90}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {40, 60}, {50, 50}, {32, 68}, {28, 72}, {50, 50}}   /* ROOTS */ \
+    {{4, 30}, {15, 45}, {50, 80}, {20, 50}, {40, 70}, {5, 35}, {2, 7}, {20, 50}, {12, 36}, {10, 34}, {40, 70}, {80, 100}, {0, 8}, {0, 24}, {12, 40}, {10, 50}, {10, 34}, {10, 40}, {40, 70}, {15, 45}, {0, 35}, {40, 70}, {0, 80}, {0, 80}, {0, 80}, {0, 24}, {0, 60}, {0, 60}, {0, 60}, {0, 4}, {0, 12}, {0, 10}, {0, 15}, {16, 44}, {44, 80}, {72, 90}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {40, 60}, {50, 50}, {32, 68}, {28, 72}, {50, 50}},   /* ROOTS */ \
+    {{10, 36}, {50, 78}, {76, 100}, {40, 70}, {72, 96}, {21, 51}, {2, 7}, {35, 65}, {12, 40}, {12, 36}, {40, 70}, {65, 100}, {0, 25}, {0, 16}, {15, 45}, {0, 30}, {18, 42}, {5, 35}, {65, 95}, {15, 45}, {8, 50}, {62, 90}, {0, 80}, {0, 80}, {0, 80}, {4, 44}, {0, 60}, {0, 60}, {0, 60}, {0, 16}, {70, 95}, {4, 14}, {10, 35}, {34, 84}, {20, 68}, {55, 85}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {30, 70}, {50, 50}, {50, 50}, {50, 50}, {50, 50}, {50, 50}}   /* UPDRAFT */ \
 }

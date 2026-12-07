@@ -14,6 +14,10 @@ DOCS = {
                 "recording and the performance effects still play.",
     "about": "One line: what the style is, its tempo band last. The web page and the manual show it.",
     "tempo": "The tempo band [lowest, highest] in BPM. FLIP moves the tempo a step or two inside it and bounces at its ends.",
+    "slow": "The lanes on the slow clock, at half the drums' speed: bass (the line's phrases, held figures, phrase ends and "
+            "strikes, and the sub's motion; not a line on the kicks, the player's line or the keys), wobble (the bass's "
+            "motion bank and its LFO), pluck. A slow bar is two drum bars, its sixteenths on the even drum sixteenths; a "
+            "drop on a slow bar's second half starts a new one. Left out: none.",
     "base": "Parameter = value pairs, applied over the engine's defaults before each piece's own values: levels, effects, "
             "envelopes, LFOs, drum levels. A key is an engine parameter without its P_ (amb.h), or LV_ and a lane for the "
             "lane's level (LV_KICK .. LV_PERC), DE_ and a lane for its decay.",
@@ -27,7 +31,7 @@ DOCS = {
     "piece.tempo": "BPM.",
     "piece.key": "The key: C .. B, sharps (C#, not Db).",
     "piece.mode": "The scale: a name from the engine's list (ionian, dorian, phrygian, aeolian, harm min, blues min ..).",
-    "piece.chord": "The chord kind: triads, 7ths, 9ths, sus, dub, fourths, 6/9 ..",
+    "piece.chord": "The chord kind: triads, 7ths, 9ths, sus, dub, fourths, 6/9, sus2, fifths ..",
     "piece.pad_sound": "The pad, by name (pools.pad).",
     "piece.bass_sound": "The bass, by name (pools.bass).",
     "piece.lead_sound": "The lead line (the acid track), by name (pools.lead).",
@@ -50,6 +54,7 @@ DOCS = {
     "piece.drift": "Bars a chord, where the piece sets its own (0: the style's, chords.bars).",
     "piece.octave": "The bass an octave up (1) or down (-1) from the style's base BASSOCT.",
     "piece.wobble": "The bass's wobble depth, where the piece sets its own (0: the style's).",
+    "piece.pluck_rate": "The pluck's rate, where the piece sets its own (style: the style's, pluck.rate).",
 
     # ------------------------------------------------------------------------------------------------- pools ---
     "pools": "The sounds a style may play, the pieces and FLIP alike, each picked by ear on the listening page "
@@ -90,7 +95,8 @@ DOCS = {
                        "ghost_hats, flam_perc, accent_offhat; drill_hats (the hats ratchet off the bounce: a triplet on 5, "
                        "a 1/32 pair on 10, four 1/64s on 13, a six-hit roll on 15); stutter (footwork's: the perc in "
                        "triplets on 3 and 11, a 1/32 pair on 14, the clap doubled on 13); late_kick (the kick about 19 ms "
-                       "behind the hats); soft_snare (full on 3, soft on its other steps); accent_three (the half-time backbeat: the snare on 3 accented).",
+                       "behind the hats); soft_snare (full on 3, soft on its other steps); accent_three (the half-time backbeat: the snare on 3 accented); written_ghosts (a written snare on a "
+                       "ghost_snare step plays as a ghost, so a pattern holds its own ghosts).",
     "drums.variation": "How the groove varies bar to bar (amb.c var_bar).",
     "drums.variation.perc_ghost_steps": "Steps where the perc may ghost.",
     "drums.variation.hat_ghost_steps": "Steps where the hats may ghost.",
@@ -103,6 +109,8 @@ DOCS = {
     "drums.variation.pair_kick_out": "The kick steps the second bar of each pair leaves out (a two-bar figure from one bar).",
     "drums.variation.kick_out_fill_pct": "The share (%) of the style's fills that take the kick out for the bar instead "
                                          "of a snare gesture.",
+    "drums.variation.figure_pct": "The chance (%) a phrase plays the four-bar figure: the 2nd and 4th bars on the piece's two "
+                                  "siblings, every lane with them (the snare too), in place of sibling_pct's swaps. 0: none.",
     "drums.kick_accent": "The kick's accents (groove.inc kick_place_vel, drums.inc kick_role).",
     "drums.kick_accent.phrase_pct": "The chance (%) a phrase's first kick is a pressure hit, deep and round; kit: the "
                                     "kit family's own chance.",
@@ -124,6 +132,10 @@ DOCS = {
                        "3rd, the 2nd and 4th, the 4th alone; then the share (%) of the steps off the beat that are ghosts.",
     "drums.roam_lanes": "The drum lanes FLIP and CHANGE may thin or fill, hold on another pattern, or play on some bars only.",
     "drums.mix_fader": "The tracks on the drums' side of the MIX fader.",
+    "drums.ride": "The open-hat lane as a ride (amb.c hat_fire): the kit's own open hat, not choked by the closed hat, ringing "
+                  "longer. Left out: an open hat the closed one chokes.",
+    "drums.ride.tail_pct": "The ride's tail against the kit's open hat (%). 0: no ride.",
+    "drums.ride.noise_pct": "The ride's noise against the kit's open hat (%): under 100 the metal rings out as a ping, over it a wash.",
     "drums.late_ms": "The drums' feel (groove.inc lane_late): how late (ms) each lane lands, the same every hit and every "
                      "bar, so the groove repeats one feel; the swing and Humanize add theirs on top. 0: on the grid.",
     "drums.late_ms.kick": "How late (ms) every kick lands, and with it the beat: the bass, the lead, the pluck and the pad's "
@@ -132,6 +144,8 @@ DOCS = {
     "drums.late_ms.snare": "The snare's and the clap's (ms): above the kick's it drags, below it pushes.",
     "drums.late_ms.hat": "The closed and the open hat's (ms).",
     "drums.late_ms.perc": "The perc's (ms).",
+    "drums.late_ms.ghost": "How late (ms) a ghost snare lands at most, each its own amount from 40 % of it up, on top of the "
+                           "snare's. 0: with the snare.",
 
     # -------------------------------------------------------------------------------------------------- bass ---
     "bass.root_steps": "The root's rhythm, for the pieces whose bass_line is root.",
@@ -204,7 +218,7 @@ DOCS = {
     "lead.lengths": "The lengths (steps) FLIP and CHANGE may give the lead line.",
 
     # ------------------------------------------------------------------------------------------- pluck, pad ---
-    "pluck.rate": "The pluck's rate: 1/4, 3/16, 1/8 or 1/16.",
+    "pluck.rate": "The pluck's rate: 1/4, 3/16, 1/8, 1/16 or 1/2.",
     "pluck.width_pct": "The pluck's stereo spread, % of its family's width.",
     "pluck.dynamics": "The pluck's level by a note's role, in dB under the loudest (amb.c cm_role_vel): the first note of "
                       "the 8-bar phrase, of any other bar, on the bar's middle, on a beat, an eighth, a sixteenth, a ghost; "
@@ -217,6 +231,19 @@ DOCS = {
     "arrangement.breakdown": "What a breakdown keeps (kick, hat: 1 keeps), the build's bars (2 at least), how far the pad "
                              "rises (%), and dub (1: the breakdown keeps the snare on 3 into the echo, the sub out until "
                              "the drop).",
+    "arrangement.breakdown.bass": "The bass in a breakdown: held (no new notes; the note sounding and the drone hold on), "
+                                  "falls (the note sounding fades by the style's fall, the drone lets go), out (the note "
+                                  "sounding is let go on the breakdown's first step, the drone lets go). May stay out (held).",
+    "arrangement.open": "The opening: Play from the top, and the style or one of its pieces coming in while playing, plays the "
+                        "INTRO part for this many bars, then drops into A. The Intro setting, when on, takes its place. May "
+                        "stay out (no opening).",
+    "arrangement.open.bars": "The opening's bars (0: none, the jam starts in A).",
+    "arrangement.open.entry": "How the groove comes in after the opening: slam (the drop's hit on the one), roll (a snare "
+                              "roll through the opening's last beat, then the drop's hit) or either (each opening picks "
+                              "one, half and half).",
+    "arrangement.intro_order": "Where each track starts in the Intro setting's fade (and a BLOOM drop's), in hundredths of its "
+                               "length; 0: in from the start. May stay out (the hats, the perc, the kick, the snare, the bass, "
+                               "the pluck, the lead).",
     "arrangement.moves": "The builds and the drops the style may play; the engine picks one of each, never the last one twice.",
     "arrangement.parts": "The groove's parts on SAVE: each leaves some tracks out and plays a pattern (keep: the one "
                          "playing). A: the piece's first pattern, all in; B another with a layer out; C the contrast.",

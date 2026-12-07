@@ -1,12 +1,12 @@
 # DUBPLATE
 
-DUBPLATE turns the M-VAVE FM-1 into a dubstep groovebox. Switch it on, press **PLAY**, and a piece plays by
+DUBPLATE turns the M-VAVE FM-1 into a bass music groovebox. Switch it on, press **PLAY**, and a piece plays by
 itself: drums, a sub and bass, a lead, a pluck, pads and percussion, with its own drops and breakdowns. You do not
 have to play a note. You steer: pick a style and a piece, let the auto-DJ run a set, FLIP the parts, throw effects,
 mute and solo, play along on the keys, record your own parts into the piece, and save what you like. Switch the
 composer off and a piece starts empty: you build it part by part, and the auto-DJ arranges what you recorded.
 
-There are ten styles with ten pieces each. Every style has its own sounds, its own phrasing and its own scene on the
+There are eleven styles with ten pieces each. Every style has its own sounds, its own phrasing and its own scene on the
 screen. FLIP and CHANGE move each part inside the style's range, so a piece keeps moving and stays in its style.
 Each power-on presses a new record: the same piece grows its own way, and a saved piece replays exactly.
 
@@ -243,6 +243,7 @@ The table lists the styles in the order of the **STYLE** knob: a night from dusk
 | FOOTWORK | F | Minimal footwork: 3+3+2 kicks and claps, stuttering pitched perc, a deep held sub, low dark pads. | 158-162 |
 | BATTLE | B | Battle juke: kick on 1, 6, 10 and 14, a hard clap on 4, a screaming acid line, a strange wobbling bass, dry. | 158-162 |
 | ATMOS | A | Atmospheric: long pads in a wide reverb, a held sub, glass and bells far off, no drums. | 130-140 |
+| UPDRAFT | U | Floating jungle: the amen rebuilt, its ghost snares written in and late, open pads held long, a sparse warm sub, bells and mallets far back. | 155-174 |
 | DAYBREAK | Y | Dawn over the lake: bright major pads in the low mids, a soft house kick, swung hats, a small moving sub. | 120-130 |
 
 Each style has ten pieces. Each piece has a name, its own settings and six drum patterns. Some styles start with
@@ -802,6 +803,8 @@ CHANGE leave it as it is.
 | Deja vu (Advanced) | Pluck vu | Loop | Leaps | Motif |
 | Pluck steps (Advanced) | Step | Note | Octave | Frozen |
 
+Rate sets how often the pluck plays: 1/4, 3/16, 1/8 or 1/16, and past 1/16, 1/2, a note every half bar.
+
 ![The Pluck page](img/screen-pluck.png)
 
 ### Drums (SEQ)
@@ -910,7 +913,7 @@ goes to USB & MIDI, CHANGE, KEYS and FLEX; to the left it goes to AUTO DJ, then 
 |---|---|---|---|---|
 | SETTINGS | **Saver**: the screen goes dark when left alone while playing (OFF, 1, 3 or 10 MIN) | **Advanced**: ON shows every page | **Composer**: ON, the style's parts play. OFF, every part is empty until you record into it, and the harmony holds the home chord (section 10) | |
 | AUTO DJ | **Pieces** | **Ramp** | **Intro** | **Key** (section 7) |
-| USB & MIDI | **Level**: the USB audio's volume follows MASTER (KNOB) or stays FIXED (the limiter's output; MASTER's drive above its middle still counts) | **MIDI out**: send the notes over USB | **Lights**: the keys light to the music | **Voices**: which set of thirty DX7 voices plays (DX or DY) |
+| USB & MIDI | **Level**: the USB audio's volume follows MASTER (KNOB) or stays FIXED (the limiter's output; MASTER's drive over three quarters of its turn still counts) | **MIDI out**: send the notes over USB | **Lights**: the keys light to the music | **Voices**: which set of thirty DX7 voices plays (DX or DY) |
 | CHANGE | **Tone** | **Drums** | **Parts** | **Effects** (section 8) |
 | KEYS | **Arp** | **Hold** | **Rate** | **Range** (section 10) |
 | FLEX | **Quant**: when a FLEX BEAT pattern starts (OFF, BEAT, BAR) | **Mode**: ONE SHOT or LOOP | **Mix** | |

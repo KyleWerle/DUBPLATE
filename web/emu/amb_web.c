@@ -161,4 +161,6 @@ WEBX uint32_t *web_sel_ring(void) { return &ui_sel_ring[0][0]; }
 
 /* the buses' peaks into their clips since the last read (the tools measure the levels the clips' thresholds stand on) */
 WEBX float web_dbus_pk(void) { const float p = en_dbus_pk; en_dbus_pk = 0.0f; return p; }
+WEBX int web_epar(int p) { return en_par_now(p); }   /* a parameter as the engine has it (web_par: as the UI has it) */
+WEBX float web_probe(int k) { const float p = (unsigned)k < EN_PROBE_N ? en_probe[k] : 0.0f; if ((unsigned)k < EN_PROBE_N) en_probe[k] = 0.0f; return p; }   /* the mix's peaks to the master (EN_PROBE_*), held until read */
 WEBX float web_bbus_pk(void) { const float p = en_bbus_pk; en_bbus_pk = 0.0f; return p; }

@@ -1,0 +1,658 @@
+# floating atmospheric jungle: the amen rebuilt, four-bar figures that change a step or two a bar, tight on the grid with
+# late ghost snares; open fifths, sus2 and ninth chords on pads held for many bars, wide and warm, breathing
+# slowly; sparse droplets, woods and bells far back; tuned knocks; a minor sub silent about half the time. The
+# references are measured in the hub (docs/dubstep/UPDRAFT.md). Each piece is one place in the sky, and its slot matches its role:
+# the two-kick slot holds the long open, a busy slot the rollers.
+name = "UPDRAFT"
+index = 10
+letter = "U"
+knob = 10
+drumless = false
+about = "floating jungle: the amen rebuilt with late ghost snares, open pads held long, sparse bells far back, 155-174 BPM"
+tempo = [155, 174]
+# the bass, its motion and the pluck at half the break's speed: a slow bar is two of the drums' bars
+slow = ["bass", "wobble", "pluck"]
+# the pad breathes slowly (about 5 s in, 2 s held, 6 s out: the references' 12 s swell), warm and wide with little top;
+# the sub deep and clean, its filter low and nearly still; the pluck an octave up and far back; plate reverb, echo on
+# the dotted quarter; the drum levels and feel are the break's
+[base]
+CH_LOOP = 2
+DRIFT = 60
+BL_LEN = 85
+BL_MOVE = 10
+BL_GLIDE = 6
+BASSOCT = 0
+PULSE = 78
+SWING = 6
+NOISE = 12
+NZ_COLOR = 1
+GHOST = 85
+HUMAN = 8
+BRIGHT = 22
+DETUNE = 64
+PE_ATK = 88
+PE_HOLD = 55
+PE_REL = 84
+PE_REST = 30
+PL_RATE = 6
+PL_DEPTH = 36
+PL_CHO = 66
+DR_CUT = 26
+DR_RES = 24
+DL_RATE = 2
+DL_DEPTH = 10
+DL_SHAPE = 0
+DL_DEST = 0
+AC_CUT = 30
+AC_RES = 30
+AC_ENV = 20
+AC_DEC = 80
+AC_LEN = 8
+AC_RANGE = 2
+AC_MUT = 20
+AC_OCT = 0
+ECHO = 46
+ETIME = 3
+RV_TYPE = 0
+RV_X = 70
+RV_DAMP = 74
+RV_PRE = 70
+MOTION = 50
+EVOLVE = 56
+CM_LVL = 56
+CM_OCT = 1
+CM_DEC = 76
+CM_VU = 24
+MC_RATIO = 2
+MC_THR = 18
+MC_MAKE = 38
+LV_KICK = 86
+LV_SNARE = 70
+LV_CLAP = 66
+LV_HAT = 58
+LV_OPEN_HAT = 32
+LV_PERC = 64
+
+[pools]
+# the references' three pluck families first (droplets, woods, bells), then the keys and the flutes
+pluck = [
+    "DEWDROP",
+    "Bleep",
+    "HOLLOW WD",
+    "LOG SKIN",
+    "VOID BELL",
+    "GLS TOLL",
+    "HOLLOW BL",
+    "DUB VIBES",
+    "E.Piano",
+    "TINE EP",
+    "AIR FLUTE",
+    "WIDOW FLT",
+]
+# held pads only, none stabbed: the pure and hollow tones, the voices, the slow strings and saws
+pad = ["Hollow", "Sine", "Ash", "Choir", "Wraith", "Hymn", "Strings", "Fat", "Eclipse", "Moth", "Ember", "Gloam"]
+# deep, clean subs; a reese in two pieces, a wide one rarely
+bass = ["Warm", "Sub", "Void", "Rumble", "Chasm", "Tar", "Reese", "Wide (rare)"]
+# no growls and no wobble basses, not even from the kin
+bass_never = ["Grit", "Dirty", "Metal", "Bite", "Clang", "Gnarl", "Boil", "Shiver", "Hoover", "Wub"]
+# soft and far: the lead plays in three pieces only
+lead = ["Dusk", "Vibes", "CZ Bell", "Sub", "Bleep"]
+kick = ["Ritual", "Void", "Bone", "Neuro", "Tomb", "Cairn"]
+snare = ["Neuro", "Cairn", "Bone", "Hangar", "Cathode"]
+hat = ["Ritual", "Scrap"]
+perc = ["Coffin", "Slam", "Marrow", "Cathode", "Glacier"]
+kin = ["ATMOS", "MINIMAL"]
+
+# slow and open: i-VI, i-iv, i-VII and back, eight bars a chord (the references hold a chord 4-30 bars, the floating
+# ones 8-29); a piece's Drift halves it, doubles it or holds four times as long
+[chords]
+tonic = 5
+cadence_every = 4
+cadence_to = 0
+back = 0
+bars = 8
+raised_dominant = 0
+moves = [[0, 5, 7], [5, 0, 6], [0, 3, 6], [3, 0, 5], [0, 6, 5], [6, 0, 5], [5, 3, 3], [3, 6, 3]]
+stay_pct = 20
+
+[drums]
+ghost_snare = "...x ..x. x..x ..x."
+ghost_kick = ".... .... ...x ...."
+step_mods = ["ghost_hats", "written_ghosts"]
+kick_accent = { phrase_pct = "kit", arrive = 0, pair_pct = 90, loose_ms = 0, intro_pct = 0 }
+duck = { depth_pct = 190, release_ms = 900 }
+bus = { punch_db = 2, body_db = 0, clip_db = 7, hard_pct = 0, out_db = 0 }
+perc_bars = { all = 20, all_but_2nd = 0, 1st_3rd = 0, 2nd_4th = 40, 4th = 40, ghost_pct = 20 }
+roam_lanes = ["hat", "open_hat", "perc"]
+mix_fader = ["kick", "snare", "hats", "perc"]
+late_ms = { kick = 0, snare = 0, hat = 0, perc = 0, ghost = 25 }
+# the open hat is the break's ride: the kit's own, unchoked, a tight jungle ping: a short tail, the metal over the noise
+ride = { tail_pct = 70, noise_pct = 40 }
+
+# the amen's skeleton (the references, hub docs/dubstep/UPDRAFT.md): the kick on 1 and 11, often 3 and 12; the snare on
+# 5 and 13 with the amen's 8 and 10 or 11, now and then 15 or 16, and its ghosts written on the ghost steps; the hats on the eighths with sixteenth pickups (soft);
+# no clap; a tuned knock near the amen's snare steps in some bars
+[drums.patterns]
+kick = [
+    "x.x. .... ..x. ....",
+    "x.x. .... ..xx ....",
+    "x... .... ..x. ....",
+    "x.x. .... ..x. ..x.",
+    "x... ..x. ..x. ....",
+    "x.x. .... ..x. ...x",
+    "x... .... ..xx ....",
+    "x.x. ..x. ..x. ....",
+]
+snare = [".... x.xx .x.. x.x.", "...x x..x x.x. x...", ".... x..x .x.x x..x", ".... x.x. ..x. x.x."]
+clap = [".... .... .... ....", ".... .... .... ....", ".... .... .... ....", ".... .... .... ...."]
+hat = [
+    "x.x. x.xx x.x. x.x.",
+    "x.x. x.x. x.x. x.x.",
+    "..x. x.xx ..x. x.xx",
+    "x.x. x.xx x.x. x.xx",
+    "x.x. x.x. x.xx x.x.",
+    "x... x..x ..x. x...",
+    "x.x. x.xx xx.. x.x.",
+    "x.x. x.xx x.x. xx.x",
+]
+open_hat = ["x.x. x.x. x.x. x.x.", "x.x. x.xx x.x. x.x.", "..x. x.x. x.x. x.x.", "x.x. x.x. x.x. x.xx"]
+perc = [
+    ".... ...x .... ....",
+    ".... .... .x.. ....",
+    ".... .... .... ....",
+    "..x. .... .... ....",
+    ".... ...x .... ....",
+    ".... .... .x.. ....",
+    ".... .... .... ...x",
+    ".... .... ..x. ....",
+]
+
+# the bars move a step or so inside a four-bar figure: siblings often, a soft hat on the 'e' of 1 and 3, few skips,
+# a fill at some phrase ends
+[drums.variation]
+perc_ghost_steps = ".... .... .... ...."
+hat_ghost_steps = ".x.. .... .x.. ...."
+ghost_pct = 20
+drop_pct = 3
+fill_end_pct = 25
+fill_any_pct = 2
+sibling_pct = 30
+new_main_pct = 25
+pair_kick_out = ".... .... .... ...."
+kick_out_fill_pct = 0
+figure_pct = 70
+
+[bass]
+root_steps = "x... ..x. ..x. .x.."
+riff = { steps = "x... .... ..x. ....", notes = [0, -5] }
+bank_snap = "scale"
+# long holds and rests: a phrase's repeat held, rested half a bar or thinned to the beats; now and then a pickup
+changes = { thin = 1, hold = 2, lift = 0, pickup = 1, shift = 0, rest = 4 }
+fall_s = 5.0
+drone = { chance_pct = 30, most_bars = 2 }
+layers = { sub_db = 0, top_db = -6, sine_drive = 1.0, sine_h2_pct = 15, top_lowcut_hz = 150 }
+roles = { ghosts = 0, restrikes = 0, level_spread_db = 9, cutoff_spread_oct = 0.4, sub_under_db = 8 }
+phrase_end = { up = 0, dive = 2, sub_out = 3, chance_pct = 25 }
+arrangement = { lead_parts = ["a", "c"], lead_pct = 30, strike_parts = ["a", "c"], strike_pct = 20 }
+width_pct = 0
+bus = { clip_db = 0, hard_pct = 0, out_db = 0 }
+
+[bass.bank]
+# semitones from the chord's root, snapped to the scale. The bank plays on the slow clock: a figure's bar is two of the
+# break's, a step an eighth. The references' sub is silent about half the time with about 2.7 attacks a break's bar,
+# so each figure strikes three or four short notes with rests between them: 1.5-2 attacks a break's bar, 40-50 %
+# silent.
+# The root struck four times, the fifth below on the third; the root, the fifth below, the root rising to the fifth
+# above; the root, the fifth above, the fifth below; the root struck again, the fifth above, the root.
+home = [
+    { steps = "x..x ..x. x.x. x.x.", notes = [0, "-", 0, "-", -5, "-", 0] },
+    { steps = "x..x .x.x ..x. x...", notes = [0, "-", -5, "-", 0, 7] },
+    { steps = "x.x. .x.. x.x. .x..", notes = [0, "-", 7, "-", -5, "-"] },
+    { steps = "x..x x... x..x .x.x", notes = [0, 0, "-", 7, "-", 0, "-"] },
+]
+# Part B: the fifth below around the root; the root entering late, then the third above; the root and the third
+# above; the root, a step down, the root, the fifth below.
+answer = [
+    { steps = "x..x ..x. ...x .x..", notes = [-5, "-", 0, "-", -5] },
+    { steps = "..x. .x.. x..x .x..", notes = [0, "-", 0, "-", 3] },
+    { steps = "x..x .x.. x..x .x..", notes = [0, "-", 3, "-", 0, "-"] },
+    { steps = "x..x ..x. .x.x .x..", notes = [0, "-", -2, "-", 0, -5] },
+]
+# The turnarounds: half a bar silent, then the root and the fifth below; the root, then the fifth below falling to the
+# fourth below; the fourth and fifth climbing back; the root entering late.
+turn = [
+    { steps = "x... .... x..x .x..", notes = ["-", 0, "-", -5] },
+    { steps = "x..x .x.x ..x. x...", notes = [0, "-", -5, -7, "-", 0] },
+    { steps = "x..x .x.x ..x. x...", notes = [0, "-", 5, 7, "-", 0] },
+    { steps = ".... .... x..x .x.x", notes = [0, "-", -5, "-"] },
+]
+
+[bass.loudness_db]
+Saws = 0
+Warm = 4
+Grit = 0
+Dirty = 0
+Reese = -3
+Pulse = 0
+FM = 2
+Organ = 0
+Rumble = 1
+Sub = 8
+Square = -3
+Hoover = -4
+Fifths = -3
+Metal = 0
+Sync = -2
+Bright = -2
+Wub = -2
+Bite = 1
+Tine = -1
+Clang = -4
+Gnarl = -3
+Wide = -2
+Power = -2
+Void = 7
+Boil = -5
+Marsh = -3
+Tar = 1
+Shiver = -8
+Chasm = -2
+Wail = -1
+
+# still: no wobble; the filter rests on the knob's slow cycle
+[bass.motion]
+home = [["knob", "knob", "knob", "knob"]]
+answer = []
+turn = [["knob", "knob", "knob", "knob"]]
+lift = { end = 0, any = 0, oct = 0, res = 0, code = 0 }
+
+# the sub mostly held as it is; now and then a note dives in from above, swells in or fades into the rest
+[bass.sub_motion]
+home = [
+    ["hold", "hold", "hold", "hold"],
+    ["dive 1/8", "hold", "hold", "hold"],
+    ["hold", "hold", "hold", "fade 1/2"],
+]
+answer = [["swell 1/2", "hold", "hold", "hold"]]
+turn = [["hold", "hold", "dive 1/8", "fade 1/2"]]
+depths = { dive_st = 3.0, swell_db = 6, fade_db = 8 }
+
+[lead]
+# where the lead plays, it moves over the sub's held notes, far off
+expansion = { mode = "over", follow_pct = 30, res_pct = 40, lock_pct = 0 }
+# an octave up, a third away, gaps
+answers = { octave = 2, fifth = 1, third = 2, mirror = 1, reverse = 0, rotate = 0, sparse = 3, accents = 0 }
+lengths = [8, 16]
+
+# on the slow clock: an eighth of the slow bar is a beat of the break's, so a note a beat at most and the accents a half
+# note apart; the pieces' densities give the references' 1-2.5 notes a bar. Wide (the droplets and bells are the widest
+# families), about 10 dB from the phrase's first note to a ghost, the heads left to ring
+[pluck]
+rate = "1/8"
+width_pct = 100
+dynamics = { phrase = 0, head = -2, half = -4, beat = -5, eighth = -8, sixteenth = -10, ghost = -15, ghost_pct = 15 }
+articulation = { open = 60, mute = 10, twice = 2 }
+
+[pad]
+stab_steps = "x... .... .... ...."
+
+# a breakdown drops the drums and opens the pad; the builds take away (the sub out, the sweep, the top closing) and the
+# drop slams back, blooms or brings a new bass
+[arrangement]
+breakdown = { kick = 0, hat = 0, build_bars = 4, pad_rise = 120, dub = 0, bass = "out" }
+moves = { builds = ["sub_out", "sweep", "close"], drops = ["slam", "bloom", "new_bass"] }
+# the opening: the drumless intro part for 16 bars from Play or as the style comes in, then a snare roll or a slam into the drop
+open = { bars = 16, entry = "either" }
+# the Intro setting's fade: the pad, the sub, the pluck, then every drum at once, late
+intro_order = { kick = 70, hats = 70, snare = 70, perc = 70, bass = 12, lead = 85, pad = 0, pluck = 30 }
+
+# the intro without drums: the pad, the sub and the pluck. A all in; B the break's second figure without the pluck;
+# C the rollers, the drums and the sub alone; the outro thins to the hats, the perc and the pad
+[arrangement.parts]
+intro = { out = ["kick", "hats", "snare", "perc", "lead"], pattern = "keep" }
+a = { out = [], pattern = 0 }
+b = { out = ["pluck"], pattern = 1 }
+c = { out = ["pad", "pluck", "lead"], pattern = 4 }
+outro = { out = ["kick", "snare", "bass", "lead", "pluck"], pattern = "keep" }
+
+# clean: tape only, gently; no vinyl
+[space]
+latched = ["tape"]
+echo_times = ["3/16", "3/8", "1/2"]
+reverb_types = ["plate", "shimmer"]
+pan_pct = { hat = -25, perc = 25, pad = 90 }
+
+[space.fx]
+wow = 16
+flutter = 12
+tape_drive = 10
+dull = 40
+vinyl = 20
+crackle = 20
+hiss = 20
+tone = 30
+pump_depth = "default"
+pump_release = "default"
+pump_every = "default"
+pump_target = "default"
+
+[roam]
+BRIGHT = [10, 36]
+DETUNE = [50, 78]
+PE_ATK = [76, 100]
+PE_HOLD = [40, 70]
+PE_REL = [72, 96]
+PL_DEPTH = [21, 51]
+PL_RATE = [2, 7]
+MOTION = [35, 65]
+DR_CUT = [12, 40]
+DR_RES = [12, 36]
+DE_DEC = [40, 70]
+BL_LEN = [65, 100]
+BL_MOVE = [0, 25]
+BL_GLIDE = [0, 16]
+AC_CUT = [15, 45]
+AC_DENS = [0, 30]
+AC_RES = [18, 42]
+AC_ENV = [5, 35]
+AC_DEC = [65, 95]
+AC_SLIDE = [15, 45]
+CM_DENS = [8, 50]
+CM_DEC = [62, 90]
+CM_VU = [0, 80]
+CM_MOTIF = [0, 80]
+CM_LEAP = [0, 80]
+DRIVE = [4, 44]
+LK_KICK = [0, 60]
+LK_SNARE = [0, 60]
+LK_HAT = [0, 60]
+SWING = [0, 16]
+GHOST = [70, 95]
+HUMAN = [4, 14]
+DR_GEN = [10, 35]
+REVERB = [34, 84]
+ECHO = [20, 68]
+SIZE = [55, 85]
+SEND = [30, 70]
+SEND1 = [30, 70]
+SEND2 = [30, 70]
+SEND3 = [30, 70]
+SEND4 = [30, 70]
+PAN = [50, 50]
+PAN1 = [50, 50]
+PAN2 = [50, 50]
+PAN3 = [50, 50]
+PAN4 = [50, 50]
+
+[[piece]]
+title = "the air holds us"
+note = "home: F aeolian minor ninths eight bars a chord, the warm sub on the bank, Hollow, a droplet far back"
+tempo = 166
+key = "F"
+mode = "aeolian"
+chord = "9ths"
+pad_sound = "Hollow"
+bass_sound = "Warm"
+lead_sound = "Dusk"
+pluck_sound = "DEWDROP"
+kick_kit = "Ritual"
+snare_kit = "Neuro"
+hat_kit = "Scrap"
+perc_kit = "Marrow"
+bass_line = "riff"
+pad_level = 40
+lead_level = 0
+bass_level = 90
+drive = 22
+reverb = 62
+echo = 46
+lead_density = 12
+pluck_density = 30
+evolve = 56
+drift = 60
+
+[[piece]]
+title = "a kite with no string"
+note = "the sparse one: the sparsest hats, the root on 1, 7, 11 and 14 of the slow bar, C# dorian open fifths sixteen bars a chord, Sine, one bell into the echo, the most room"
+tempo = 160
+key = "C#"
+mode = "dorian"
+chord = "fifths"
+pad_sound = "Sine"
+bass_sound = "Sub"
+lead_sound = "Bleep"
+pluck_sound = "VOID BELL"
+kick_kit = "Bone"
+snare_kit = "Cairn"
+hat_kit = "Ritual"
+perc_kit = "Slam"
+bass_line = "root"
+pad_level = 44
+lead_level = 0
+bass_level = 88
+drive = 12
+reverb = 74
+echo = 58
+lead_density = 12
+pluck_density = 60
+evolve = 52
+drift = 85
+pluck_rate = "1/2"
+
+[[piece]]
+title = "sunlight through the wing"
+note = "the melodic one: D lydian major ninths, the e.piano carrying the tune, Eclipse blooming, vibes far over the sub"
+tempo = 170
+key = "D"
+mode = "lydian"
+chord = "9ths"
+pad_sound = "Eclipse"
+bass_sound = "Rumble"
+lead_sound = "Vibes"
+pluck_sound = "E.Piano"
+kick_kit = "Cairn"
+snare_kit = "Bone"
+hat_kit = "Ritual"
+perc_kit = "Cathode"
+bass_line = "riff"
+pad_level = 42
+lead_level = 32
+bass_level = 90
+drive = 20
+reverb = 60
+echo = 44
+lead_density = 18
+pluck_density = 40
+evolve = 58
+drift = 60
+
+[[piece]]
+title = "the ground runs under"
+note = "the rollers: the busiest break, the sub on the kicks, G aeolian sus2 four bars a chord, Fat low under the drums, a log drum, the driest"
+tempo = 155
+key = "G"
+mode = "aeolian"
+chord = "sus2"
+pad_sound = "Fat"
+bass_sound = "Void"
+lead_sound = "Sub"
+pluck_sound = "LOG SKIN"
+kick_kit = "Void"
+snare_kit = "Neuro"
+hat_kit = "Static"
+perc_kit = "Coffin"
+bass_line = "kick"
+pad_level = 32
+lead_level = 0
+bass_level = 96
+drive = 34
+reverb = 44
+echo = 30
+lead_density = 12
+pluck_density = 22
+evolve = 54
+drift = 30
+
+[[piece]]
+title = "low cloud engine"
+note = "the reese: A# aeolian dub ninths, the reese on the bank, Hymn's dark strings, a plain droplet over it"
+tempo = 172
+key = "A#"
+mode = "aeolian"
+chord = "dub"
+pad_sound = "Hymn"
+bass_sound = "Reese"
+lead_sound = "Dusk"
+pluck_sound = "Bleep"
+kick_kit = "Tomb"
+snare_kit = "Cathode"
+hat_kit = "Scrap"
+perc_kit = "Marrow"
+bass_line = "riff"
+pad_level = 46
+lead_level = 0
+bass_level = 98
+drive = 28
+reverb = 52
+echo = 40
+lead_density = 12
+pluck_density = 26
+evolve = 56
+drift = 60
+
+[[piece]]
+title = "voices above the weather"
+note = "the choir: the Choir pad blooming sixteen bars a chord, E dorian sus2, tine ep far off, the chasm sub"
+tempo = 164
+key = "E"
+mode = "dorian"
+chord = "sus2"
+pad_sound = "Choir"
+bass_sound = "Chasm"
+lead_sound = "CZ Bell"
+pluck_sound = "TINE EP"
+kick_kit = "Neuro"
+snare_kit = "Hangar"
+hat_kit = "Scrap"
+perc_kit = "Cathode"
+bass_line = "riff"
+pad_level = 44
+lead_level = 0
+bass_level = 98
+drive = 18
+reverb = 68
+echo = 50
+lead_density = 12
+pluck_density = 24
+evolve = 58
+drift = 85
+
+[[piece]]
+title = "nothing under the wings"
+note = "the long open: two kicks a bar, the pad leads, G# ionian open fifths held thirty-two bars, Ash's breath, the air flute, a dusk lead far off"
+tempo = 158
+key = "G#"
+mode = "ionian"
+chord = "fifths"
+pad_sound = "Ash"
+bass_sound = "Sub"
+lead_sound = "Dusk"
+pluck_sound = "AIR FLUTE"
+kick_kit = "Bone"
+snare_kit = "Cairn"
+hat_kit = "Ritual"
+perc_kit = "Slam"
+bass_line = "riff"
+pad_level = 46
+lead_level = 30
+bass_level = 82
+drive = 14
+reverb = 72
+echo = 54
+lead_density = 16
+pluck_density = 70
+evolve = 50
+drift = 99
+pluck_rate = "1/2"
+
+[[piece]]
+title = "bells in thin air"
+note = "the bells: B ionian major ninths, the glass toll into the echo the most often, Strings held, the tar sub"
+tempo = 174
+key = "B"
+mode = "ionian"
+chord = "9ths"
+pad_sound = "Strings"
+bass_sound = "Tar"
+lead_sound = "Vibes"
+pluck_sound = "GLS TOLL"
+kick_kit = "Marrow"
+snare_kit = "Bone"
+hat_kit = "Glacier"
+perc_kit = "Coffin"
+bass_line = "riff"
+pad_level = 50
+lead_level = 0
+bass_level = 98
+drive = 20
+reverb = 64
+echo = 58
+lead_density = 12
+pluck_density = 80
+evolve = 58
+drift = 60
+pluck_rate = "1/2"
+
+[[piece]]
+title = "the same sky for hours"
+note = "the drone: one chord for thirty-two bars, C aeolian open fifths, the warm sub held under the busy break, Moth low, hollow wood"
+tempo = 162
+key = "C"
+mode = "aeolian"
+chord = "fifths"
+pad_sound = "Moth"
+bass_sound = "Warm"
+lead_sound = "Sub"
+pluck_sound = "HOLLOW WD"
+kick_kit = "Cairn"
+snare_kit = "Hangar"
+hat_kit = "Ritual"
+perc_kit = "Cathode"
+bass_line = "hold"
+pad_level = 34
+lead_level = 0
+bass_level = 80
+drive = 30
+reverb = 50
+echo = 36
+lead_density = 12
+pluck_density = 20
+evolve = 50
+drift = 99
+
+[[piece]]
+title = "climbing without stairs"
+note = "the one that develops most: F# dorian sus2 four bars a chord, the reese on the bank, Wraith's voices, the e.piano, a bell lead"
+tempo = 168
+key = "F#"
+mode = "dorian"
+chord = "sus2"
+pad_sound = "Wraith"
+bass_sound = "Reese"
+lead_sound = "CZ Bell"
+pluck_sound = "E.Piano"
+kick_kit = "Ritual"
+snare_kit = "Neuro"
+hat_kit = "Scrap"
+perc_kit = "Coffin"
+bass_line = "riff"
+pad_level = 44
+lead_level = 34
+bass_level = 96
+drive = 24
+reverb = 58
+echo = 48
+lead_density = 18
+pluck_density = 32
+evolve = 74
+drift = 30

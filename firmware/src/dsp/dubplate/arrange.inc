@@ -100,8 +100,8 @@ static void ar_bar(void)
     ar_hand_bar();
     if (sec == SEC_GROOVE)
         out |= PART[chord_genre][part].out;
-    else if (SECT[chord_genre].dub)
-        out |= DK_T_BASS;                       /* a dub breakdown and its build: the bass out, back on the drop */
+    else if (SECT[chord_genre].dub || (sec == SEC_BREAK && SECT[chord_genre].bass != DK_BD_HELD))
+        out |= DK_T_BASS;                       /* a dub breakdown and its build, or a style's breakdown without its bass: the bass out, back on the drop */
     if (sec != SEC_BUILD)
         ar_build_bars = 0;
     else if (!ar_build_bars)

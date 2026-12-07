@@ -6,7 +6,7 @@
 name = "DAYBREAK"
 index = 8
 letter = "Y"
-knob = 10
+knob = 11
 drumless = false
 about = "dawn over the lake: bright major pads in the low mids, a soft house kick, swung hats, a small moving sub, 120-130 BPM"
 tempo = [120, 130]

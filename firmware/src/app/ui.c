@@ -1848,7 +1848,7 @@ static void wander_bar(void)                     /* a new bar (while playing): F
         const int big = sec == EN_SEC_GROOVE && ui.ch_sec != EN_SEC_GROOVE, first = ui.ch_part == EN_PART_INTRO;   /* (out of the intro: the piece starts as itself) */
         ui.ch_sec = sec;
         ui.ch_part = part;
-        if (en_intro_k >= 1.0f && !ui.piece_q && !first)
+        if (en_intro_k >= 1.0f && !en_open_left && !ui.piece_q && !first)
             change_turn(big);
     }
 }
@@ -2691,7 +2691,7 @@ static void dj_bar(void)                       /* a new bar (while playing) */
         ui.dj_phase = (uint8_t)ph;
         ui.dj_n = 0;
     }
-    if (en_intro_k < 1.0f || (ph == 0 && !sync && !ui.dj_n && en_phrase_bar() != 0)) {   /* the intro, then to a phrase's first bar: the groove counts from there */
+    if (en_intro_k < 1.0f || en_open_left || (ph == 0 && !sync && !ui.dj_n && en_phrase_bar() != 0)) {   /* the intro (or the style's opening), then to a phrase's first bar: the groove counts from there */
         ui.dj_n = 0;
         return;
     }
@@ -2870,6 +2870,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     mood_apply();
     piece_press(EN_SD_PIECE, 1);                 /* its pressing, or a new piece: a climb */
     en_regrow();
+    en_open();                                   /* (while playing, a piece of a style with an opening plays it out before its groove; the auto-DJ's too) */
     {
         char t[12] = "PIECE ";
         caps(t + 6, piece_name(proj.piece), 4);
@@ -2957,6 +2958,7 @@ static void genre_set(int g)                     /* the style now: its first pie
     piece_press(EN_SD_PIECE, 1);                 /* its pressing, or a new style: a climb */
     en_regrow();
     en_section(EN_CMD_INTRO);                    /* a new style comes in on its intro: the pad, the sub and the hats */
+    en_open();                                   /* (while playing, a style with an opening plays it out before its groove) */
     ui.piece_q = 0, ui.piece_at = 0;
     genre_fx(g);
     say(en_genre_name(g), written ? 0 : "NOT WRITTEN");
@@ -4339,7 +4341,7 @@ static void input(void)
 /* each style's colour: its tag on the top row, the boot card's title and label (the UX board's accents) */
 static const uint16_t STYLE_ACC[] = {RGB(255, 59, 47), RGB(207, 232, 255), RGB(255, 154, 60), RGB(167, 123, 255),
                                               RGB(255, 212, 0), RGB(61, 123, 255), RGB(127, 224, 208), RGB(57, 255, 106),
-                                              RGB(255, 180, 150), RGB(176, 200, 64)};
+                                              RGB(255, 180, 150), RGB(176, 200, 64), RGB(90, 200, 255)};
 STYLE_ROWS(STYLE_ACC);
 #define STYLE_COL STYLE_ACC[proj.genre < EN_NGENRE ? proj.genre : 0]
 #define HDR_KEY_Y 1                              /* the top row's two lines of small text: the key and mode, the piece */
@@ -4607,7 +4609,7 @@ static void draw_header(void)
                       (uint32_t)en_par_now(P_TEMPO) | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12 | (uint32_t)ui.dj_on << 13 | (uint32_t)ui.key_on << 19 |
                           (uint32_t)((ui.fxk[0] | ui.fxk[1] | ui.fxk[2] | ui.fxk[3]) != 0) << 18);
     h = hash(h, (uint32_t)en_sec_bars | (uint32_t)ui.dj_n << 8 | (uint32_t)ui.dj_len << 24);
-    h = hash(h, (uint32_t)(en_intro_k * 64.0f) | (uint32_t)ui.dj_round << 8 | (uint32_t)ui.dj_rounds << 12);   /* the intro's countdown, the round */
+    h = hash(h, (uint32_t)(en_intro_k * 64.0f) | (uint32_t)ui.dj_round << 8 | (uint32_t)ui.dj_rounds << 12 | (uint32_t)en_open_left << 16);   /* the intro's and the opening's countdowns, the round */
     h = hash(h, (plat_battery() >= 591u ? 3u : plat_battery() >= 561u ? 2u : plat_battery() >= 531u ? 1u : 0u) | (uint32_t)plat_usb_power() << 4 | (uint32_t)(plat_battery() != 0xFFFFFFFFu) << 5);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
@@ -4704,6 +4706,11 @@ static void draw_header(void)
         if (en_playing && en_intro_k < 1.0f) {   /* the intro: how long until everything is in */
             const int secs = (int)((1.0f - en_intro_k) * (float)INTRO_S[ui.intro % 5u] + 0.99f), m = secs / 60, s = secs % 60;
             t[0] = 'I', t[1] = 'N', t[2] = 'T', t[3] = 'R', t[4] = 'O', t[5] = ' ', t[6] = (char)('0' + m), t[7] = ':', t[8] = (char)('0' + s / 10), t[9] = (char)('0' + s % 10), t[10] = 0;
+            hdr_tag(&x, left, t, K_ACC);
+        }
+        if (en_playing && en_open_left) {      /* the style's opening: the bars until the groove comes in */
+            t[0] = 'O', t[1] = 'P', t[2] = 'E', t[3] = 'N', t[4] = ' ';
+            itoa_u(en_open_left, t + 5);
             hdr_tag(&x, left, t, K_ACC);
         }
         if (en_sec != EN_SEC_GROOVE || ring_queued() >= 0) {   /* the section, or the one coming on the bar ("B>") */
@@ -5873,8 +5880,8 @@ static void draw_scope(int kind)
         return;
     }
     if (kind == SCOPE_CMEL) {                    /* the counter-melody: its decay, and the line it plays over a bar (the chord's tones, low to high) */
-        static const uint8_t RATE[4] = {4, 3, 2, 1};
-        const int st = proj.par[P_CM_STYLE], ri = proj.par[P_CM_RATE] & 3, n = 6;
+        static const uint8_t RATE[5] = {4, 3, 2, 1, 8};
+        const int st = proj.par[P_CM_STYLE], ri = proj.par[P_CM_RATE] < 0 ? 0 : proj.par[P_CM_RATE] > 4 ? 4 : proj.par[P_CM_RATE], n = 6;
         const float T = 0.1f * fm_exp2f((float)proj.par[P_CM_DEC] * 0.045f);
         int s, k;
         col = PLUCK_COL;

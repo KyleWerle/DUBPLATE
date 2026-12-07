@@ -172,7 +172,7 @@ static const struct { float body, dec, imp, met, f, gain; } SROLE[5] = {
 #define SNARE_BODY 0.4f                         /* the body under the wires: the reference snares are noise-led */
 #define SNARE_WIRE_LP 0.5095f                   /* the wires' low-pass, a one-pole at 5000 Hz: the references' wires sit at 1.6-3.2 kHz */
 #define SNARE_LOWEST 120.0f                     /* Hz: the body's lowest first tone (the kick and the bass own the low end) */
-#define SN_GESTURE_STYLES (1u << DK_HEAVY | 1u << DK_MINIMAL | 1u << DK_GHOST | 1u << DK_DAYBREAK | 1u << DK_ROOTS)   /* the styles whose phrases may end on a snare into the echo */
+#define SN_GESTURE_STYLES (1u << DK_HEAVY | 1u << DK_MINIMAL | 1u << DK_GHOST | 1u << DK_DAYBREAK | 1u << DK_ROOTS | 1u << DK_UPDRAFT)   /* the styles whose phrases may end on a snare into the echo */
 #define SN_GESTURE_CHANCE 0.125f                /* a phrase's chance of it */
 
 static struct { float pa, pt, bdec, r2, rat, imp, icut, idec, nz, nbp, nq, n1, n2, n2l, met, mrat, mdec, rv, ec, gain; } sp;
@@ -363,3 +363,11 @@ typedef struct {
     uint32_t gthr;                              /* a grain starts when the noise's top 12 bits fall under this (0: plain noise) */
 } hatv_t;
 static hatv_t hv[2];                            /* the closed hat, the open hat */
+/* The ride (drums.ride): a style may play the open-hat lane as a ride, the kit's own open hat unchoked and its tail stretched. */
+static const dk_ride_t RIDE[] = DK_RIDE_TABLE;
+STYLE_ROWS(RIDE);
+static float ride_tail(void) { return RIDE[chord_genre].tail ? (float)RIDE[chord_genre].tail * 0.01f : 1.0f; }
+static float ride_noise(void) { return RIDE[chord_genre].tail ? (float)RIDE[chord_genre].noise * 0.01f : 1.0f; }
+#ifdef EN_HOST
+uint32_t en_ohat_chokes;
+#endif

@@ -1,0 +1,18 @@
+# Stop during a fill ends it: a RUSH (SAVE held, G#3) in HEAVY, stopped after its first hit; started again, none of its other hits play.
+seed 0
+wait 3000
+expect genre 0
+expect playing 1
+hitszero
+press SAVE
+tapkey 3
+release SAVE
+until fillhits >0 6000
+tap PLAY
+wait 300
+expect playing 0
+hitszero
+tap PLAY
+wait 300
+expect playing 1
+expect fillhits 0

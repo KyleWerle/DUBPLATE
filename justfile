@@ -121,6 +121,14 @@ failing name="now" against="wob":
 recipes:
     {{wsl}} bash -c '{{env}} && cd {{here}} && tests/dark/run_dark_tests.sh --no-browser 2>&1 | tail -30' | tr -d '\r'
 
+# Hunt for a silent engine: random play (style and piece changes, sections, fills, effect keys, SAVE, stop and start) on one
+# seed per job, MINUTES each, all jobs at once; logs in build/fuzz/. Seed 16 for 60 min with --updraft is the filter-glide
+# regression. Flags pass on (tests/dark/fuzz_silence.mjs: --updraft, --all, --trace S, --solo-at S MASK, --pars-at S)
+fuzz minutes="30" seeds="1 2 3 4" *flags: emu
+    mkdir -p build/fuzz
+    for s in {{seeds}}; do node tests/dark/fuzz_silence.mjs build/emu/amb.wasm {{minutes}} $s {{flags}} > build/fuzz/seed$s.log 2>&1 & done; wait
+    grep -hv "min clean" build/fuzz/seed*.log | grep -E "^seed" || true
+
 # Render a 40 s demo of each style's first piece (and any g:i pieces named) to build/demos/
 demos *pieces: emu
     node tests/dark/render_wav.mjs build/emu/amb.wasm build/demos 40 {{pieces}}
@@ -149,6 +157,10 @@ same before after *pieces:
 # Run one host-simulator scenario: tests/scenarios/<name>.amb, output in build/scenarios/<name>/
 scenario name:
     {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/{{name}} && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tests/scenarios/{{name}}.amb build/scenarios/{{name}} 2>&1 | tail -3' | tr -d '\r'
+
+# How a scenario's break moves bar to bar (ghosts a bar, bars that differ, different bars in 32), after its run by `just scenario`
+vary name bpm skip="0" bars="64":
+    py -3.11 tools/measure/bar_variety.py build/scenarios/{{name}}/midi_out.txt {{bpm}} {{skip}} {{bars}}
 
 # Screenshot the real UI of piece g:i (ATMOS's first by default), stopped then playing: build/shots/<g_i>/sheet.png
 shots sel="6:0" n="8" every="500": emu

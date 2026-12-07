@@ -44,14 +44,17 @@ typedef struct {
 } dk_row_t;
 static const dk_row_t DK_ROWS[][DK_NPIECE] = DK_ROWS_TABLE;
 STYLE_ROWS(DK_ROWS);
-typedef struct { uint8_t drift; int8_t oct; uint8_t wob; } dk_pharm_t;   /* piece: drift, octave, wobble */
+typedef struct { uint8_t drift; int8_t oct; uint8_t wob, prate; } dk_pharm_t;   /* piece: drift, octave, wobble, pluck_rate (the rate + 1; 0: the style's) */
 
 /* ---------------------------------------------------------------------------- the tables' C types --- */
 /* Each type's members in the order of its keys in docs/PRESETS.md. */
 #define DK_NPOOL 12                              /* a sound pool's places (schema.py POOL) */
 typedef struct { uint8_t from, to, w; } dk_edge_t;
 typedef struct { uint8_t tonic, cad_every, cad_to, back, hr, dom; dk_edge_t e[8]; uint8_t stay; } dk_cht_t;   /* chords */
-typedef struct { uint8_t kick, hat, build, pad, dub; } dk_sect_t;            /* arrangement.breakdown */
+typedef struct { uint8_t kick, hat, build, pad, dub, bass; } dk_sect_t;      /* arrangement.breakdown */
+enum { DK_BD_HELD, DK_BD_FALLS, DK_BD_OUT };     /* arrangement.breakdown.bass */
+typedef struct { uint8_t bars, entry; } dk_open_t;                          /* arrangement.open */
+enum { DK_OPEN_SLAM, DK_OPEN_ROLL, DK_OPEN_EITHER };   /* arrangement.open.entry */
 typedef struct { uint16_t mask; int8_t iv[4]; } dk_riff_t;
 typedef struct { uint16_t k[8], s[4], c[4], h[8], o[4], p[8]; } dk_pat_t;   /* drums.patterns */
 typedef struct { uint8_t out, pat; } dk_part_t;                            /* arrangement.parts */
@@ -59,9 +62,10 @@ typedef struct { uint8_t chance, most; } dk_drone_t;                        /* b
 typedef struct { uint8_t phrase, arrive, pair, loose, intro; } dk_kacc_t;   /* drums.kick_accent */
 typedef struct { int8_t punch, body; uint8_t clip, hard; int8_t out; } dk_dbus_t;   /* drums.bus (dB, dB, dB under the ref, %, dB) */
 typedef struct { uint8_t clip, hard; int8_t out; } dk_bbus_t;              /* bass.bus (dB under the ref, %, dB) */
-typedef struct { uint8_t kick, snare, hat, perc; } dk_late_t;              /* drums.late_ms */
+typedef struct { uint8_t kick, snare, hat, perc, ghost; } dk_late_t;              /* drums.late_ms */
+typedef struct { uint8_t tail, noise; } dk_ride_t;                         /* drums.ride */
 typedef struct { int8_t hat, perc; uint8_t pad; } dk_pan_t;                /* space.pan_pct */
-typedef struct { uint16_t gh_perc, gh_hat; uint8_t ghost, drop, fill_end, fill_any, swap, drop_pat; uint16_t pair_out; uint8_t kick_out; } dk_var_t;   /* drums.variation */
+typedef struct { uint16_t gh_perc, gh_hat; uint8_t ghost, drop, fill_end, fill_any, swap, drop_pat; uint16_t pair_out; uint8_t kick_out, figure; } dk_var_t;   /* drums.variation */
 typedef struct { int8_t phrase, head, half, beat, eighth, sixteenth, ghost; uint8_t ghost_pct; } dk_pdyn_t;   /* pluck.dynamics */
 typedef struct { uint8_t open, mute, twice; } dk_pluck_art_t;               /* pluck.articulation */
 #define DK_BM_NROW 8
@@ -89,7 +93,7 @@ typedef struct { uint8_t lo, hi; } dk_roam_t;                               /* r
 /* drums.step_mods, a bit each (amb.c en_mod: a byte a lane step, ratchet | push << 3 | level << 6) */
 enum { DKM_SOFT_OFFHAT = 1, DKM_ACCENT_BACKBEAT = 2, DKM_ACCENT_ONE = 4, DKM_LATE_SNARE = 8, DKM_HAT_ROLL = 16, DKM_GHOST_HATS = 32, DKM_FLAM_PERC = 64,
        DKM_ACCENT_OFFHAT = 128, DKM_DRILL_HATS = 256, DKM_STUTTER = 512, DKM_LATE_KICK = 1024, DKM_SOFT_SNARE = 2048,
-       DKM_ACCENT_THREE = 4096 };
+       DKM_ACCENT_THREE = 4096, DKM_WRITTEN_GHOSTS = 8192 };
 
 /* the knobs FLIP and CHANGE roam, in the order of each style's roam ranges (presets: roam) */
 #define DK_ROAM_KNOBS { \

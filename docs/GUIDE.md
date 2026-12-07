@@ -9,7 +9,7 @@ control on four pages, and the [full manual](https://kylewerle.github.io/DUBPLAT
 
 ## What DUBPLATE is
 
-DUBPLATE turns your M-VAVE FM-1 into a dubstep sound system that plays by itself. Press play and a piece starts:
+DUBPLATE turns your M-VAVE FM-1 into a bass music sound system that plays by itself. Press play and a piece starts:
 drums, a deep sub and bass, a lead, a pluck, pads and percussion, with drops and breakdowns of its own.
 
 You are the selector. You do not have to play notes. You pick the style and the piece, flip the parts, drop the
@@ -59,8 +59,8 @@ counts down the bars. The new piece comes in on the beat, like a DJ's mix.
 ![A piece waiting for its bar: IN 3 BARS](img/screen-cue-locked.png)
 
 **4. Turn the fourth knob one click.** This is **STYLE**. It changes the whole style the same way: drums, sounds,
-tempo and scene. There are ten styles, a night from dusk to dawn: deep dub, garage, minimal, grime, drill, heavy half-step,
-footwork, juke, ambient and dawn house. After the last, the knob comes round to the first again.
+tempo and scene. There are eleven styles, a night from dusk to dawn: deep dub, garage, minimal, grime, drill, heavy half-step,
+footwork, juke, ambient, floating jungle and dawn house. After the last, the knob comes round to the first again.
 
 ## Make it move
 
@@ -150,7 +150,7 @@ You do not need any of this to have fun, but it is there.
 
 | Word | Means |
 |---|---|
-| **Style** | A kind of dubstep, with its own drums, sounds, tempo and scene. Ten of them. |
+| **Style** | A kind of bass music, with its own drums, sounds, tempo and scene. Ten of them. |
 | **Piece** | One track: its key, tempo, sounds and drum patterns. Ten in each style. |
 | **Sub** | The deepest bass, felt more than heard. |
 | **Lead** | The line that carries the tune or the riff. |

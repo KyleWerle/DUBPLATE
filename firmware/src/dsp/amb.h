@@ -57,7 +57,7 @@ extern const char *const EN_LANE_NAME[EN_NLANE];
 extern const char *const EN_PAD_SOUND[EN_NSOUND], *const EN_DRONE_SOUND[EN_NSOUND], *const EN_ACID_SOUND[EN_NACID];
 extern const char *const EN_KIT_NAME[EN_NKIT];
 extern const char *EN_CM_SOUND[EN_NCMSND];     /* (the user voices' names change as they are loaded) */
-extern const char *const EN_CM_STYLE[EN_NCMSTYLE], *const EN_CM_RATE[4];
+extern const char *const EN_CM_STYLE[EN_NCMSTYLE], *const EN_CM_RATE[5];
 /* the player's own DX7 voices: up to EN_NUSER, 128-byte packed records (the DX7's bulk-dump format: a 32-voice bank is 32 of them). en_user_voice may be
  * called from the main loop; the engine takes the voice between chunks. Slots fill in order (a slot may be replaced, or appended at en_user_count()). */
 int en_user_voice(int slot, const uint8_t *packed128);   /* 1 taken; 0 not (busy, or slot past the end) */
@@ -113,7 +113,7 @@ enum {
                                                            * bars), from patterns 1..pool, a fill the bar before;
                                                            * and mutate (Off, Shift, Morph): hits move, come, go */
     P_CM_LVL, P_CM_SND, P_CM_DENS, P_CM_OCT,              /* the counter-melody (PLUCK): level, sound, density, octave */
-    P_CM_DEC, P_CM_STYLE, P_CM_RATE, P_CM_RANGE,          /* decay, style (up, down, ..), rate (1/8, 1/16, 1/4, 3/16), range in octaves */
+    P_CM_DEC, P_CM_STYLE, P_CM_RATE, P_CM_RANGE,          /* decay, style (up, down, ..), rate (1/4, 3/16, 1/8, 1/16, 1/2), range in octaves */
     P_PROB, P_PROB1, P_PROB2, P_PROB3, P_PROB4, P_PROB5,  /* each drum lane's chance a hit sounds (P_PROB + lane), 100 always: thinned from the sequencer */
     P_PAN, P_PAN1, P_PAN2, P_PAN3, P_PAN4,                /* the mixer: each layer's place (pad, drone, acid, pluck, drums; 50 the middle) */
     P_SEND, P_SEND1, P_SEND2, P_SEND3, P_SEND4,           /* and how much of it goes to the echo and the reverb (50 as it was) */
@@ -157,10 +157,17 @@ void en_init(void);
  * memory between the cores (the job's stages); alive says whether the other core still runs (0: join it, it is retired). */
 void en_core2_attach(int (*submit)(void (*fn)(void *), void *ctx), int (*join)(void), void (*fence)(void), int (*alive)(void));
 extern volatile float en_comp_gr, en_lim_gr, en_out_peak;
+extern volatile uint32_t en_master_bad;           /* samples that reached the master not a number (or absurd), taken out (each heals the filters before it) */
 /* the output (1.0 is full scale), for the Play screen's meter: the peak held
  * (falling 20 dB a second) and the mean square over about 300 ms */
 extern volatile float en_out_pk, en_out_ms;
 extern volatile float en_dbus_pk, en_bbus_pk;   /* the drum and bass buses' peaks into their clips, held until read (telemetry) */
+#ifdef EN_HOST
+/* the mix's peaks on its way to the master, held until read (tests/dark/fuzz_silence.mjs): the mix before the echoes, the echoes' return,
+ * the reverb's return, after the master effects, after the low cuts (mid, side) */
+enum { EN_PROBE_MIX, EN_PROBE_ECHO, EN_PROBE_VERB, EN_PROBE_FX, EN_PROBE_CUT, EN_PROBE_N };
+extern float en_probe[EN_PROBE_N];
+#endif
 /* the output's recent shape, for the Play screen's street: the loudest sample of every EN_SCOPE_DIV frames (0..255 of full
  * scale), in a ring; en_scope_pos is the next slot written */
 #define EN_SCOPE_N 128u
@@ -216,6 +223,8 @@ enum { EN_PART_INTRO, EN_PART_A, EN_PART_B, EN_PART_C, EN_PART_OUTRO };
 void en_section(int cmd);
 extern volatile uint8_t en_sec;                /* the section now: EN_SEC_* (UI) */
 extern volatile uint8_t en_part;               /* the groove's part now: EN_PART_* (UI) */
+extern volatile uint8_t en_open_left;          /* the style's opening (its INTRO part from Play, or as it comes in) has this many bars to go; 0: none (UI: the DJ waits, the countdown) */
+void en_open(void);                            /* a style or a piece comes in while playing: its opening from the next bar, if it has one and the Intro setting is off */
 /* the drop systems: the build and the drop the engine has picked from the style's (DK_MOVE_TABLE), as a breakdown or a build begins */
 enum { EN_BM_SUBOUT, EN_BM_SWEEP, EN_BM_RISER, EN_BM_STUTTER, EN_BM_STRIP, EN_BM_CALL, EN_BM_CLOSE, EN_NBM };
 enum { EN_DM_SLAM, EN_DM_DROPOUT, EN_DM_TAPESTOP, EN_DM_HALF, EN_DM_BLOOM, EN_DM_NEWBASS, EN_NDM };
@@ -250,7 +259,8 @@ void en_bass_line(int s, int v, int tie);      /* the player's bass line, step s
                                                 * step goes on with the note before it */
 void en_bass_line_on(int on);                  /* the bass plays the player's line (its mode's off) */
 #define EN_BL_ZERO 32
-void en_fill_kind(int kind);                   /* a fill in the next bar: 0 the style's pick, 1..5 RUSH DRAG STUMBLE DROPOUT SPLIT, 6 the kick out, 7 THIN */
+void en_fill_kind(int kind);                   /* a fill in the next bar: 0 the style's pick, 1..5 RUSH DRAG STUMBLE DROPOUT SPLIT, 6 the kick out, 7 THIN,
+                                                * 8 STUTTER, 9 ROLL */
 extern volatile uint8_t en_sec_bars;           /* a build's bars left, 0 otherwise (UI) */
 extern volatile uint8_t en_trk_quiet;          /* the tracks (a bit each, EN_TR_*) silent now: muted by hand or Wander, left out by the part or a move, soloed out (UI) */
 extern volatile uint8_t en_cm_note, en_cm_count;   /* the pluck's last note, and a count of its notes (UI) */
@@ -351,9 +361,11 @@ int en_bass_line_playing(void);                /* ... the bass plays the player'
 extern uint32_t en_drum_hits, en_fill_hits, en_fill_off;   /* drum hits sounded; a fill's hits, and those off the sixteenths */
 extern uint32_t en_fill_aimed, en_fill_away;   /* the composer off: a fill's main hits, and those not on or next to a recorded step */
 extern uint8_t en_fill_lane;                   /* the lane the last fill played */
-extern uint32_t en_fill_kinds[8];              /* the fills played, by kind (en_fill_kind's numbers) */
+extern uint32_t en_fill_kinds[10];             /* the fills played, by kind (en_fill_kind's numbers) */
+extern uint32_t en_ohat_chokes;                /* the closed hat's hits that choked the open hat (none where the style plays a ride) */
 extern uint32_t en_thin_cut, en_thin_keep, en_thin_gated;   /* in a THIN: the other lanes' hits sounded, the kick's, snare's and clap's, the hits it stopped */
 extern uint32_t en_rec_extra, en_rec_away;     /* the composer off: hits on steps the player did not record, and those not next to a recorded one */
+extern uint32_t en_ghost_hits, en_ghost_late;  /* ghost snares sounded, and their lateness (samples) summed */
 extern uint32_t en_bl_ends;                    /* the bass's phrase-end gestures played */
 extern uint32_t en_acid_fired;                 /* the acid voice's notes (its own line or the bass's expansion) */
 float en_bl_env(void);                         /* the bass line's top's envelope now, 0..1 */
@@ -378,7 +390,7 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2);
 extern volatile uint8_t en_playing, en_frozen, en_ext;
 extern volatile uint8_t en_chord[EN_NPAD];     /* the chord's notes (MIDI), pad voices' targets */
 extern volatile uint8_t en_chord_root;         /* the chord's root, MIDI pitch class 0..11 */
-extern volatile uint8_t en_chord_n;            /* its distinct tones: 3 or 4 */
+extern volatile uint8_t en_chord_n;            /* its distinct tones: 2 (Fifths) to 4 */
 extern volatile float en_drift;                /* 0..1: how far to the next chord */
 extern volatile float en_pad_level, en_bass_level;
 extern volatile float en_acid_level;
@@ -449,13 +461,15 @@ int en_par_global(int p);                      /* the player's, not a piece's: T
 int en_par_now(int p);                         /* the engine's own value of a parameter (what the UI has sent it: the mood's, the JAM page's hand switch) */
 int en_par_sticky(int p);                      /* kept across pieces and genres: the player's, and the drum drift's settings */
 int en_scale(uint32_t pool, int *steps);       /* the pool's pitch classes (relative), ascending; count */
-/* the chord on scale degree deg: its tones (MIDI pitch classes, absolute), 3 or 4 of them; count */
+/* the chord on scale degree deg: its tones (MIDI pitch classes, absolute), 3 or 4 of them (Fifths: 2); count */
 int en_chord_tones(uint32_t pool, int root, int deg, int *pcs);
 /* the kinds of chord (P_CHORD): as the scale has it (sevenths on a 7-note scale, else triads); triads;
  * sevenths; ninths (1 3 7 9); sus (1 4 5 b7); dub (a minor 9 shape on each degree, the scale or not);
  * fourths (stacked fourths: an m11 sound) */
 /* DARK-1 adds three fixed shapes after the original seven: Dim7 (1 b3 b5 bb7), MinMaj (1 b3 5 7: the spy chord) and Cluster (1 b2 b5 5: a tritone with its neighbours) */
-enum { EN_CH_AUTO, EN_CH_TRIAD, EN_CH_7TH, EN_CH_9TH, EN_CH_SUS, EN_CH_DUB, EN_CH_4THS, EN_CH_DIM7, EN_CH_MINMAJ, EN_CH_CLUSTER, EN_CH_69, EN_NCHORD };
+/* then two open ones with no third, last so a stored piece keeps its kind: Sus2 (1 5 9, the root doubled) and Fifths (1 5, both doubled an
+ * octave apart): the floating pads of UPDRAFT */
+enum { EN_CH_AUTO, EN_CH_TRIAD, EN_CH_7TH, EN_CH_9TH, EN_CH_SUS, EN_CH_DUB, EN_CH_4THS, EN_CH_DIM7, EN_CH_MINMAJ, EN_CH_CLUSTER, EN_CH_69, EN_CH_SUS2, EN_CH_5THS, EN_NCHORD };
 extern const char *const EN_CHORD_NAME[EN_NCHORD];
 int en_chord_kind(uint32_t pool, int root, int deg, int kind, int *pcs);   /* en_chord_tones, of a kind */
 /* voice leading: new pad notes for the tones, each voice moving as little as possible, all in lo..hi */
@@ -469,7 +483,7 @@ const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 /* genres: banks of ten pieces, each with its own recipes and drum patterns (the first, 0, is the original techno and acid
  * set; the others are factory sets, kept in RAM while the power is on). */
-#define EN_NGENRE 10
+#define EN_NGENRE 11
 uint16_t en_bass_figs(void);                  /* the bank's pairs heard, the home set's and the answer set's (bass.inc; 0: none), for a stored piece */
 void en_bass_figs_set(uint16_t v);            /* a stored piece's figures: each set's home pair (0: the style's own) */
 int en_bass_pair(int k);                      /* the pair set k (0 home, 1 answer) last planned: 0x80 | a | b << 2; 0 none since the load */

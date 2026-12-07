@@ -2,10 +2,10 @@
 
 # DUBPLATE
 
-**Dubstep firmware for the M-VAVE FM-1: a fork of [DARK-1](https://github.com/sparky480v/Dark-1) by Polystellarflow (GPL-3.0-only).**
+**Bass music firmware for the M-VAVE FM-1: a fork of [DARK-1](https://github.com/sparky480v/Dark-1) by Polystellarflow (GPL-3.0-only).**
 
-DUBPLATE turns the FM-1 into a dubstep groovebox. Ten styles, each with ten factory pieces, in the order of a night
-from dusk to dawn: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS and DAYBREAK. Each style has its own drums, sub and bass, lead, plucks,
+DUBPLATE turns the FM-1 into a bass music groovebox. Eleven styles, each with ten factory pieces, in the order of a night
+from dusk to dawn: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, UPDRAFT and DAYBREAK. Each style has its own drums, sub and bass, lead, plucks,
 pads and percussion, its own phrasing, drops and breakdowns, and its own scene on the screen. The auto-DJ plays a set
 by itself. FLIP and CHANGE move every part inside the style's range, so a piece keeps moving without leaving its
 style. Each power-on presses a new record: the same piece grows its own way each time, and a saved piece replays

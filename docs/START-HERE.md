@@ -3,8 +3,8 @@
 One page. Everything you need in the first ten minutes.
 
 ## What it does
-Switch on, press **PLAY**, and a dubstep piece plays by itself: drums, sub and bass, a lead, a pluck, pads and
-percussion. You steer it. You do not have to play a note. There are ten styles, with ten pieces each.
+Switch on, press **PLAY**, and a piece of bass music plays by itself: drums, sub and bass, a lead, a pluck, pads and
+percussion. You steer it. You do not have to play a note. There are eleven styles, with ten pieces each.
 
 ## The things to know
 | Press | What happens |

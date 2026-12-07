@@ -11,28 +11,34 @@
  *   SPLIT    a snare broken into a triplet or a 32nd pair
  *   THIN     no hits of its own: the bar's last beat or half bar keeps only the kick, the snare and the clap (fq_thin), so the downbeat
  *            lands bigger; an asked breakdown's release is one too
+ *   STUTTER  no hits of its own: the bar's last beat or half bar reads the drum steps in a slice's order (pat_bit: a beat again, the
+ *            first half again, backwards), the drums only: a cut at the phrase end
+ *   ROLL     the snare on 32nds through the whole last beat, louder as it goes, the hats out under it
+ *   KICK OUT the kick out for the bar (in a fill bar of the style's own; the DJ and VAR's kick_out ask for it too)
  * Each style weights them (FG_W) and sets a rush's size; DRILL's rushes fall on triplet 32nds, GRIME's on 32nds (hard-quantized).
  * With the composer off a gesture aims at the player's recorded snare and clap (fq_aim) in place of the fixed steps: DRAG's main hits are
  * the recorded ones in the back half, STUMBLE leans on the one nearest beat 3 or 4, SPLIT breaks a late one, DROPOUT's hit lands on the
  * last one. With no snare or clap recorded, the gesture plays on the busiest recorded lane; with nothing recorded, no fill. */
-enum { FG_ANY, FG_RUSH, FG_DRAG, FG_STUMBLE, FG_DROPOUT, FG_SPLIT, FG_KICK = FILL_KICK_OUT, FG_THIN, FG_N };   /* (en_fill_kind's numbers) */
+enum { FG_ANY, FG_RUSH, FG_DRAG, FG_STUMBLE, FG_DROPOUT, FG_SPLIT, FG_KICK = FILL_KICK_OUT, FG_THIN, FG_STUTTER, FG_ROLL, FG_N };   /* (en_fill_kind's numbers) */
 enum { FQ_ROLL, FQ_GRACE, FQ_MAIN };            /* an event's snare role */
-static const uint8_t FG_W[][FG_N] = {  /* the weights of RUSH .. SPLIT and THIN (FG_ANY's column unused; the kick out has its own odds, VAR's kick_out) */
-    {0, 2, 4, 1, 3, 0, 0, 2},                   /* HEAVY: drags, dropouts, a slow rush, a thinning into the drop */
-    {0, 0, 1, 3, 3, 3, 0, 2},                   /* MINIMAL: small: stumbles, dropouts, splits, thinnings */
-    {0, 1, 4, 4, 1, 1, 0, 1},                   /* GHOST: garage drags and stumbles */
-    {0, 4, 0, 1, 1, 4, 0, 1},                   /* FOOTWORK: fast rushes, splits */
-    {0, 4, 1, 1, 1, 3, 0, 1},                   /* BATTLE */
-    {0, 4, 1, 1, 1, 2, 0, 1},                   /* DRILL: rushes through the ratchets */
-    {0, 1, 1, 1, 1, 1, 0, 1},                   /* ATMOS (the FILL key only) */
-    {0, 1, 3, 0, 1, 4, 0, 1},                   /* GRIME: splits and drags */
-    {0, 2, 3, 2, 1, 2, 0, 1},                   /* DAYBREAK: drags and small rushes, a split now and then */
-    {0, 0, 4, 1, 3, 1, 0, 2}};                  /* ROOTS: drags most, a dropout into the echo, a thinning, a stumble or a split rarely, no rush */
+static const uint8_t FG_W[][FG_N] = {  /* the weights of RUSH .. ROLL (FG_ANY's column unused) */
+    {0, 2, 4, 1, 3, 0, 0, 2, 0, 0},             /* HEAVY: drags, dropouts, a slow rush, a thinning into the drop */
+    {0, 0, 1, 3, 3, 3, 0, 2, 0, 0},             /* MINIMAL: small: stumbles, dropouts, splits, thinnings */
+    {0, 1, 4, 4, 1, 1, 0, 1, 0, 0},             /* GHOST: garage drags and stumbles */
+    {0, 4, 0, 1, 1, 4, 0, 1, 0, 0},             /* FOOTWORK: fast rushes, splits */
+    {0, 4, 1, 1, 1, 3, 0, 1, 0, 0},             /* BATTLE */
+    {0, 4, 1, 1, 1, 2, 0, 1, 0, 0},             /* DRILL: rushes through the ratchets */
+    {0, 1, 1, 1, 1, 1, 0, 1, 0, 0},             /* ATMOS (the FILL key only) */
+    {0, 1, 3, 0, 1, 4, 0, 1, 0, 0},             /* GRIME: splits and drags */
+    {0, 2, 3, 2, 1, 2, 0, 1, 0, 0},             /* DAYBREAK: drags and small rushes, a split now and then */
+    {0, 0, 4, 1, 3, 1, 0, 2, 0, 0},             /* ROOTS: drags most, a dropout into the echo, a thinning, a stumble or a split rarely, no rush */
+    {0, 3, 4, 1, 1, 2, 1, 1, 2, 2}};            /* UPDRAFT: drags and 32nd rushes into the bar line, a split now and then; the jungle's
+                                                 * phrase-end edits: a cut, a roll, the kick out */
 STYLE_ROWS(FG_W);
 static const struct { uint8_t lo, hi, wlo, whi; float q; } FG_RUSH_SZ[] = {   /* a rush's hits, its length in steps, its grid (0: free) */
     {3, 5, 4, 8, 0.0f}, {3, 5, 2, 4, 0.0f}, {4, 6, 3, 5, 0.0f}, {6, 9, 2, 4, 0.0f},
     {5, 8, 2, 5, 0.0f}, {5, 8, 2, 4, 1.0f / 3.0f}, {3, 5, 3, 6, 0.0f}, {4, 6, 2, 4, 0.5f},
-    {4, 6, 3, 5, 0.0f}, {3, 5, 2, 4, 0.0f}};
+    {4, 6, 3, 5, 0.0f}, {3, 5, 2, 4, 0.0f}, {6, 9, 3, 5, 0.5f}};   /* .. UPDRAFT: on 32nds */
 STYLE_ROWS(FG_RUSH_SZ);
 #define FQ_N 12
 static struct { int32_t at; float vel; uint8_t role; } fq[FQ_N];   /* the gesture's hits: samples from its plan, velocity, role */
@@ -40,6 +46,9 @@ static uint8_t fq_n, fq_i, fq_last = FG_N;      /* its hits, the next, the last 
 static int32_t fq_t;                            /* samples since the plan */
 static int8_t fq_from = -1;                     /* the step from which the gesture owns the snare this bar (-1: none) */
 static int8_t fq_thin = -1;                     /* THIN: the step from which only the kick, the snare and the clap play this bar (-1: none) */
+static int8_t fq_cut = -1;                      /* STUTTER: the step from which the drums read the slice fq_cut_row this bar (-1: none) */
+static uint8_t fq_cut_row;                      /* (slice_perm's numbers: 1 + a SLICE row) */
+static uint8_t fq_hats_out;                     /* ROLL: the hats and the open hat out under the gesture */
 static uint8_t fq_lane = L_SNARE;               /* the lane the gesture plays (the composer off: the snare, the clap or the busiest recorded) */
 static uint16_t fq_aim;                         /* the composer off: the recorded steps the gesture aims at (0: the style's fixed steps) */
 #ifdef EN_HOST
@@ -114,15 +123,22 @@ static int fq_aim_near(int to, int st)          /* the aimed step from st neares
     return best;
 }
 
-static int fg_pick(void)                        /* a gesture by the style's weights, not the last one again if it can help it */
+static int fg_pick(int kick_ok)                 /* a gesture by the style's weights, not the last one again if it can help it; the kick out
+                                                 * only in a bar that is the fill's own (kick_ok) */
 {
-    const uint8_t *w = FG_W[chord_genre];
+    uint8_t w[FG_N];
     int tries, k;
+    for (k = 0; k < FG_N; k++)
+        w[k] = FG_W[chord_genre][k];
+    if (!kick_ok)
+        w[FG_KICK] = 0;
     for (tries = 0; tries < 2; tries++) {
         int sum = 0, r;
         for (k = 1; k < FG_N; k++)
             sum += w[k];
         r = (int)(fq_rand() * (float)sum);
+        if (r >= sum)                           /* (the last weighted kind, never a weightless one past it) */
+            r = sum - 1;
         for (k = 1; k < FG_N - 1 && r >= w[k]; k++)
             r -= w[k];
         if (k != fq_last || !w[k] || tries)
@@ -145,7 +161,7 @@ static void fill_plan(int st, int kind)         /* the gesture for the rest of t
     fq_n = fq_i = 0;
     fq_t = 0;
     if (kind <= FG_ANY || kind >= FG_N || kind == FG_KICK)
-        kind = fg_pick();
+        kind = fg_pick(fill_bar && !fill_hold);
     fq_last = (uint8_t)kind;
 #ifdef EN_HOST
     en_fill_kinds[kind]++;
@@ -232,6 +248,24 @@ static void fill_plan(int st, int kind)         /* the gesture for the rest of t
         const int from = fq_rand() < 0.5f ? 12 : 8;
         if (fq_thin < 0 || fq_thin > (from > st ? from : st))
             fq_thin = (int8_t)(from > st ? from : st);
+        break;
+    }
+    case FG_KICK:                               /* no hits: the kick out for the bar (tick) */
+        fill_kind = FILL_KICK_OUT;
+        break;
+    case FG_STUTTER: {                          /* no hits: from the bar's last beat or half bar, the drum steps in a slice's order */
+        static const uint8_t CUT[3] = {2, 7, 3};   /* the slices Stutter (a beat again), Double (the first half again), Reverse */
+        const int from = fq_rand() < 0.5f ? 12 : 8;
+        fq_cut = (int8_t)(from > st ? from : st);
+        fq_cut_row = CUT[(int)(fq_rand() * 3.0f) % 3];
+        break;
+    }
+    case FG_ROLL: {                             /* the whole last beat on 32nds, louder as it goes, the hats out under it */
+        const float v0 = fq_range(0.3f, 0.45f), v1 = fq_range(0.85f, 1.0f);
+        for (k = 0; k < 8; k++)
+            fq_add(12.0f + 0.5f * (float)k, v0 + (v1 - v0) * (float)k / 7.0f, FQ_ROLL, st);
+        first = 12.0f;
+        fq_hats_out = 1;
         break;
     }
     default: {                                  /* FG_SPLIT */
@@ -327,7 +361,7 @@ static void drums_wait_step(int32_t k)          /* k samples went by: hits whose
     }
     if (cm_wait2 > 0 && (cm_wait2 -= k) <= 0) {  /* the second strike of a note played twice */
         cm_wait2 = 0;
-        cm_trigger(cm_note2, cm_vel2, ART_MUTE);
+        cm_trigger(cm_note2, cm_vel2, ART_AGAIN);
     }
     if (ac_wait > 0 && (ac_wait -= k) <= 0) {   /* the acid, the bass line and the pad's stab that waited */
         ac_wait = 0;

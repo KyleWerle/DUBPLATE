@@ -4,7 +4,7 @@ splash 3000
 seed 3
 reboot
 wait 5000
-spin K4 -2
+spin K4 -3
 wait 1500
 expect genre 6
 # CHANGE at 0, so only a drop can put a sound on the piece

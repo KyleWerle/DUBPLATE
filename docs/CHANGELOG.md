@@ -1,5 +1,17 @@
 # DUBPLATE changelog
 
+## 0.9.2 (2026-12-06)
+
+- **UPDRAFT, an eleventh style:** floating jungle at 155-174. The amen rebuilt as pattern data: the kick on 1 and 11, the snare on 5 and 13 with the amen's 8 and 10, its ghost snares written in and landing late, and a four-bar figure that moves a step or two a bar. Over it open pads held for many bars, a sparse warm sub, bells, mallets and flutes far back, and a drumless intro. It sits between ATMOS and DAYBREAK on the STYLE knob, in sky cyan, with a daylight scene of clouds drifting below the horizon.
+- **No more going silent:** after a while of playing, the sound could stop for good while the screen and the load line went on, until a restart. A breakdown or a build sweeping the low-pass, with swung or late hits cutting the audio into short pieces, made the filter's corner glide overshoot, further each time, until the filter failed and the master's compressor held the whole mix at nothing. The glide now stops on its target, and a bad sample that still reaches the master is taken out and the filters before it start again.
+- **Stop ends a fill:** stopped in the middle of a fill, the fill's other hits played when PLAY started the music again. Stop now ends the fill.
+- **A tight ride in UPDRAFT:** the open hat plays the break's ride as a short ping, its metal over its noise, not a splash. A new style setting, `drums.ride.noise_pct`, sets the ride's noise against the kit's open hat.
+- **Plucked strings:** Nylon and DARK PIZZ are now plucked strings in place of FM: the top dies before the body, every hit differs, muted notes are darker, open notes ring and now and then sound the octave harmonic, and a note struck twice strikes the string that still rings.
+- **Pluck rate 1/2:** the Rate knob has a fifth setting past 1/16, a note every half bar. UPDRAFT's U02, U07 and U08 play their pluck at it, slow over the break.
+- **No clicks from the effects:** HIPASS and the low-pass key switched their filter in and out, and the beat repeats and REVERSE cut their slices in 1.5 ms: on a sub, all of them popped. The filters now fade in and out and their corner slides smoothly, and the repeats fade each slice over 5 ms in an S curve.
+- **MASTER knob:** the knob's old middle (the styles at about -12 LUFS) now sits at three quarters of the turn. The first three quarters are the quiet half of the old turn, so the knob's physical middle plays about 7 dB quieter; the last quarter drives the limiter as the old upper half did.
+- **SPIRAL holds:** held while the tape echo's second head was sliding to a new place, SPIRAL faded away instead of building. The second head now holds still while SPIRAL is up and slides on after.
+
 ## 0.9.1 (2026-12-03)
 
 - **FX menu:** unlatching SWEEP (F3) or SCRATCH (F#4 on the BEAT FX bank) turned the effect off but left its key lit. The key now goes dark.

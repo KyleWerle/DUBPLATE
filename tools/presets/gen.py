@@ -130,9 +130,14 @@ def cvals(styles):
                 out[t.macro].append(row)
                 continue
             v = get(d, t.path)
-            if v is None:
+            if v is None and isinstance(t.node, S.Struct) and all(m[2] is not S.REQUIRED for m in t.node.members):
+                v = {}                          # a table whose members all have defaults may stay out
+            if v is None and t.default is not S.REQUIRED:
+                out[t.macro].append(t.default)
+            elif v is None:
                 fail(f"{f}: {t.path} missing")
-            out[t.macro].append(t.node.from_toml(v, f"{f}: {t.path}"))
+            else:
+                out[t.macro].append(t.node.from_toml(v, f"{f}: {t.path}"))
     return out
 
 

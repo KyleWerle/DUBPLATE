@@ -63,8 +63,11 @@ LANES = ["kick", "snare", "clap", "hat", "open_hat", "perc"]                  # 
 PARTS = ["intro", "a", "b", "c", "outro"]
 BUILDS = ["sub_out", "sweep", "riser", "stutter", "strip", "call", "close"]   # EN_BM_* (DK_B_*)
 DROPS = ["slam", "dropout", "tapestop", "half", "bloom", "new_bass"]          # EN_DM_* (DK_D_*)
+SLOW_LANES = ["bass", "wobble", "pluck"]                                      # SL_* (amb.c lane_at)
 STEP_MODS = ["soft_offhat", "accent_backbeat", "accent_one", "late_snare", "hat_roll", "ghost_hats", "flam_perc",
-             "accent_offhat", "drill_hats", "stutter", "late_kick", "soft_snare", "accent_three"]   # DKM_*
+             "accent_offhat", "drill_hats", "stutter", "late_kick", "soft_snare", "accent_three",
+             "written_ghosts"]   # DKM_*
+PLUCK_RATES = ["1/4", "3/16", "1/8", "1/16", "1/2"]                              # P_CM_RATE (EN_CM_RATE)
 BEAT_RATES = ["knob", "1/4", "1/8", "1/8t", "1/16", "1/2"]                    # the bass motion's cycles (dk_bm_t beat)
 BEAT_SHAPES = ["", "sine", "tri", "rise", "fall", "gate", "dip"]               # BM_SN .. BM_DP
 SUB_MOVES = ["hold", "dive", "bend", "drop", "swell", "fade", "dip", "gate", "pulse"]     # the sub motion's moves (dk_sm_t beat, SM_*)
@@ -463,9 +466,10 @@ def ints(ctype, *names):
 # ----------------------------------------------------------------------------------------------- the tables ---
 class Table:
     """A per-style table: MACRO, where its values sit in a style's file (dotted path), its node, and its kind:
-    "style" (one element a style), "piece" (ten a style, in the piece list), "sound" (a row a bass sound, a column a style)."""
-    def __init__(self, macro, path, node, kind="style"):
-        self.macro, self.path, self.node, self.kind = macro, path, node, kind
+    "style" (one element a style), "piece" (ten a style, in the piece list), "sound" (a row a bass sound, a column a style).
+    A style table with a default may stay out of a style's file."""
+    def __init__(self, macro, path, node, kind="style", default=REQUIRED):
+        self.macro, self.path, self.node, self.kind, self.default = macro, path, node, kind, default
 
 
 POOL = lambda names: Pool(12, names)
@@ -485,7 +489,8 @@ ROW = Struct(
 TABLES = [
     Table("DK_PIECE_TITLE_TABLE", "title", Text(), "piece"),
     Table("DK_ROWS_TABLE", "", ROW, "piece"),
-    Table("DK_PIECE_HARM_TABLE", "", Struct(("drift", U8(), 0), ("octave", I8(), 0), ("wobble", U8(), 0)), "piece"),
+    Table("DK_PIECE_HARM_TABLE", "", Struct(("drift", U8(), 0), ("octave", I8(), 0), ("wobble", U8(), 0),
+                                            ("pluck_rate", Name("u8", ["style"] + PLUCK_RATES), 0)), "piece"),
 
     Table("DK_PLUCK_POOL_TABLE", "pools.pluck", POOL(lambda: NAMES.pluck)),
     Table("DK_PAD_POOL_TABLE", "pools.pad", POOL(lambda: NAMES.pad)),
@@ -512,7 +517,7 @@ TABLES = [
     Table("DK_VAR_TABLE", "drums.variation", Struct(
         ("perc_ghost_steps", Steps()), ("hat_ghost_steps", Steps()), ("ghost_pct", U8()), ("drop_pct", U8()),
         ("fill_end_pct", U8()), ("fill_any_pct", U8()), ("sibling_pct", U8()), ("new_main_pct", U8()),
-        ("pair_kick_out", Steps()), ("kick_out_fill_pct", U8()))),
+        ("pair_kick_out", Steps()), ("kick_out_fill_pct", U8()), ("figure_pct", U8(), 0))),
     Table("DK_KICK_ACCENT_TABLE", "drums.kick_accent", Struct(
         ("phrase_pct", U8(special={255: "kit"})), ("arrive", U8()), ("pair_pct", U8()), ("loose_ms", U8()), ("intro_pct", U8()))),
     Table("DK_DUCK_TABLE", "drums.duck", Struct(("depth_pct", I16()), ("release_ms", I16()))),
@@ -522,7 +527,9 @@ TABLES = [
         ("all", U8()), ("all_but_2nd", U8()), ("1st_3rd", U8()), ("2nd_4th", U8()), ("4th", U8()), ("ghost_pct", U8()))),
     Table("DK_LANE_ROAM", "drums.roam_lanes", Bits("u8", LANES)),
     Table("DK_MIX_DRUMS_TABLE", "drums.mix_fader", Bits("u8", TRACKS)),
-    Table("DK_LATE_TABLE", "drums.late_ms", ints("u8", "kick", "snare", "hat", "perc")),
+    Table("DK_LATE_TABLE", "drums.late_ms", Struct(
+        ("kick", U8()), ("snare", U8()), ("hat", U8()), ("perc", U8()), ("ghost", U8(), 0))),
+    Table("DK_RIDE_TABLE", "drums.ride", Struct(("tail_pct", U8(), 0), ("noise_pct", U8(), 100))),
     Table("DK_AUX_PAN_TABLE", "space.pan_pct", Struct(("hat", I8(), 0), ("perc", I8(), 0), ("pad", U8(), 0))),
 
     Table("DK_BL_ROOT_TABLE", "bass.root_steps", Steps()),
@@ -550,14 +557,17 @@ TABLES = [
     Table("DK_AC_ANS_TABLE", "lead.answers", ints("u8", "octave", "fifth", "third", "mirror", "reverse", "rotate", "sparse", "accents")),
     Table("DK_AC_LEN_TABLE", "lead.lengths", Bits("u32", numbered=True)),
 
-    Table("DK_PLUCK_RATE_TABLE", "pluck.rate", Name("u8", ["1/4", "3/16", "1/8", "1/16"])),
+    Table("DK_PLUCK_RATE_TABLE", "pluck.rate", Name("u8", PLUCK_RATES)),
     Table("DK_PLUCK_WIDTH_TABLE", "pluck.width_pct", U8()),
     Table("DK_PLUCK_DYN_TABLE", "pluck.dynamics", Struct(
         *[(n, I8()) for n in ("phrase", "head", "half", "beat", "eighth", "sixteenth", "ghost")], ("ghost_pct", U8()))),
     Table("DK_PLUCK_ART_TABLE", "pluck.articulation", ints("u8", "open", "mute", "twice")),
     Table("DK_COMP_TABLE", "pad.stab_steps", Steps()),
 
-    Table("DK_SECT_TABLE", "arrangement.breakdown", ints("u8", "kick", "hat", "build_bars", "pad_rise", "dub")),
+    Table("DK_SECT_TABLE", "arrangement.breakdown", Struct(
+        *[(n, U8()) for n in ("kick", "hat", "build_bars", "pad_rise", "dub")], ("bass", Name("u8", ["held", "falls", "out"]), 0))),
+    Table("DK_OPEN_TABLE", "arrangement.open", Struct(("bars", U8(), 0), ("entry", Name("u8", ["slam", "roll", "either"]), 0))),
+    Table("DK_IN_AT_TABLE", "arrangement.intro_order", Named(TRACKS, U8()), default=[40, 6, 52, 20, 62, 82, 0, 72]),
     Table("DK_MOVE_TABLE", "arrangement.moves", Struct(("builds", Bits("u8", BUILDS)), ("drops", Bits("u8", DROPS)))),
     Table("DK_PART_TABLE", "arrangement.parts", Named(PARTS, Struct(
         ("out", Bits("u8", TRACKS)), ("pattern", U8(special={255: "keep"}))))),
@@ -570,6 +580,7 @@ TABLES = [
     Table("DK_RV_TYPE_TABLE", "space.reverb_types", Bits("u8", ["plate", "shimmer", "gated"])),
 
     Table("DK_TEMPO_TABLE", "tempo", Struct(("lo", U8()), ("hi", U8()), tuple_form=True)),
+    Table("DK_SLOW_TABLE", "slow", Bits("u8", SLOW_LANES), default=0),
     Table("DK_ROAM_TABLE", "roam", Named(lambda: NAMES.knob, Struct(("lo", U8()), ("hi", U8()), tuple_form=True))),
 ]
 TABLE = {t.macro: t for t in TABLES}

@@ -681,6 +681,8 @@ static int expect(const char *what, const char *val)
         got = en_drop_move;
     else if (!strcmp(what, "part"))               /* the groove's part: 0 intro, 1 A, 2 B, 3 C, 4 outro */
         got = en_part;
+    else if (!strcmp(what, "openleft"))           /* the style's opening: its bars to go (0: none) */
+        got = en_open_left;
     else if (!strcmp(what, "sec"))                /* the section: 0 groove, 1 breakdown, 2 build */
         got = en_sec;
     else if (!strcmp(what, "fxmask"))             /* the effects held (FX menu) */
@@ -933,8 +935,8 @@ static int expect(const char *what, const char *val)
         got = (int)en_fill_away;
     else if (!strcmp(what, "filllane"))           /* the lane the last fill played (0 kick, 1 snare, 2 clap, 3 hat, 4 open hat, 5 perc) */
         got = en_fill_lane;
-    else if (!strncmp(what, "fillkind", 8))       /* fillkindN: the fills of kind N played since hitszero (en_fill_kind's numbers: 1..5 the gestures, 6 the kick out, 7 THIN) */
-        got = (int)en_fill_kinds[atoi(what + 8) & 7];
+    else if (!strncmp(what, "fillkind", 8))       /* fillkindN: the fills of kind N played since hitszero (en_fill_kind's numbers: 1..5 the gestures, 6 the kick out, 7 THIN, 8 STUTTER, 9 ROLL) */
+        got = (int)en_fill_kinds[(unsigned)atoi(what + 8) % (sizeof en_fill_kinds / sizeof *en_fill_kinds)];
     else if (!strcmp(what, "thincut"))            /* in a THIN since hitszero: hits of the lanes it stops (the hats, the open hat, the perc) */
         got = (int)en_thin_cut;
     else if (!strcmp(what, "thinkeep"))           /* ... the kick's, the snare's and the clap's */

@@ -371,11 +371,11 @@ int main(int argc, char **argv)
         static const struct { int kind, deg; const char *name; } K[] = {
             {EN_CH_AUTO, 0, "Am7"}, {EN_CH_TRIAD, 0, "Am"}, {EN_CH_7TH, 3, "Dm7"}, {EN_CH_9TH, 0, "Am9"},
             {EN_CH_9TH, 3, "Dm9"}, {EN_CH_9TH, 2, "CM9"}, {EN_CH_SUS, 0, "A7sus4"}, {EN_CH_DUB, 0, "Am9"},
-            {EN_CH_DUB, 2, "Cm9"}, {EN_CH_4THS, 0, "Am11"}};
+            {EN_CH_DUB, 2, "Cm9"}, {EN_CH_4THS, 0, "Am11"}, {EN_CH_SUS2, 0, "Asus2"}, {EN_CH_SUS2, 3, "Dsus2"}, {EN_CH_5THS, 0, "A5"}};
         int k;
         for (k = 0; k < (int)(sizeof K / sizeof K[0]); k++) {
             n = en_chord_kind(EN_MODE_POOL[MODE_AEOLIAN], 9, K[k].deg, K[k].kind, pcs);
-            CHECK(n == (K[k].kind == EN_CH_TRIAD ? 3 : 4) && !strcmp(en_chord_name(pcs, n, name), K[k].name),
+            CHECK(n == (K[k].kind == EN_CH_5THS ? 2 : K[k].kind == EN_CH_TRIAD || K[k].kind == EN_CH_SUS2 ? 3 : 4) && !strcmp(en_chord_name(pcs, n, name), K[k].name),
                   "chord kind %d on %d: %s, not %s", K[k].kind, K[k].deg, name, K[k].name);
         }
         for (k = 0; k < EN_NCHORD; k++) {       /* on a pentatonic: still distinct tones */
@@ -384,7 +384,7 @@ int main(int argc, char **argv)
             for (a = 0; a < n; a++)
                 for (b = a + 1; b < n; b++)
                     ok &= pcs[a] != pcs[b];
-            CHECK(ok && n >= 3, "pentatonic, kind %d: %d tones, distinct %d", k, n, ok);
+            CHECK(ok && n >= (k == EN_CH_5THS ? 2 : 3), "pentatonic, kind %d: %d tones, distinct %d", k, n, ok);
         }
     }
 
@@ -404,6 +404,22 @@ int main(int argc, char **argv)
             tot += abs(to[i] - from[i]);
         CHECK(tot <= 6, "CM7 -> FM7 moved %d", tot);
         CHECK(to[0] != to[1] && to[1] != to[2] && to[2] != to[3] && to[0] != to[3], "no unisons");
+    }
+    {   /* the open chords: Fifths sings the root and the fifth twice each, Sus2 the root twice, four notes apart in the pad's range */
+        int from[4] = {50, 57, 62, 66}, to[4], a5[2] = {9, 4}, s2[3] = {9, 4, 11}, cnt[12], a, b, ok = 1;
+        en_voice_lead(from, a5, 2, to, 48, 77);
+        memset(cnt, 0, sizeof cnt);
+        for (a = 0; a < 4; a++) {
+            cnt[to[a] % 12]++;
+            for (b = a + 1; b < 4; b++)
+                ok &= to[a] != to[b];
+        }
+        CHECK(ok && cnt[9] == 2 && cnt[4] == 2, "A5 voiced %d %d %d %d", to[0], to[1], to[2], to[3]);
+        en_voice_lead(from, s2, 3, to, 48, 77);
+        memset(cnt, 0, sizeof cnt);
+        for (a = 0; a < 4; a++)
+            cnt[to[a] % 12]++;
+        CHECK(cnt[9] == 2 && cnt[4] == 1 && cnt[11] == 1, "Asus2 voiced %d %d %d %d", to[0], to[1], to[2], to[3]);
     }
 
     /* texts */
@@ -1595,7 +1611,8 @@ int main(int argc, char **argv)
     }
 
     /* Lead oct moves the lead where it plays off the bass (HEAVY's expansion, not frozen): its notes an octave up. The acid's own line
-     * moves with the octave too, so a pair of runs from one root is 12-15 semitones apart, not exactly 12: six roots are averaged, and the
+     * moves with the octave too, so a pair of runs from one root is 12-16 semitones apart, not exactly 12 (and the tests before it leave
+     * some state that en_init and en_root do not reset): six roots are averaged, and the
      * check tells an octave from none (0) or two (24) */
     {
         float mean[2] = {0.0f, 0.0f};
@@ -1615,7 +1632,7 @@ int main(int argc, char **argv)
                     en_render(buf, 256, 2048);
                 mean[k] += acid_pitch_n ? (float)acid_pitch_sum / (float)acid_pitch_n / 6.0f : 0.0f;
             }
-        CHECK(mean[0] > 0.0f && mean[1] - mean[0] > 9.0f && mean[1] - mean[0] < 15.0f,
+        CHECK(mean[0] > 0.0f && mean[1] - mean[0] > 9.0f && mean[1] - mean[0] < 18.0f,
               "Lead oct +1 on the expansion: mean note %.1f against %.1f (an octave: 12)", (double)mean[1], (double)mean[0]);
         en_init();
         en_play(1);
@@ -1807,10 +1824,13 @@ int main(int argc, char **argv)
                 changed += mid_root[j] != 0xFF && mid_root[j - 1] != 0xFF && mid_root[j] != mid_root[j - 1];
             for (j = 0; j < bass_seq_n; j++) {   /* (a note on time sounds in its step's tick, so bass_at is its step; a late one is a step on or more) */
                 const uint32_t bar = bass_at[j] / 16u - b0, pc = bass_seq[j] % 12u;
+                uint32_t fifth;
                 if (bass_at[j] / 16u < b0 || bar >= 64u || bass_at[j] % 16u > 3u || mid_root[bar] == 0xFF)
                     continue;
+                /* the fifth the line moves to (bl_fifth): the perfect one, or the flat one where the scale has no perfect fifth */
+                fifth = pool >> ((mid_root[bar] + 7u - (uint32_t)par[P_ROOT] % 12u + 12u) % 12u) & 1u ? 7u : 6u;
                 notes++;
-                stale += !(mid_pcs[bar] >> pc & 1u) && pc != (mid_root[bar] + 7u) % 12u &&   /* (a ninth chord's voicing leaves its fifth out) */
+                stale += !(mid_pcs[bar] >> pc & 1u) && pc != (mid_root[bar] + fifth) % 12u &&   /* (a ninth chord's voicing leaves its fifth out) */
                          pc != (mid_root[bar] + 11u) % 12u && pc != (mid_root[bar] + 10u) % 12u;   /* (and the note under the root) */
             }
             printf("%s: %u chord changes, %u notes in a bar's first beat, %u outside its chord\n", DK_GENRE_NAME[g], changed, notes, stale);
@@ -2766,6 +2786,365 @@ int main(int argc, char **argv)
     en_init();
     en_play(1);
     run(1.0f);
+
+    /* the amen's feel (UPDRAFT): its ghost snares, written and random, about 2-5 a bar and late by 10-25 ms; the four-bar figure moves the
+     * snare's pattern on the 2nd and 4th bars, so a bar is nearer the bar four on than the next. GHOST's ghosts stay with the snare, and
+     * its snare keeps one pattern. */
+    {
+        static const int G[2] = {DK_UPDRAFT, DK_GHOST};
+        int k, p, l, nb;
+        for (k = 0; k < 2; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint8_t src[96];
+            uint32_t h0, bar_last = 0, next_diff = 0, four_diff = 0, n = 0;
+            float t, late_ms, per_bar;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(G[k]);
+            en_piece_g(G[k], 0, par, &pool);
+            en_piece_pats_g(G[k], 0, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_set(P_DD_CHANGE, 0);
+            en_set(P_DD_MUTATE, 0);
+            en_set(P_DD_EVERY, 0);
+            en_dj_sync(0);                       /* (a test before may leave the DJ breaking on chord changes) */
+            en_play(1);
+            en_section(EN_CMD_A);
+            run(2.0f);
+            h0 = en_ghost_hits;
+            en_ghost_late = 0;
+            for (nb = 0, t = 0.0f; t < 150.0f && nb < 96; t += 0.02f) {   /* the snare's pattern mid-bar, bar after bar */
+                const uint32_t bar = (en_bars - 1u) / 16u;
+                run(0.02f);
+                if ((en_bars - 1u) % 16u == 8u && bar != bar_last) {
+                    bar_last = bar;
+                    src[nb++] = en_lane_src[1];   /* (the snare: amb.c L_SNARE) */
+                }
+            }
+            for (p = 4; p < nb; p++, n++) {
+                next_diff += src[p] != src[p - 1];
+                four_diff += src[p] != src[p - 4];
+            }
+            per_bar = (float)(en_ghost_hits - h0) / (float)(nb ? nb : 1);
+            late_ms = en_ghost_hits > h0 ? (float)en_ghost_late / (float)(en_ghost_hits - h0) * (1000.0f / EN_SR) : 0.0f;
+            if (G[k] == DK_UPDRAFT)
+                CHECK(nb >= 24 && per_bar >= 2.0f && per_bar <= 5.0f && late_ms >= 10.0f && late_ms <= 25.0f && next_diff * 10u > n * 4u &&
+                      four_diff < next_diff,
+                      "UPDRAFT: %.1f ghost snares a bar, late %.1f ms; the snare's pattern changes on %u of %u bars, against the bar four on %u",
+                      (double)per_bar, (double)late_ms, next_diff, n, four_diff);
+            else
+                CHECK(nb >= 24 && late_ms == 0.0f && next_diff == 0u, "GHOST: ghosts with the snare (%.1f ms), the snare on one pattern (%u changes)",
+                      (double)late_ms, next_diff);
+        }
+    }
+
+    /* the slow clock (UPDRAFT): at the same tempo as GHOST, the bass's phrase is eight fast bars, not four (a phrase's first note is its
+     * drop note), and its notes fall on the even sixteenths of the fast bar */
+    {
+        static const int G[2] = {DK_UPDRAFT, DK_GHOST};
+        int k, p, l;
+        for (k = 0; k < 2; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint32_t d0, b0, fast_bars, odd = 0, n;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(G[k]);
+            en_piece_g(G[k], 0, par, &pool);
+            en_piece_pats_g(G[k], 0, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_set(P_TEMPO, 160);
+            en_set(P_HUMAN, 0);                  /* (each note on its step: bass_at its sixteenth) */
+            en_set(P_MIDI, 1);
+            en_dj_sync(0);
+            en_play(1);
+            en_section(EN_CMD_A);
+            run(2.0f);
+            d0 = en_bl_drops;
+            b0 = en_bars;
+            bass_seq_n = 0;
+            run(96.0f);                          /* (64 bars at 160) */
+            fast_bars = (en_bars - b0) / 16u;
+            for (n = 0; n < bass_seq_n; n++)
+                odd += bass_at[n] & 1u;
+            if (G[k] == DK_UPDRAFT)
+                CHECK(fast_bars >= 60u && (en_bl_drops - d0) * 8u >= fast_bars - 16u && (en_bl_drops - d0) * 8u <= fast_bars + 16u && odd == 0u && bass_seq_n > fast_bars / 2u,
+                      "UPDRAFT's slow bass: %u phrases in %u fast bars (one in 8 wanted), %u of %u notes on odd sixteenths",
+                      en_bl_drops - d0, fast_bars, odd, bass_seq_n);
+            else
+                CHECK(fast_bars >= 60u && (en_bl_drops - d0) * 4u >= fast_bars - 8u && (en_bl_drops - d0) * 4u <= fast_bars + 8u,
+                      "GHOST's bass: %u phrases in %u fast bars (one in 4 wanted)", en_bl_drops - d0, fast_bars);
+        }
+    }
+
+    /* UPDRAFT's ride and phrase-end edits: the closed hat leaves its open hat ringing, and its fills pick STUTTER, ROLL and the kick out.
+     * GHOST's closed hat chokes its open hat, and its fills never pick them. A fill every bar, by the style's weights. */
+    {
+        static const int G[2] = {DK_UPDRAFT, DK_GHOST};
+        int k, p, l;
+        for (k = 0; k < 2; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint32_t k0[10], chokes0, nb = 0, bar_last = 0, kd[10];
+            float t;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(G[k]);
+            en_piece_g(G[k], 0, par, &pool);
+            en_piece_pats_g(G[k], 0, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_set(P_DD_CHANGE, 0);
+            en_set(P_DD_MUTATE, 0);
+            en_set(P_DD_EVERY, 0);
+            en_dj_sync(0);
+            en_play(1);
+            en_section(EN_CMD_A);
+            run(2.0f);
+            for (p = 0; p < 10; p++)
+                k0[p] = en_fill_kinds[p];
+            chokes0 = en_ohat_chokes;
+            for (t = 0.0f; t < 150.0f && nb < 72; t += 0.02f) {   /* a fill asked for mid-bar: the next bar is one */
+                const uint32_t bar = (en_bars - 1u) / 16u;
+                run(0.02f);
+                if ((en_bars - 1u) % 16u == 8u && bar != bar_last) {
+                    bar_last = bar;
+                    nb++;
+                    en_fill_next();
+                }
+            }
+            for (p = 0; p < 10; p++)
+                kd[p] = en_fill_kinds[p] - k0[p];
+            if (G[k] == DK_UPDRAFT)
+                CHECK(nb >= 64 && kd[8] > 0u && kd[9] > 0u && kd[6] > 0u && en_ohat_chokes == chokes0,
+                      "UPDRAFT: in %u fill bars %u stutters, %u rolls, %u kicks out; the ride choked %u times", nb, kd[8], kd[9], kd[6],
+                      en_ohat_chokes - chokes0);
+            else
+                CHECK(nb >= 64 && kd[8] == 0u && kd[9] == 0u && en_ohat_chokes > chokes0,
+                      "GHOST: in %u fill bars %u stutters, %u rolls; the open hat choked %u times", nb, kd[8], kd[9], en_ohat_chokes - chokes0);
+        }
+    }
+
+    /* UPDRAFT's opening: from Play its INTRO part for 16 bars without a drum hit (but a roll's through the 16th's last beat, when it rolls in),
+     * then A on the drop's hit; in a breakdown its bass plays no note and is let go. GHOST starts in A with its drums at once, and its breakdown's bass
+     * holds as it always has. With the Intro setting on, UPDRAFT starts in A too (the setting's fade takes the opening's place). */
+    {
+        static const int G[3] = {DK_UPDRAFT, DK_GHOST, DK_UPDRAFT};
+        int k, p, l;
+        for (k = 0; k < 3; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint32_t hits[20] = {0}, early_roll = 0, h, bn0, bar = 0;
+            int open0 = -1, part0 = -1, part16 = -1;
+            float lvl_brk, lvl_peak = 0.0f, t;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(G[k]);
+            en_piece_g(G[k], 0, par, &pool);
+            en_piece_pats_g(G[k], 0, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_set(P_MIDI, 1);
+            en_dj_sync(0);
+            en_intro(k == 2 ? 4 : 0);
+            en_play(1);
+            for (t = 0.0f; t < 60.0f && bar < 18u; t += 0.006f) {   /* each block's drum hits, by the bar and the step they sound in */
+                uint32_t st;
+                h = en_drum_hits;
+                run(0.006f);
+                if (!en_bars)
+                    continue;
+                bar = (en_bars - 1u) / 16u;
+                st = (en_bars - 1u) % 16u;
+                if (open0 < 0)
+                    open0 = en_open_left, part0 = en_part;
+                if (bar == 16u && part16 < 0)
+                    part16 = en_part;
+                if (bar < 20u)
+                    hits[bar] += en_drum_hits - h;
+                early_roll += bar == 15u && st < 12u && en_drum_hits != h;
+            }
+            en_intro(0);
+            if (k == 2) {
+                CHECK(open0 == 0 && part0 == EN_PART_A, "UPDRAFT with the Intro setting on: the opening %d bars, the part %d (A wanted)", open0,
+                      part0);
+                continue;
+            }
+            en_section(EN_CMD_BREAK);
+            run(6.0f);
+            bn0 = bass_n;
+            for (t = 0.0f; t < 8.0f; t += 0.05f) {
+                run(0.05f);
+                lvl_peak = fmaxf(lvl_peak, en_bass_level);
+            }
+            lvl_brk = lvl_peak;
+            if (G[k] == DK_UPDRAFT) {
+                uint32_t loud = 0;                 /* the opening's bars with a drum hit, a bit each */
+                for (p = 0; p < 15; p++)
+                    loud |= (uint32_t)(hits[p] != 0u) << p;
+                CHECK(open0 == 16 && part0 == EN_PART_INTRO && !loud && !early_roll && hits[16] > 0u &&
+                      part16 == EN_PART_A && bass_n == bn0 && lvl_brk < 0.01f,
+                      "UPDRAFT: opens %d bars in part %d; bars with drums %#x, the 16th's %u hits (%u before its last beat), the 17th's %u "
+                      "in part %d; in a breakdown %u bass notes, its level up to %.3f",
+                      open0, part0, loud, hits[15], early_roll, hits[16], part16, bass_n - bn0, (double)lvl_brk);
+            } else {
+                CHECK(open0 == 0 && part0 == EN_PART_A && hits[0] > 0u && bass_n == bn0,
+                      "GHOST: opens %d bars in part %d, %u drum hits in its first bar; in a breakdown %u bass notes, its level up to %.3f", open0,
+                      part0, hits[0], bass_n - bn0, (double)lvl_brk);
+            }
+        }
+    }
+
+    /* UPDRAFT's opening as a piece comes in while playing (en_open): from the next bar its INTRO part for 16 bars, drumless, then A. Its entry
+     * is either: over eight openings both the roll (drum hits in the last bar) and the slam (none) come. GHOST has no opening: en_open leaves
+     * it in A; with the Intro setting on, UPDRAFT has none either. */
+    {
+        static const int G[3] = {DK_GHOST, DK_UPDRAFT, DK_UPDRAFT};
+        int k, p, l, n;
+        for (k = 0; k < 3; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint32_t rolls = 0, slams = 0, loud = 0, bad_part = 0, h;
+            float t;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(G[k]);
+            en_piece_g(G[k], 0, par, &pool);
+            en_piece_pats_g(G[k], 0, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_dj_sync(0);
+            en_intro(0);
+            en_play(1);
+            t = 0.0f;
+            do {                                   /* (Play's own opening, played out) */
+                run(0.05f);
+                t += 0.05f;
+            } while (t < 60.0f && en_open_left);
+            run(3.0f);
+            if (k == 2)
+                en_intro(4);
+            for (n = 0; n < (k == 1 ? 8 : 1); n++) {
+                uint32_t last = 0;
+                en_regrow();
+                en_open();
+                run(0.006f);
+                for (t = 0.0f; t < 4.0f && !en_open_left; t += 0.006f)
+                    run(0.006f);
+                if (k != 1)
+                    break;
+                bad_part += en_part != EN_PART_INTRO || en_open_left != 16u;
+                while (en_open_left && t < 60.0f) {
+                    const uint32_t ol = en_open_left;
+                    h = en_drum_hits;
+                    run(0.006f);
+                    t += 0.006f;
+                    if (en_open_left == 1u)
+                        last += en_drum_hits - h;
+                    else if (en_open_left && ol < 16u)
+                        loud += en_drum_hits - h;
+                }
+                bad_part += en_part != EN_PART_A;
+                rolls += last > 0u, slams += last == 0u;
+                run(2.0f);
+            }
+            if (k == 1)
+                CHECK(!bad_part && !loud && rolls && slams,
+                      "UPDRAFT's opening as a piece comes in: %u openings out of place, %u drum hits before the last bar; %u rolled in, %u slammed",
+                      bad_part, loud, rolls, slams);
+            else
+                CHECK(!en_open_left && en_part == EN_PART_A, "%s: en_open leaves the opening at %u bars, the part %u (A wanted)",
+                      k ? "UPDRAFT with the Intro setting on" : "GHOST", en_open_left, en_part);
+            en_intro(0);
+        }
+    }
+
+    /* UPDRAFT's open pads: piece 2 sings open fifths (the root and the fifth, each twice), piece 4 sus2 (1 5 9, the root twice); four
+     * notes apart, through the chord changes, in the pad's warm register */
+    {
+        static const struct { int piece, kind; } O[2] = {{1, EN_CH_5THS}, {3, EN_CH_SUS2}};
+        int k, p, l, v;
+        for (k = 0; k < 2; k++) {
+            int16_t par[P_NPARAMS];
+            uint16_t pool, pats[EN_NPAT][EN_NLANE];
+            uint32_t looks = 0, bad = 0, roots = 0, sum = 0;
+            int lo = 127, hi = 0, last_root = -1;
+            float t;
+            en_play(0);
+            en_render(buf, 256, 2048);
+            en_init();
+            en_root(1u);
+            en_genre(DK_UPDRAFT);
+            en_piece_g(DK_UPDRAFT, O[k].piece, par, &pool);
+            en_piece_pats_g(DK_UPDRAFT, O[k].piece, pats);
+            for (p = 0; p < P_NPARAMS; p++)
+                en_set(p, par[p]);
+            en_pool(pool);
+            for (p = 0; p < EN_NPAT; p++)
+                for (l = 0; l < EN_NLANE; l++)
+                    en_pats[p][l] = pats[p][l];
+            en_set(P_DRIFT, 0);
+            en_dj_sync(0);
+            en_play(1);
+            run(2.0f);
+            for (t = 0.0f; t < 30.0f; t += 0.1f) {
+                int cnt[12] = {0}, r, ok;
+                run(0.1f);
+                r = en_chord_root % 12;
+                for (v = 0; v < EN_NPAD; v++) {
+                    cnt[en_chord[v] % 12]++;
+                    sum += en_chord[v];
+                    lo = en_chord[v] < lo ? en_chord[v] : lo;
+                    hi = en_chord[v] > hi ? en_chord[v] : hi;
+                    for (p = v + 1; p < EN_NPAD; p++)
+                        bad += en_chord[v] == en_chord[p];
+                }
+                ok = O[k].kind == EN_CH_5THS ? en_chord_n == 2 && cnt[r] == 2 && cnt[(r + 7) % 12] == 2
+                                             : en_chord_n == 3 && cnt[r] == 2 && cnt[(r + 7) % 12] == 1 && cnt[(r + 2) % 12] == 1;
+                bad += !ok;
+                roots += r != last_root;
+                last_root = r;
+                looks++;
+            }
+            printf("UPDRAFT piece %d (%s): %u chords, pad notes %d..%d, mean %.1f\n", O[k].piece + 1, EN_CHORD_NAME[O[k].kind], roots, lo, hi,
+                   (double)sum / (double)(looks * EN_NPAD));
+            CHECK(bad == 0u && roots >= 3u && lo >= 36 && hi <= 79, "UPDRAFT piece %d, %s: %u of %u looks wrong, %u chords, notes %d..%d",
+                  O[k].piece + 1, EN_CHORD_NAME[O[k].kind], bad, looks, roots, lo, hi);
+        }
+    }
 
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)

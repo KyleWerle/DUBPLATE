@@ -3,7 +3,7 @@ splash 3000
 seed 5
 reboot
 wait 5000
-spin K4 -2
+spin K4 -3
 wait 1500
 expect genre 6
 # a new style starts on its intro: SAVE steps on to A, the whole groove

@@ -18,10 +18,10 @@ W, H = 120, 65
 STYLES = [   # the firmware's order (presets/styles: index): the scene, the style's colour (STYLE_ACC in ui.c)
     ("heavy", (255, 59, 47)), ("minimal", (207, 232, 255)), ("ghost", (255, 154, 60)), ("footwork", (167, 123, 255)),
     ("battle-dancer", (255, 212, 0)), ("drill", (61, 123, 255)), ("atmos", (127, 224, 208)), ("grime", (57, 255, 106)),
-    ("daybreak", (255, 180, 150)), ("roots", (176, 200, 64)),
+    ("daybreak", (255, 180, 150)), ("roots", (176, 200, 64)), ("updraft", (90, 200, 255)),
 ]
 TINT = 0.2
-DAYLIGHT = {"daybreak"}   # the scenes in daylight: their own darkest colour kept (no black floor), the lights as drawn, half the tint
+DAYLIGHT = {"daybreak", "updraft"}   # the scenes in daylight: their own darkest colour kept (no black floor), the lights as drawn, half the tint
 
 
 def lum(c):

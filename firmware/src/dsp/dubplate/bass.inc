@@ -35,6 +35,9 @@ static float bm_ph0;                                /* the wobble's phase as the
 static void bm_step(int st)
 {
     const dk_bm_t *m = &BM[chord_genre];
+    uint32_t bar;
+    if (!lane_at(SL_WOBBLE, &st, &bar))
+        return;
     if (st == 0)
         bm_ph0 = drone_lfo.ph;
     if (bm_left && !--bm_left)
@@ -45,7 +48,6 @@ static void bm_step(int st)
         return;
     }
     if (st == 0) {
-        const uint32_t bar = bars - 1u;          /* (`bars` has moved on at the bar line) */
         const int end = (bar & 3u) == 3u, pct = end ? m->end : m->any;
         bm_bar(m, bar);
         bm_plan = (uint8_t)(!bm_left && sec == SEC_GROOVE && frand() * 100.0f < (float)pct ? (frand() < 0.5f ? 1 : 2) : 0);
@@ -108,12 +110,15 @@ static void sm_bar(const dk_sm_t *m, uint32_t bar)
 static void sm_step(int st)                     /* each sixteenth, before the bass plays it */
 {
     const dk_sm_t *m = &SM[chord_genre];
+    uint32_t bar;
+    if (!lane_at(SL_BASS, &st, &bar))
+        return;
     if (!m->nhome || !en_playing) {
         sm_arm = sm_pc = sm_lc = 0;
         return;
     }
     if (st == 0)
-        sm_bar(m, bars - 1u);
+        sm_bar(m, bar);
     if (!(st & 3)) {
         const uint8_t cell = m->beat[sm_row % DK_BM_NROW][st >> 2];
         const int mv = cell >> 4;
@@ -177,7 +182,7 @@ static int sm_level_at(const dk_sm_t *m, int cell, float age, float *db)   /* a 
 static void sm_update(uint32_t n)               /* once a chunk: the moves' targets for render_bass */
 {
     const dk_sm_t *m = &SM[chord_genre];
-    const float adv = (float)n / step_len;
+    const float adv = (float)n / lane_len(SL_BASS);
     float p = 0.0f, drop = 0.0f, db = 0.0f;
     if (sm_pc) {
         if (!sm_pitch_at(m, sm_pc, sm_pa, &p, &drop))
@@ -410,9 +415,9 @@ void en_bass_figs_set(uint16_t v)
     bl_fig = 0xFF;                              /* (the next bar plans afresh: a piece loaded opens on its own pair) */
 }
 int en_bass_pair(int k) { return bl_pair[k & 1]; }
-static void bl_plan(void)                       /* at a bar's start: the bank's figure for it and its change */
+static void bl_plan(uint32_t b)                  /* at a bar's start (b, the bass's bar just begun): the bank's figure for it and its change */
 {
-    const uint32_t b = bars - 1u, pos = b & 3u;   /* (bars counts the bar just begun) */
+    const uint32_t pos = b & 3u;
     const int g = chord_genre, ans = bl_count(g, DK_BL_SET, DK_BL_SET);
     const int set = part == EN_PART_B && ans ? DK_BL_SET : 0, nset = set ? ans : bl_count(g, 0, DK_BL_SET);
     const int fresh = bl_fig == 0xFF || part != bl_part, nturn = bl_count(g, DK_BL_NMAIN, DK_BL_NBANK - DK_BL_NMAIN);

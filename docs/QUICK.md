@@ -6,7 +6,7 @@
 
 <div class="cols">
 
-**What it is.** DUBPLATE turns the M-VAVE FM-1 into a dubstep groovebox. Ten styles of ten pieces each play by themselves: drums, sub and bass, lead, pluck, pads and percussion, with their own drops and breakdowns and their own scene on the screen. You steer: choose the style and piece, run the auto-DJ, FLIP the parts, throw effects, mute and solo, play along, save. A modification of DARK-1 by Polystellarflow. GPL-3.0-only, no warranty.
+**What it is.** DUBPLATE turns the M-VAVE FM-1 into a bass music groovebox. Eleven styles of ten pieces each play by themselves: drums, sub and bass, lead, pluck, pads and percussion, with their own drops and breakdowns and their own scene on the screen. You steer: choose the style and piece, run the auto-DJ, FLIP the parts, throw effects, mute and solo, play along, save. A modification of DARK-1 by Polystellarflow. GPL-3.0-only, no warranty.
 
 ## Install
 
@@ -100,6 +100,7 @@ With Advanced on (hold **HOME**, knob 2), the buttons and **SELECT** also reach 
 | FOOTWORK | F | 3+3+2 kicks and claps, stuttering pitched perc, a deep held sub, low dark pads. | 158‑162 |
 | BATTLE | B | Kick on 1, 6, 10 and 14, a hard clap on 4, a screaming acid line, a wobbling bass, dry. | 158‑162 |
 | ATMOS | A | Long pads in a wide reverb, a held sub, glass and bells far off, no drums. | 130‑140 |
+| UPDRAFT | U | The amen rebuilt, late ghost snares, open pads held long, bells far back. | 155‑174 |
 | DAYBREAK | Y | Bright major pads in the low mids, a soft house kick, swung hats, a small moving sub. | 120‑130 |
 
 <div class="cols">
@@ -313,17 +314,16 @@ From SETTINGS, **SELECT** right: USB & MIDI, CHANGE, KEYS, FLEX. Left: AUTO DJ, 
 
 **Remote.** With the music stopped, **SEL** + **GLO** on the FM-1: its panel plays the emulator over USB MIDI (Connect MIDI in the emulator first). **SEL** + **GLO** again to come back, stopped. Any other MIDI keyboard plays the emulator's keys; **MIDI learn** maps its other controls.
 
-**Your own DX7 voices** play on the pluck, after its built-in sounds. On the installer page: **Load DX7 voices**, choose `.syx` files, tick the voices, **Send the chosen voices**. A MIDI librarian's DX7 dump works too. The editor page (kylewerle.github.io/DUBPLATE/editor/) edits parameters and DX7 voices.
+**Your own DX7 voices** play on the pluck, after its built-in sounds. On the installer page: **Load DX7 voices**, choose `.syx` files, tick the voices, **Send the chosen voices**. The editor page (kylewerle.github.io/DUBPLATE/editor/) edits parameters and DX7 voices.
 
 **Backups.** Installer page, **Back up and restore your pieces**: **Save a backup** (pieces, settings, DX7 voices) and **Restore the chosen backup** (checked first, DUBPLATE backups only).
 
-**The load line** (hold **GLO**): `CPU nn` how hard the FM-1 works, `XR n` dropouts heard, `C2 nn` the second core's load, `C1` it stopped, `S1`/`S2` easing off to keep up. To report crackles: installer page, **Live status**, **Start**, play a minute, **Save CSV**. Or `tools/fm1log.py`.
+**The load line** (hold **GLO**): `CPU nn` how hard the FM-1 works, `XR n` dropouts heard, `C2 nn` the second core's load, `C1` it stopped, `S1`/`S2` easing off to keep up. To report crackles: installer page, **Live status**, **Start**, play a minute, **Save CSV**.
 
 ### Troubleshooting
 
 - **No sound:** MASTER; PLAY; the MIX fader at one end; a mute (hold GLO); a latched effect (`FX` in the header); a part's level at 0; ATMOS has no drums; Remote.
 - **Nothing after the boot card:** press **PLAY**.
-- **A turn of PRESETS or STYLE did nothing:** playing, it waits 2 s, then for the 2-bar line.
 - **`FLIP PLAY FIRST`:** FLIP works only while playing.
 - **The installer does not find the FM-1:** Chrome or Edge, a data cable, no DAW, allow SysEx. An old version offered: hard-refresh (Ctrl+F5).
 - **The buttons do not match their labels:** hold **OCT-** + **OCT+** while switching on for the hardware calibration.

@@ -17,11 +17,23 @@ static float step_hash(uint32_t bar, uint32_t step)
     return (float)(h >> 8) * (1.0f / 16777216.0f);
 }
 static int8_t var_alt = -1;                     /* this bar's sibling pattern for the kick, the hats and the perc (-1: the bar's own) */
+static uint8_t fig_on;                          /* this phrase plays the four-bar figure: A B A C, B and C the piece's siblings, every lane */
+static int fig_sibling(int nth)                 /* the figure's nth sibling (0: the 2nd bar's, 1: the 4th's), skipping the main pattern */
+{
+    static const uint8_t SIB[3] = {1, 2, 4};
+    int i;
+    for (i = 0; i < 3; i++)
+        if (SIB[i] != pat_now && nth-- == 0)
+            return SIB[i];
+    return SIB[0];
+}
 static void var_bar(void)                       /* at the bar line, once the bar's pattern is taken */
 {
     const dk_var_t *v = &VAR[chord_genre];
     const uint32_t ph = bars & 3u;              /* where in the four-bar phrase (`bars` is this bar's number until the bar block ends) */
     var_alt = -1;
+    if (ph == 0u)
+        fig_on = (uint8_t)(v->figure && frand() * 100.0f < (float)v->figure);   /* (a style without it draws no number) */
     if (sec != SEC_GROOVE || !en_playing || fill_hold || drop_hit)
         return;
     if (!fill_bar && frand() * 100.0f < (float)(ph == 3u ? v->fill_end : v->fill_any)) {
@@ -30,7 +42,10 @@ static void var_bar(void)                       /* at the bar line, once the bar
     }
     if (par[P_BLANK])                           /* (the composer off: the pattern as recorded) */
         return;
-    if ((ph == 1u || ph == 2u) && !fill_bar && frand() * 100.0f < (float)v->swap) {
+    if (fig_on) {
+        if ((ph & 1u) && !fill_bar)
+            var_alt = (int8_t)fig_sibling((int)(ph >> 1));
+    } else if ((ph == 1u || ph == 2u) && !fill_bar && frand() * 100.0f < (float)v->swap) {
         static const uint8_t SIB[3] = {1, 2, 4};
         int a = SIB[irand(3)];
         if (a == pat_now)
@@ -130,6 +145,8 @@ static void section_cmd(int c)                  /* the player's: on the bar */
         }
         if (drop_move == EN_DM_HALF)            /* half time: the drums at half speed for four bars */
             half_left = 4, half_n = 0;
+        if ((bars + slow_sh) & 1u)              /* a drop on a slow bar's second half starts a new slow bar (on the bar line, `bars` not yet counting the new bar) */
+            slow_sh ^= 1u;
         if (drop_move == EN_DM_NEWBASS && !ar_held(EN_TR_DRONE))   /* (a bass in hand keeps its sound) */
             newbass_take();
         riser_cut = 1;
@@ -164,6 +181,14 @@ static int32_t beat_late(void) { return (int32_t)((float)LATE[chord_genre].kick 
 /* The style's feel: how late (samples) lane l's hit lands. Each lane sits at its own fixed place against the beat, the same every hit and
  * every bar, so the drums repeat one feel (the swing and Humanize add theirs on top); the clap takes the snare's place, the open hat the
  * closed hat's. The kick adds kick_accent.loose_ms of its own, each hit a different amount, off the shared random numbers. */
+/* A ghost snare's lateness (samples): each its own amount, from 40 % of the style's ghost lateness up to all of it (a style without
+ * one draws no number) */
+static int32_t ghost_late(void)
+{
+    const float g = (float)LATE[chord_genre].ghost;
+    return g > 0.0f ? (int32_t)(g * (0.4f + 0.6f * frand()) * (0.001f * EN_SR)) : 0;
+}
+
 static int32_t lane_late(int l, int st)
 {
     const dk_late_t *lt = &LATE[chord_genre];

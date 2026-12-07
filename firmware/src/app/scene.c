@@ -449,8 +449,34 @@ static void scn_roots(const scn_clock_t *c)
     }
 }
 
+/* UPDRAFT's sea of cloud swaying under the balcony: each row of sky and cloud slides a cell or a few to and fro over 32 beats, the
+ * rows a little behind one another so the crests roll; far rows (near the horizon) move one cell, near rows three. Only sky and
+ * cloud cells move and only into sky and cloud, so the tower and the rail stay where they are drawn. */
+static void scn_updraft(const scn_clock_t *c)
+{
+    static const int HORIZON = 27;
+    static const uint16_t SKY_CLOUD = 1u << 4 | 1u << 6 | 1u << 8 | 1u << 11 | 1u << 13 | 1u << 14 | 1u << 15;   /* palette indices */
+    uint8_t row[SCN_W];
+    int x, y;
+    if (!c->playing)
+        return;
+    for (y = HORIZON; y < SCN_H; y++) {
+        const float near = (float)(y - HORIZON) / (float)(SCN_H - HORIZON);
+        const float w = fm_sinf(c->beat * (FM_TWO_PI / 32.0f) - (float)y * 0.15f) * (1.0f + near * 2.0f);
+        const int sh = (int)(w + (w < 0.0f ? -0.5f : 0.5f));
+        if (!sh)
+            continue;
+        scn_row(y, row);
+        for (x = 0; x < SCN_W; x++) {
+            const int k = x - sh < 0 ? 0 : x - sh >= SCN_W ? SCN_W - 1 : x - sh;
+            if ((SKY_CLOUD >> row[x] & 1u) && (SKY_CLOUD >> row[k] & 1u) && row[k] != row[x])
+                scn_put((float)x, (float)y, SCN_PAL[scn_g][row[k]]);
+        }
+    }
+}
+
 static void (*const SCN_ANIM[])(const scn_clock_t *) = {scn_heavy, scn_minimal, scn_ghost, scn_footwork, scn_battle, scn_drill, scn_atmos, scn_grime,
-                                                        scn_daybreak, scn_roots};
+                                                        scn_daybreak, scn_roots, scn_updraft};
 STYLE_ROWS(SCN_ANIM);
 STYLE_ROWS(SCN_PAL);
 STYLE_ROWS(SCN_LIGHTS);

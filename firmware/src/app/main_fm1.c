@@ -852,10 +852,13 @@ static void fm1_main(void)
         {
             int32_t a = fm1_adc_read(FM1_ADC_MASTER);
             if (a >= 0) {
-                uint32_t k10;
+                /* the gain's middle (q12 1024) sits at three quarters of the turn: the first three quarters are the quiet half,
+                 * the last quarter the loud half */
+                uint32_t k10, k;
                 knob += (a * 16 - knob) / 8;
                 k10 = (uint32_t)(knob / 16);
-                master_q12 = (k10 * k10) >> 8;           /* 0 .. ~4096 */
+                k = k10 < 768u ? k10 * 2u / 3u : 512u + (k10 - 768u) * 2u;
+                master_q12 = (k * k) >> 8;               /* 0 .. ~4096 */
             }
         }
         {   /* the battery divider, once a second, smoothed (the indicator's, and the telemetry's) */
