@@ -1,0 +1,98 @@
+# The player's hands in a mix. FLIP (F#5) brings the incoming piece's next wave on the next bar line, the earliest planned first
+# (the hats and perc: PS_TOP, group 0); six taps bring all six waves (the key with the bass), and a tap after them pools a FLIP as anywhere.
+seed 0
+wait 3000
+expect playing 1
+dj 0
+wait 200
+mix 2 0 16
+until mixing 2 8000
+expect mixn 0
+expect mixline0 4
+tapkey 25
+expect mixline0 1
+until mixn 1 4000
+wait 300
+expect mixover 1
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+expect mixline2 2
+expect mixline3 2
+expect mixline1 2
+until mixn 2 4000
+wait 300
+expect mixover 127
+expect fliptaps 0
+tapkey 25
+expect fliptaps 1
+until mixing 0 40000
+expect piece 2
+# REC during a mix: the take entering the bass (KEYS on BASS: JV_BASS 3) brings the bass and the key (groups 2 and 3) over at once,
+# and the take is the incoming piece's: it lands recorded (RECD_BASS 2), and the piece mixed out keeps none
+expect recd 0
+spin K3 3
+wait 100
+expect jamv 3
+mix 5 0 16
+until mixing 2 8000
+expect mixover 0
+tap REC
+wait 100
+expect mixover 12
+expect recd 2
+until mixn 2 8000
+tapkey w0
+wait 200
+tapkey w2
+wait 600
+tap REC
+until mixing 0 40000
+expect piece 5
+expect recd 2
+expect slotrecd2 0
+# a key held over the key moment rings at its old pitch and lets go of it: nothing is left held
+mix 2 0 16
+until mixing 2 8000
+key w4 down
+wait 200
+expect held >0
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+until mixn 2 4000
+wait 300
+expect mixover 127
+key w4 up
+wait 100
+expect held 0
+until mixing 0 40000
+expect piece 2
+# a cue during a mix retargets it. Before the first wave: the mix to piece 6 goes to piece 8 instead, on the same span
+mix 5 0 16
+until mixing 2 8000
+expect mixover 0
+turn PRESET 5
+until mixn 4 12000
+expect mixing 2
+expect mixbars 16
+until mixing 0 40000
+expect piece 7
+expect mixmatch 1
+# after the first piece's bass and key are over: they stay on it until the landing, which takes every group from the newest cue
+mix 3 0 16
+until mixing 2 8000
+until mixn 9 20000
+expect mixover >12
+turn PRESET -6
+wait 2500
+expect mixing 2
+expect mixn >9
+until mixing 0 40000
+expect piece 1
+expect mixmatch 1

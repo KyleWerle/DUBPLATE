@@ -22,6 +22,7 @@ static const uint8_t AR_CUT[3] = {0, 4, 16};
 static const uint8_t STEP_PLACE[16] = {0, 8, 4, 9, 2, 10, 6, 11, 1, 12, 5, 13, 3, 14, 7, 15};   /* each step's place, most important first */
 static uint8_t ar_stage[EN_NTRACK] = {AR_ALL, AR_ALL, AR_ALL, AR_ALL, AR_ALL, AR_ALL, AR_ALL, AR_ALL};
 static uint8_t ar_sit;                          /* the tracks CHANGE sat out (en_sitout) */
+static uint8_t ar_mix_in;                       /* a mix: the tracks the incoming piece plays now, which its part's out list leaves in (en_mix_in) */
 static uint8_t ar_snap = 1;                     /* the next bar puts every track in its place at once (Play, the drop) */
 static uint8_t ar_build_bars;                   /* the build's length, for its thinning */
 #define HAND_BARS 4                             /* a part stays in hand for a phrase after its last note */
@@ -42,6 +43,13 @@ static uint32_t ar_quiet(void)                  /* (a part in hand is the player
     for (t = 0; t < EN_NTRACK; t++)
         q |= (uint32_t)(!ar_in(t) && !ar_held(t)) << t;
     return q;
+}
+static void ar_drop(int t)                      /* the composer off and the player's line cleared: track t out now, not in hand (nothing of the composer's plays until the bar line) */
+{
+    ar_stage[t] = AR_OUT;
+    hand_at[t] = 0;
+    ar_hand &= (uint8_t)~(1u << t);
+    en_hand = ar_hand;
 }
 static void ar_played(int t, int lane)          /* a note from the keys: track t (and drum lane, or -1) in hand now */
 {
@@ -95,12 +103,12 @@ static void ar_bar(void)
 {
     uint32_t out = ar_sit, thin = 0, now_out = 0, now_in = 0;
     const uint32_t mine = ar_owned | (pr_n ? DK_T_PAD : 0u);   /* the tracks playing the player's line (the composer off) */
-    const int blank = par[P_BLANK] != 0;
+    const int blank = par[P_BLANK] != 0, mix = sty(PS_MIX);
     int t;
     ar_hand_bar();
     if (sec == SEC_GROOVE)
-        out |= PART[chord_genre][part].out;
-    else if (SECT[chord_genre].dub || (sec == SEC_BREAK && SECT[chord_genre].bass != DK_BD_HELD))
+        out |= PART[mix][part].out & ~(uint32_t)ar_mix_in;
+    else if (SECT[mix].dub || (sec == SEC_BREAK && SECT[mix].bass != DK_BD_HELD))
         out |= DK_T_BASS;                       /* a dub breakdown and its build, or a style's breakdown without its bass: the bass out, back on the drop */
     if (sec != SEC_BUILD)
         ar_build_bars = 0;

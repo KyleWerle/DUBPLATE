@@ -21,13 +21,16 @@ RANGE = {"u8": (0, 255), "i8": (-128, 127), "u16": (0, 65535), "i16": (-32768, 3
 
 
 # ------------------------------------------------------------------------------------------------ the names ---
-def c_names(array, path=DSP / "amb.c"):
-    """The strings of a C array of names, in order (const char *[const] ARRAY[...] = {...};)."""
-    text = path.read_text(encoding="utf-8")
-    m = re.search(r"\b" + array + r"\s*\[[^\]]*\]\s*=\s*\{(.*?)\};", text, re.S)
-    if not m:
-        raise PresetError(f"no name array {array} in {path.name}")
-    return re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))
+ENGINE_SOURCES = [DSP / "amb.c", *sorted((DSP / "engine").glob("*.inc")), *sorted((DSP / "dubplate").glob("*.inc"))]
+
+
+def c_names(array):
+    """The strings of a C array of names, in order (const char *[const] ARRAY[...] = {...};), from the engine's sources."""
+    for path in ENGINE_SOURCES:
+        m = re.search(r"\b" + array + r"\s*\[[^\]]*\]\s*=\s*\{(.*?)\};", path.read_text(encoding="utf-8"), re.S)
+        if m:
+            return re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))
+    raise PresetError(f"no name array {array} in the engine's sources")
 
 
 def roam_knobs():
@@ -63,7 +66,7 @@ LANES = ["kick", "snare", "clap", "hat", "open_hat", "perc"]                  # 
 PARTS = ["intro", "a", "b", "c", "outro"]
 BUILDS = ["sub_out", "sweep", "riser", "stutter", "strip", "call", "close"]   # EN_BM_* (DK_B_*)
 DROPS = ["slam", "dropout", "tapestop", "half", "bloom", "new_bass"]          # EN_DM_* (DK_D_*)
-SLOW_LANES = ["bass", "wobble", "pluck"]                                      # SL_* (amb.c lane_at)
+SLOW_LANES = ["bass", "wobble", "pluck"]                                      # SL_* (engine/sequencer.inc lane_at)
 STEP_MODS = ["soft_offhat", "accent_backbeat", "accent_one", "late_snare", "hat_roll", "ghost_hats", "flam_perc",
              "accent_offhat", "drill_hats", "stutter", "late_kick", "soft_snare", "accent_three",
              "written_ghosts"]   # DKM_*

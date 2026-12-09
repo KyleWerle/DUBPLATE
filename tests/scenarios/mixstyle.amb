@@ -1,0 +1,78 @@
+# A style mix. The composer on, STYLE turned while playing locks the style after its rest and mixes in its piece of the same number from
+# the next phrase line, over LENGTH's bars. Each part group plays in its own style as its wave comes over (the bass in the new style while
+# the style heard, the screen's, is still the old one); the landing makes the new style the one heard, its piece complete. A style turned during a mix retargets it, as a piece cued does.
+seed 0
+wait 3000
+expect playing 1
+dj 0
+wait 200
+expect genre 0
+expect piece 0
+expect view 0
+wait 100
+spin K4 1
+until mixing 1 8000
+expect genre 0
+expect partstyle2 0
+# FLIP six times: every wave over on the next bar, the style heard still the old one
+until mixing 2 20000
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+tapkey 25
+until mixover 127 4000
+wait 300
+expect mixing 2
+expect genre 0
+expect partstyle0 3
+expect partstyle2 3
+expect partstyle6 3
+until mixing 0 60000
+expect genre 3
+expect piece 0
+expect mixmatch 1
+expect partstyle0 3
+expect partstyle1 3
+expect partstyle2 3
+expect partstyle4 3
+expect partstyle6 3
+# turning STYLE back while playing mixes back the same way
+spin K4 -1
+until mixing 1 8000
+until mixing 0 60000
+expect genre 0
+expect piece 0
+expect mixmatch 1
+expect partstyle2 0
+# a style turned during a piece mix retargets it: the mix goes on into FOOTWORK's piece of the number it was going to (HEAVY H01 to H05,
+# then F05), lands once, and nothing follows it
+until phrasebar 0 12000
+mix 4 0 16
+until mixing 2 8000
+spin K4 1
+wait 2500
+expect mixing 2
+expect genre 0
+until mixing 0 60000
+expect genre 3
+expect piece 4
+expect mixmatch 1
+expect partstyle0 3
+expect partstyle2 3
+expect partstyle6 3
+wait 6000
+expect mixing 0
+# turned back to the style playing during a style mix, the mix goes home into that style's piece
+spin K4 -1
+until mixing 2 20000
+expect genre 3
+spin K4 1
+wait 2500
+expect mixing 2
+until mixing 0 60000
+expect genre 3
+expect piece 4
+expect mixmatch 1
+expect partstyle2 3

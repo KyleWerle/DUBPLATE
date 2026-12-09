@@ -1,10 +1,21 @@
-# A style turned while the music plays is browsed first: it locks after 2 s of rest and comes in on the next 2-bar line at
+# The composer off, a style turned while the music plays is browsed first: it locks after 2 s of rest and comes in on the next 2-bar line at
 # least a bar later (an even bar from the play's start). Turned twice, the second style comes. Stopped, it
 # comes at once.
 seed 0
 wait 9000
 expect playing 1
 expect genre 0
+# the composer off (SETTINGS, HOME held): a style comes on its bar (with the composer on, a style mixes in: mixstyle)
+press HOME
+wait 900
+release HOME
+wait 100
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 600
+expect view 0
 spin K4 1
 wait 50
 expect genre 0

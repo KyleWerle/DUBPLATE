@@ -100,13 +100,14 @@ static int recs_form(const uint8_t *b, int n)
 }
 int project_locked(void) { return locked; }
 
-const char *piece_name(int i) { return en_piece_name_g(proj.genre, i); }
+static uint8_t slots_g;                      /* the style the slots hold: the style playing, but the incoming one through a style mix */
+const char *piece_name(int i) { return en_piece_name_g(slots_g, i); }
 
 static void recipe(int i, slot_t *s)
 {
-    en_piece_g(proj.genre, i, s->par, &s->pool);
-    en_piece_pats_g(proj.genre, i, s->pats);
-    en_piece_mods_g(proj.genre, i, s->mod);
+    en_piece_g(slots_g, i, s->par, &s->pool);
+    en_piece_pats_g(slots_g, i, s->pats);
+    en_piece_mods_g(slots_g, i, s->mod);
     memset(s->acl, 0, sizeof s->acl);
     memset(s->cml, 0, sizeof s->cml);
     memset(s->chl, 0xFF, sizeof s->chl);
@@ -133,31 +134,88 @@ static int pool_ok(uint32_t p)               /* the root and at least two more n
     return (p & 1u) && !(p >> 12) && n >= 3;
 }
 
-static void take(int i)                      /* piece i's slot into play (its patterns too), the globals kept */
+/* THE STYLE GROUPS OF A PIECE: each setting belongs to the group of parts it shapes (amb.h PS_*), so a mix can bring a piece in a
+ * group at a time. A setting that feeds one voice from another (the links) goes with the voice it moves. The player's own (the
+ * globals) belong to none: PG_PLAYER, applied only with a whole piece. */
+int project_par_group(int p)
+{
+    if (en_par_global(p))
+        return PG_PLAYER;
+    if (p >= P_LANE && p < P_LANE + 3 * EN_NLANE)
+        return EN_LANE_GROUP((p - P_LANE) / 3);
+    {
+        static const uint8_t PER_LANE[] = {P_COND, P_PROB, P_LLEN, P_DENS, P_LSRC};   /* a setting a lane, P_x + lane */
+        unsigned k;
+        for (k = 0; k < sizeof PER_LANE; k++)
+            if (p >= PER_LANE[k] && p < PER_LANE[k] + EN_NLANE)
+                return EN_LANE_GROUP(p - PER_LANE[k]);
+    }
+    switch (p) {
+    case P_PAD: case P_BRIGHT: case P_PADTONE: case P_DETUNE: case P_PE_ATK: case P_PE_HOLD: case P_PE_REL: case P_PE_REST:
+    case P_PL_RATE: case P_PL_DEPTH: case P_PL_SHAPE: case P_PL_DEST: case P_PAD_OCT: case P_VOICING: case P_PL_CHO: case P_PAD_COMP:
+    case P_PAN: case P_SEND: case P_LK_SNARE:
+        return PS_PAD;
+    case P_DRIFT: case P_CHORD: case P_CH_LOOP: case P_ROOT: case P_MODE: case P_OCT:
+        return PS_HARM;
+    case P_BASS: case P_BASSOCT: case P_DR_CUT: case P_DR_RES: case P_DE_TRIG: case P_DE_ATK: case P_DE_DEC: case P_DE_AMT:
+    case P_DL_RATE: case P_DL_DEPTH: case P_DL_SHAPE: case P_DL_DEST: case P_DR_INST: case P_BL_MODE: case P_BL_LEN: case P_BL_MOVE:
+    case P_BL_GLIDE: case P_PAN1: case P_SEND1: case P_LK_KICK:
+        return PS_BASS;
+    case P_ACID: case P_AC_CUT: case P_AC_RES: case P_AC_ENV: case P_AC_DEC: case P_AC_ACC: case P_AC_SLIDE: case P_AC_WAVE:
+    case P_AC_DENS: case P_AC_LEN: case P_AC_RANGE: case P_AC_MUT: case P_AC_OCT: case P_AC_EVERY: case P_AC_RESP: case P_AC_CHG:
+    case P_AC_LOCK: case P_AC_CHANCE: case P_PAN2: case P_SEND2: case P_LK_HAT: case P_LK_PERC:
+        return PS_LEAD;
+    case P_CM_LVL: case P_CM_SND: case P_CM_DENS: case P_CM_OCT: case P_CM_DEC: case P_CM_STYLE: case P_CM_RATE: case P_CM_RANGE:
+    case P_CM_VU: case P_CM_LOOP: case P_CM_LEAP: case P_CM_MOTIF: case P_CM_LOCK: case P_PAN3: case P_SEND3:
+        return PS_PLUCK;
+    case P_PULSE: case P_DRIVE: case P_GHOST: case P_ACCENT: case P_HUMAN: case P_KIT_KICK: case P_KIT_SNARE: case P_PATTERN:
+    case P_CHAIN: case P_SLICE: case P_TIME: case P_DD_CHANGE: case P_DD_EVERY: case P_DD_POOL: case P_DD_MUTATE: case P_PAN4: case P_SEND4:
+        return PS_BEAT;
+    case P_KIT_HAT: case P_KIT_PERC: case P_DR_GEN:
+        return PS_TOP;
+    default:                                 /* the piece's mix and arrangement: tempo, CHANGE, motion, swing, the vinyl, the echo and the
+                                              * reverb, the master bus, the links' switch (and the free slots) */
+        return PS_MIX;
+    }
+}
+
+static void take_groups(int i, unsigned groups)   /* piece i's style groups (a bit each, PS_*) from its slot into play, the player's kept */
 {
     const slot_t *s = &proj.slot[i];
+    const unsigned recd = (groups >> PS_BEAT & 1u ? RECD_DRUMS : 0u) | (groups >> PS_BASS & 1u ? RECD_BASS : 0u) |
+                          (groups >> PS_HARM & 1u ? RECD_CHORDS : 0u);
     int p, l;
     for (p = 0; p < P_NPARAMS; p++)
-        if (!en_par_sticky(p))
+        if (!en_par_sticky(p) && (groups >> project_par_group(p) & 1u))
             proj.par[p] = s->par[p];
-    proj.pool = s->pool;
-    for (p = 0; p < EN_NPAT; p++)
-        for (l = 0; l < EN_NLANE; l++)
-            en_pats[p][l] = s->pats[p][l];
     for (l = 0; l < EN_NLANE; l++)
-        for (p = 0; p < 16; p++)
-            en_mod[l][p] = s->mod[l][p];
-    memcpy(proj.acl, s->acl, sizeof proj.acl);
-    memcpy(proj.cml, s->cml, sizeof proj.cml);
-    memcpy(proj.chl, s->chl, sizeof proj.chl);
-    memcpy(proj.cmt, s->cmt, sizeof proj.cmt);
-    memcpy(proj.bll, s->bll, sizeof proj.bll);
-    proj.kept = s->kept;
-    proj.recd = s->recd;
-    proj.bft = s->bft;
-    proj.blf = s->blf;
-    proj.sub_flat = s->sub_flat;
+        if (groups >> EN_LANE_GROUP(l) & 1u) {
+            for (p = 0; p < EN_NPAT; p++)
+                en_pats[p][l] = s->pats[p][l];
+            for (p = 0; p < 16; p++)
+                en_mod[l][p] = s->mod[l][p];
+        }
+    if (groups >> PS_HARM & 1u) {
+        proj.pool = s->pool;
+        memcpy(proj.chl, s->chl, sizeof proj.chl);
+    }
+    if (groups >> PS_LEAD & 1u)
+        memcpy(proj.acl, s->acl, sizeof proj.acl);
+    if (groups >> PS_PLUCK & 1u) {
+        memcpy(proj.cml, s->cml, sizeof proj.cml);
+        memcpy(proj.cmt, s->cmt, sizeof proj.cmt);
+    }
+    if (groups >> PS_BASS & 1u) {
+        memcpy(proj.bll, s->bll, sizeof proj.bll);
+        proj.bft = s->bft;
+        proj.blf = s->blf;
+        proj.sub_flat = s->sub_flat;
+    }
+    if (groups >> PS_BEAT & 1u)
+        proj.kept = s->kept;
+    proj.recd = (uint8_t)((proj.recd & ~recd) | (s->recd & recd));
 }
+static void take(int i) { take_groups(i, PG_PIECE); }   /* piece i's slot into play (its patterns too), the globals kept */
 
 /* A bass sound other than home, kept with the piece: the level moves by the dB the engine plays it at (bass_vol is the level squared:
  * 40 dB a decade), so the piece sounds as it was heard, and the sound is home. A level the range cannot hold stops at its end. */
@@ -317,10 +375,11 @@ static void image_header(int g)
     wr16(image + 10, IMG_REC);
 }
 
-/* style g's pieces (proj.genre is g): each its recipe, or as saved */
+/* style g's pieces into the slots: each its recipe, or as saved */
 static void image_load(int g)
 {
     int i, n;
+    slots_g = (uint8_t)g;
     saved = 0;
     locked = 0;
     for (i = 0; i < NPIECES; i++)
@@ -460,24 +519,33 @@ void project_start(uint32_t seed)
         en_seed(seed ^ seed >> 16);
 }
 
-void project_apply(void)
+void project_apply_groups(unsigned groups) { project_apply_groups_g(groups, proj.genre); }
+
+void project_apply_groups_g(unsigned groups, int g)   /* the style groups' values (a bit each, PS_*; PG_PLAYER the player's own) to the engine, in
+                                                       * one order, the groups played in style g */
 {
     int i;
-    en_genre(proj.genre);                    /* (the style's ways in the engine: at power-up too, which may return to any style) */
+    for (i = 0; i < PS_N; i++)
+        if (groups >> i & 1u)
+            en_part_style(i, g);             /* (the style's ways in the engine: at power-up too, which may return to any style) */
     for (i = 0; i < P_NPARAMS; i++)
-        en_set(i, proj.par[i]);
-    en_pool(proj.pool);
-    en_bass_filter(proj.bft);
-    en_sub_depth(100 - proj.sub_flat);
-    en_bass_figs_set(proj.blf);
-    {   /* the acid line stored with the piece, frozen or not (never an empty one: that is a line never stored); the regrow after keeps it */
+        if (groups >> project_par_group(i) & 1u)
+            en_set(i, proj.par[i]);
+    if (groups >> PS_HARM & 1u)
+        en_pool(proj.pool);
+    if (groups >> PS_BASS & 1u) {
+        en_bass_filter(proj.bft);
+        en_sub_depth(100 - proj.sub_flat);
+        en_bass_figs_set(proj.blf);
+    }
+    if (groups >> PS_LEAD & 1u) {   /* the acid line stored with the piece, frozen or not (never an empty one: that is a line never stored); the regrow after keeps it */
         int k, any = 0;
         for (k = 0; k < 18; k++)
             any |= proj.acl[k];
         if (any)
             en_acid_unpack(proj.acl);
     }
-    {                                        /* the pluck line, likewise (frozen, it stays; free, it goes on from there) */
+    if (groups >> PS_PLUCK & 1u) {           /* the pluck line, likewise (frozen, it stays; free, it goes on from there) */
         int k, any = 0;
         for (k = 0; k < 12; k++)
             any |= proj.cml[k];
@@ -488,24 +556,45 @@ void project_apply(void)
         if (any)
             en_pluck_unpack_tail(proj.cmt);
     }
-    en_chords_seed(proj.chl);                /* the chords stored with it (none: the walk starts at home) */
-    en_prog(proj.recd & RECD_CHORDS ? proj.chl : 0);   /* or the player's progression, a chord a bar */
-    {
+    if (groups >> PS_HARM & 1u) {
+        en_chords_seed(proj.chl);            /* the chords stored with it (none: the walk starts at home) */
+        en_prog(proj.recd & RECD_CHORDS ? proj.chl : 0);   /* or the player's progression, a chord a bar */
+    }
+    if (groups >> PS_BASS & 1u) {
         const uint32_t ties = rd16(proj.bll + EN_BL_STEPS);
         int s;
         for (s = 0; s < EN_BL_STEPS; s++)
             en_bass_line(s, proj.bll[s], (int)(ties >> s & 1u));
         en_bass_line_on(proj.recd & RECD_BASS);
+        bass_home = (uint8_t)proj.par[P_DR_INST];
+        en_bass_home();
     }
-    bass_home = (uint8_t)proj.par[P_DR_INST];
-    en_bass_home();
 }
+void project_apply(void) { project_apply_groups(PG_PIECE); }
+
+void project_keep(void) { keep(); }
+void project_take_groups(int i, unsigned groups) { take_groups(i, groups); }
+void project_land(int i) { proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES); }
 
 void project_piece(int i)
 {
     keep();
     proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES);
     take(proj.piece);
+}
+
+/* A style mix's start: the piece playing kept in its own style's bank (a piece saved and not yet written goes first), and the incoming
+ * style's bank into the slots. The style heard (proj.genre) and the piece playing stay until the mix lands. -1 as project_set_genre. */
+int project_load_style(int g)
+{
+    int r = 0;
+    keep();
+    if (pending && project_flush() != 0) {
+        pending = 0;
+        r = -1;
+    }
+    image_load(((g % EN_NGENRE) + EN_NGENRE) % EN_NGENRE);
+    return r;
 }
 
 /* the styles: each its own bank in flash (the pieces saved in it, the rest their recipes). A switch brings up the other bank with the

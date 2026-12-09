@@ -1,0 +1,49 @@
+# Two mix edges. Tempos more than 12 BPM apart: an OUTRO mix asked for goes through the breakdown and its build instead, the tempo holds
+# at the old piece's through the span and jumps to the new one on the drop. A hand cue while an auto-DJ mix waits for its phrase line: the
+# hand's mix replaces it (its piece, LENGTH's bars), and the auto-DJ's piece never comes.
+seed 0
+wait 3000
+dj 0
+wait 200
+expect djon 0
+# UPDRAFT's piece 4 (155 BPM) into its piece 8 (174 BPM): 19 apart
+pick 10 3
+wait 3000
+expect playing 1
+expect tempo 155
+until phrasebar 0 12000
+mix 7 0 16
+expect mixing 1
+until mixing 2 8000
+until sec 1 3000
+# the section line: the build next (SR_BUILD 5)
+expect nextkind 5
+expect playtempo 155
+until sec 2 40000
+expect mixing 2
+expect playtempo 155
+until mixing 0 20000
+expect piece 7
+expect tempo 174
+expect playtempo 174
+expect mixmatch 1
+until sec 0 3000
+expect phrasebar 0
+# the auto-DJ's mix into piece 5 over 8 bars waits for its line; a hand cue (PRESETS turned, piece 9 at 162: 12 apart, an OUTRO) locks and
+# takes its place over LENGTH's 16
+until phrasebar 0 12000
+mix 4 0 8
+expect mixing 1
+expect mixbars 8
+turn PRESET 1
+until mixbars 16 4000
+expect mixing 1
+until mixing 2 8000
+# LOCKED gave the header back to the mix; the section line counts the OUTRO down to the landing on A (SR_A 1)
+expect msgon 0
+until mixn 4 12000
+expect nextkind 1
+expect nextat 12
+until mixing 0 40000
+expect piece 8
+expect mixmatch 1

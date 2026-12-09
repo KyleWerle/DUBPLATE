@@ -47,7 +47,7 @@ static float kr_pick(kr_t r, uint32_t *s)
 static void kick_shape(void)
 {
     const kfam_t *f = &KFAM[KK->kfam < KF_N ? KK->kfam : 0];
-    uint32_t s = (uint32_t)(KK - KITS) * 2654435761u ^ (uint32_t)chord_genre * 40503u ^ (uint32_t)par[P_ROOT] * 9973u;
+    uint32_t s = (uint32_t)(KK - KITS) * 2654435761u ^ (uint32_t)sty(PS_BEAT) * 40503u ^ (uint32_t)par[P_ROOT] * 9973u;
     kp.f0 = kr_pick(f->f0, &s);
     kp.a = kr_pick(f->a, &s);
     kp.ta = kr_pick(f->ta, &s);
@@ -92,7 +92,7 @@ static int kick_role(float v, float sub)
         return KR_DOUBLE;
     if (v < 0.45f)
         return KR_GHOST;
-    const dk_kacc_t *a = &KACC[chord_genre];
+    const dk_kacc_t *a = &KACC[sty(PS_BEAT)];
     if (kick_drop || (a->arrive && kick_since > (float)EN_NSTEP * step_len))   /* the drop, or an arrival after a bar or more without a kick */
         return KR_PRESSURE;
     if (kick_st & 1u)
@@ -106,7 +106,7 @@ static int kick_role(float v, float sub)
 static void kick_fire(float vel)
 {
     const int bm = par[P_BL_MODE];
-    const int holds = bm == 0 || bm == 2 || chord_genre == DK_DRILL;   /* (DRILL's 808 carries the sub in any mode) */
+    const int holds = bm == 0 || bm == 2 || sty(PS_BEAT) == DK_DRILL;   /* (DRILL's 808 carries the sub in any mode) */
     const float sub = holds ? fm_clampf((float)par[P_BASS] * 0.01f, 0.0f, 1.0f) : 0.0f;   /* how much of the sub the bass holds */
     if (kp_stale)
         kick_shape();
@@ -192,7 +192,7 @@ static float sn_rand(void)
 
 static uint32_t snare_key(void)                 /* what the piece's snare and clap are picked from: the kit, the style, the root */
 {
-    return (uint32_t)(KS - KITS) | (uint32_t)chord_genre << 8 | (uint32_t)par[P_ROOT] << 12;
+    return (uint32_t)(KS - KITS) | (uint32_t)sty(PS_BEAT) << 8 | (uint32_t)par[P_ROOT] << 12;
 }
 
 static void snare_shape(uint32_t key)
@@ -246,10 +246,10 @@ static void snare_fire(float vel, float tf, float dec)
     if (key != sp_key)
         snare_shape(key);
     sn_grace = 0;
-    if (sec == SEC_BREAK && SECT[chord_genre].dub) {   /* a dub breakdown's snare: every one rings into the echo */
+    if (sec == SEC_BREAK && SECT[sty(PS_MIX)].dub) {   /* a dub breakdown's snare: every one rings into the echo */
         dk *= 1.5f;
         echo = 4.0f;
-    } else if (role == SR_BACKBONE && (SN_GESTURE_STYLES >> chord_genre & 1u) && ((bars - 1u) & 7u) == 7u && ((bars - 1u) >> 3) != sn_gest_phrase) {
+    } else if (role == SR_BACKBONE && (SN_GESTURE_STYLES >> sty(PS_BEAT) & 1u) && ((bars - 1u) & 7u) == 7u && ((bars - 1u) >> 3) != sn_gest_phrase) {
         sn_gest_phrase = (bars - 1u) >> 3;      /* the phrase's last bar: its first backbone may ring into the echo */
         if (sn_rand() < SN_GESTURE_CHANCE) {
             dk *= 1.5f;
@@ -366,8 +366,8 @@ static hatv_t hv[2];                            /* the closed hat, the open hat 
 /* The ride (drums.ride): a style may play the open-hat lane as a ride, the kit's own open hat unchoked and its tail stretched. */
 static const dk_ride_t RIDE[] = DK_RIDE_TABLE;
 STYLE_ROWS(RIDE);
-static float ride_tail(void) { return RIDE[chord_genre].tail ? (float)RIDE[chord_genre].tail * 0.01f : 1.0f; }
-static float ride_noise(void) { return RIDE[chord_genre].tail ? (float)RIDE[chord_genre].noise * 0.01f : 1.0f; }
+static float ride_tail(void) { const dk_ride_t *r = &RIDE[sty(PS_TOP)]; return r->tail ? (float)r->tail * 0.01f : 1.0f; }
+static float ride_noise(void) { const dk_ride_t *r = &RIDE[sty(PS_TOP)]; return r->tail ? (float)r->noise * 0.01f : 1.0f; }
 #ifdef EN_HOST
 uint32_t en_ohat_chokes;
 #endif

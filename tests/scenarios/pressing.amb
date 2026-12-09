@@ -14,7 +14,7 @@ expect playing 1
 expect piece 0
 expect presssession 1
 spin PRESET 1
-until piece 1 8000
+until piece 1 60000
 expect pressed 1
 expect presssession 0
 pressmark

@@ -132,6 +132,16 @@ static void cv_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
             cv_px[(uint32_t)y * cv_w + (uint32_t)i] = sc;
 }
 
+static void cv_recolor(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t from, uint16_t to)   /* in a rect, the pixels in from turned to (text over a fill) */
+{
+    const uint16_t sf = swap16(from), st = swap16(to);
+    int32_t i, j;
+    for (j = y + cv_oy; j < y + h + cv_oy; j++)
+        for (i = x; i < x + w; i++)
+            if ((uint32_t)i < cv_w && j >= cv_y0 && j < cv_y1 && cv_px[(uint32_t)j * cv_w + (uint32_t)i] == sf)
+                cv_px[(uint32_t)j * cv_w + (uint32_t)i] = st;
+}
+
 static void cv_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
 {
     int32_t dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;

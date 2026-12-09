@@ -7,7 +7,7 @@ reboot
 adv 1
 wait 500
 spin PRESET 1
-until piece 1 8000
+until piece 1 60000
 setpar 0 40
 wait 100
 expect par0 40

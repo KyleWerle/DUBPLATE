@@ -29,7 +29,7 @@ static int fig_sibling(int nth)                 /* the figure's nth sibling (0: 
 }
 static void var_bar(void)                       /* at the bar line, once the bar's pattern is taken */
 {
-    const dk_var_t *v = &VAR[chord_genre];
+    const dk_var_t *v = &VAR[sty(PS_MIX)];
     const uint32_t ph = bars & 3u;              /* where in the four-bar phrase (`bars` is this bar's number until the bar block ends) */
     var_alt = -1;
     if (ph == 0u)
@@ -56,7 +56,7 @@ static void var_bar(void)                       /* at the bar line, once the bar
 static int var_step(int l, int ls, int st, int hit, float *vel, int blank, uint16_t nb)   /* a lane's hit with the variation on it (the composer off:
                                                                                          * the recorded hits all kept, ghosts only next to them, nb) */
 {
-    const dk_var_t *v = &VAR[chord_genre];
+    const dk_var_t *v = &VAR[sty(PS_MIX)];
     if (sec != SEC_GROOVE || fill_hold || fill_bar || drop_hit)
         return hit;
     if (hit && blank)
@@ -77,7 +77,7 @@ static int var_step(int l, int ls, int st, int hit, float *vel, int blank, uint1
 static uint8_t intro_left;                      /* the intro has just ended: the next downbeat may be the arrival (DK_KICK_ACCENT_TABLE intro) */
 static void part_take(int p)                    /* a part of the groove: its tracks out (fx_control), its pattern from the next bar */
 {
-    const int pat = PART[chord_genre][p].pat;
+    const int pat = PART[sty(PS_MIX)][p].pat;
     intro_left = (uint8_t)(part == EN_PART_INTRO && p != EN_PART_INTRO);
     part = (uint8_t)p;
     en_part = part;
@@ -102,14 +102,16 @@ static int move_pick(unsigned mask, int last)    /* one of the moves in the mask
 }
 static void moves_pick(void)
 {
-    build_move = (uint8_t)move_pick(MOVES[chord_genre][0], build_move);
-    drop_move = (uint8_t)move_pick(MOVES[chord_genre][1], drop_move);
+    const int mix = sty(PS_MIX);
+    build_move = (uint8_t)move_pick(MOVES[mix][0], build_move);
+    drop_move = (uint8_t)move_pick(MOVES[mix][1], drop_move);
     en_build_move = build_move;
     en_drop_move = drop_move;
 }
 
 static void section_cmd(int c)                  /* the player's: on the bar */
 {
+    const int mix = sty(PS_MIX);
     if (c == EN_CMD_BREAK) {
         if (sec == SEC_GROOVE)
             moves_pick();
@@ -119,7 +121,7 @@ static void section_cmd(int c)                  /* the player's: on the bar */
             if (sec == SEC_GROOVE)
                 moves_pick();
             sec = SEC_BUILD;
-            sec_n = sec_bars = SECT[chord_genre].build;
+            sec_n = sec_bars = SECT[mix].build;
         }
     } else if (c >= EN_CMD_INTRO) {             /* a part: out of a breakdown or a build, by way of the drop */
         if (sec != SEC_GROOVE)
@@ -151,7 +153,7 @@ static void section_cmd(int c)                  /* the player's: on the bar */
             newbass_take();
         riser_cut = 1;
         drop_tonic = 0;
-        if (frand() * 100.0f < (float)VAR[chord_genre].drop_pat && !par[P_BLANK]) {   /* the groove after the drop: now and then another of the piece's main patterns */
+        if (frand() * 100.0f < (float)VAR[mix].drop_pat && !par[P_BLANK]) {   /* the groove after the drop: now and then another of the piece's main patterns */
             static const uint8_t MAIN_PAT[4] = {0, 1, 2, 4};
             int nb = MAIN_PAT[irand(4)];
             if (nb == pat_next)
@@ -176,7 +178,7 @@ static const dk_late_t LATE[] = DK_LATE_TABLE;
 STYLE_ROWS(LATE);
 
 /* The beat's lateness (samples): the style's kick lateness, which the bass, the lead, the pluck and the pad's stabs share. */
-static int32_t beat_late(void) { return (int32_t)((float)LATE[chord_genre].kick * (0.001f * EN_SR)); }
+static int32_t beat_late(void) { return (int32_t)((float)LATE[sty(PS_BEAT)].kick * (0.001f * EN_SR)); }
 
 /* The style's feel: how late (samples) lane l's hit lands. Each lane sits at its own fixed place against the beat, the same every hit and
  * every bar, so the drums repeat one feel (the swing and Humanize add theirs on top); the clap takes the snare's place, the open hat the
@@ -185,16 +187,17 @@ static int32_t beat_late(void) { return (int32_t)((float)LATE[chord_genre].kick 
  * one draws no number) */
 static int32_t ghost_late(void)
 {
-    const float g = (float)LATE[chord_genre].ghost;
+    const float g = (float)LATE[sty(PS_BEAT)].ghost;
     return g > 0.0f ? (int32_t)(g * (0.4f + 0.6f * frand()) * (0.001f * EN_SR)) : 0;
 }
 
 static int32_t lane_late(int l, int st)
 {
-    const dk_late_t *lt = &LATE[chord_genre];
+    const int beat = sty(PS_BEAT);
+    const dk_late_t *lt = &LATE[beat];
     const int key = l == L_CLAP ? L_SNARE : l == L_OHAT ? L_HAT : l;
     if (key == L_KICK)
-        return (int32_t)(((float)lt->kick + step_hash(bars, (uint32_t)st) * (float)KACC[chord_genre].loose) * (0.001f * EN_SR));
+        return (int32_t)(((float)lt->kick + step_hash(bars, (uint32_t)st) * (float)KACC[beat].loose) * (0.001f * EN_SR));
     return (int32_t)((float)(key == L_SNARE ? lt->snare : key == L_HAT ? lt->hat : key == L_PERC ? lt->perc : 0) * (0.001f * EN_SR));
 }
 
@@ -204,5 +207,5 @@ static float kick_place_vel(int st)
 {
     static const float PLACE[4] = {0.82f, 0.58f, 0.7f, 0.58f};   /* a beat, the "e", the "and", the "a" */
     const float v = st == 0 ? 1.0f : PLACE[st & 3];
-    return (bars - 1u) & 1u ? (float)KACC[chord_genre].pair / 100.0f * v : v;
+    return (bars - 1u) & 1u ? (float)KACC[sty(PS_BEAT)].pair / 100.0f * v : v;
 }

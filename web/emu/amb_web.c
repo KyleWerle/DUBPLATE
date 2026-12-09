@@ -113,6 +113,7 @@ WEBX void web_trk(int mute, int solo) { ui_trk_set(mute, solo); }   /* the track
 WEBX int web_par(int p) { return (unsigned)p < P_NPARAMS ? proj.par[p] : -32768; }
 WEBX int web_nparams(void) { return P_NPARAMS; }
 WEBX void web_set(int p, int v) { en_set(p, v); }   /* a parameter straight to the engine (the sound auditions: tests/dark/render_sounds.mjs) */
+WEBX void web_part_style(int group, int g) { en_part_style(group, g); }   /* one style group (PS_*) played by style g: a hybrid for the tests (render_wav.mjs --hybrid) */
 WEBX void web_fill(int kind) { en_fill_kind(kind); }   /* a fill on the next bar line (the fill auditions: tests/dark/render_fills.mjs) */
 WEBX void web_section(int cmd) { en_section(cmd); }   /* a breakdown, a build or the drop (EN_CMD_*) on the next bar (tests/dark/render_sections.mjs) */
 WEBX void web_bass_filter(int type) { en_bass_filter(type); }   /* the bass filter's type (EN_BF_*): the filter auditions (tests/dark/render_bassfilter.mjs) */

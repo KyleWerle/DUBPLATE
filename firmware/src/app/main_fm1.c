@@ -648,7 +648,7 @@ static void tel_service(void)
     }
 #endif
 #if EN_DIAG
-    if (extra == 2) {                               /* the third frame (F0 7D 50 5B): the diagnostic pieces (amb.c en_diag), us and counts; EN_DIAG=1 builds only */
+    if (extra == 2) {                               /* the third frame (F0 7D 50 5B): the diagnostic pieces (engine/render_mix.inc en_diag), us and counts; EN_DIAG=1 builds only */
         uint32_t w[36], i, o = 4;
         uint8_t f[4 + 36 * 5 + 2], b[36 * 4];
         _Static_assert(4 + (36 * 4 * 8 + 6) / 7 + 1 <= 4 + 36 * 5 + 2, "the frame fits its buffer");

@@ -1,0 +1,7 @@
+# Twenty minutes of a fresh unit's auto-DJ on PERFORM, the route logged each frame (tools/route_check.py)
+seed 3
+routelog build/route_dj.txt
+wait 3000
+expect playing 1
+tap HOME
+wait 1200000

@@ -22,9 +22,10 @@ expect saved 1
 expect edited 0
 # the piece left and taken again (it comes back in part A): the home pair
 turn PRESET 1
-until piece 1 10000
+until piece 1 60000
 turn PRESET -1
-until piece 0 10000
+until piece 0 60000
+until part 1 4000
 until blpair0 136 6000
 expect part 1
 # a reboot: part A opens on the home pair, part B on the answer pair

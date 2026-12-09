@@ -53,10 +53,11 @@ anything.
 it moves with the music. Over the scene stand the five parts: pad, bass, lead, pluck and drums. The chord's name
 hangs on a sign under them.
 
-**3. Turn PRESETS one click.** The screen says `CUEING`. Leave the knob alone for two seconds: it says `LOCKED`, and
-counts down the bars. The new piece comes in on the beat, like a DJ's mix.
+**3. Turn PRESETS one click.** The screen says `CUEING`. Leave the knob alone for two seconds: it says `LOCKED`.
+On the next 4-bar line the new piece starts to mix in, like a DJ's next record: its hats first, then its bass and
+key, its kick and snare last. The header counts it: `MIX IN 3`, then `MIX>H02 3/6`.
 
-![A piece waiting for its bar: IN 3 BARS](img/screen-cue-locked.png)
+![A piece mixing in: three of its six groups have come over](img/screen-mixing.png)
 
 **4. Turn the fourth knob one click.** This is **STYLE**. It changes the whole style the same way: drums, sounds,
 tempo and scene. There are eleven styles, a night from dusk to dawn: deep dub, garage, minimal, grime, drill, heavy half-step,

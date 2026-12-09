@@ -34,7 +34,7 @@ static void bm_bar(const dk_bm_t *m, uint32_t bar)   /* the bar's row of the ban
 static float bm_ph0;                                /* the wobble's phase as the bar began (the Bass page's picture) */
 static void bm_step(int st)
 {
-    const dk_bm_t *m = &BM[chord_genre];
+    const dk_bm_t *m = &BM[sty(PS_BASS)];
     uint32_t bar;
     if (!lane_at(SL_WOBBLE, &st, &bar))
         return;
@@ -109,7 +109,7 @@ static void sm_bar(const dk_sm_t *m, uint32_t bar)
 }
 static void sm_step(int st)                     /* each sixteenth, before the bass plays it */
 {
-    const dk_sm_t *m = &SM[chord_genre];
+    const dk_sm_t *m = &SM[sty(PS_BASS)];
     uint32_t bar;
     if (!lane_at(SL_BASS, &st, &bar))
         return;
@@ -133,7 +133,7 @@ static void sm_step(int st)                     /* each sixteenth, before the ba
 }
 static void sm_strike(void)                     /* the bass struck a note: its filter opens for the close; an armed pitch move starts; a fade that has run lets go */
 {
-    const dk_sm_t *m = &SM[chord_genre];
+    const dk_sm_t *m = &SM[sty(PS_BASS)];
     if (m->close) {
         sm_close = 0.0f;
         sm_close_to = -0.1f * (float)m->close * sm_depth;
@@ -181,7 +181,7 @@ static int sm_level_at(const dk_sm_t *m, int cell, float age, float *db)   /* a 
 }
 static void sm_update(uint32_t n)               /* once a chunk: the moves' targets for render_bass */
 {
-    const dk_sm_t *m = &SM[chord_genre];
+    const dk_sm_t *m = &SM[sty(PS_BASS)];
     const float adv = (float)n / lane_len(SL_BASS);
     float p = 0.0f, drop = 0.0f, db = 0.0f;
     if (sm_pc) {
@@ -209,8 +209,9 @@ uint32_t en_sm_moved;
  * page's own while bm_step rests); 0: the style has no sub motion. */
 int en_bass_motion_cells(uint8_t sub_cells[4], uint8_t wob_cells[4])
 {
-    const dk_sm_t *m = &SM[chord_genre];
-    const dk_bm_t *w = &BM[chord_genre];
+    const int g = sty(PS_BASS);
+    const dk_sm_t *m = &SM[g];
+    const dk_bm_t *w = &BM[g];
     const int wob_on = en_playing && sec != SEC_BREAK && (par[P_DL_DEPTH] || w->oct);
     int b;
     for (b = 0; b < 4; b++) {
@@ -224,7 +225,7 @@ int en_bass_motion_cells(uint8_t sub_cells[4], uint8_t wob_cells[4])
  * depth), from the phase the bar began on, each beat's cycle restarted as bm_step restarts it */
 void en_bass_motion_at(const uint8_t sub_cells[4], const uint8_t wob_cells[4], float s, float *db, float *st, float *wob)
 {
-    const dk_sm_t *m = &SM[chord_genre];
+    const dk_sm_t *m = &SM[sty(PS_BASS)];
     const int beat = (int)s >> 2 > 3 ? 3 : (int)s >> 2;
     int k, pc = 0, lc = 0, pb = 0, lb = 0, shape = par[P_DL_SHAPE];
     float p = 0.0f, drop = 0.0f, d = 0.0f, ph = bm_ph0;
@@ -258,7 +259,7 @@ static int bl_snap(int n)                       /* n if the scale has it, else t
 static int bl_minor(int n) { return ((n - par[P_ROOT]) % 12 + 12) % 12 == 4 ? bl_snap(n) : n; }
 /* A note the lead takes from the bass: in the scale. A bank that plays its semitones as written keeps them in the bass, so the
  * mids stay in the key. */
-static int bl_in_scale(int n) { return BL_SNAP[chord_genre] ? n : bl_snap(n); }
+static int bl_in_scale(int n) { return BL_SNAP[sty(PS_BASS)] ? n : bl_snap(n); }
 static int bl_pick(int n) { const int k = (int)(frand() * (float)n); return k < n ? k : n - 1; }
 
 /* THE BANK'S PHRASES. A style with a bank plays its figures as phrases of four bars, A B A and a turnaround, and develops them the way a
@@ -418,7 +419,7 @@ int en_bass_pair(int k) { return bl_pair[k & 1]; }
 static void bl_plan(uint32_t b)                  /* at a bar's start (b, the bass's bar just begun): the bank's figure for it and its change */
 {
     const uint32_t pos = b & 3u;
-    const int g = chord_genre, ans = bl_count(g, DK_BL_SET, DK_BL_SET);
+    const int g = sty(PS_BASS), ans = bl_count(g, DK_BL_SET, DK_BL_SET);
     const int set = part == EN_PART_B && ans ? DK_BL_SET : 0, nset = set ? ans : bl_count(g, 0, DK_BL_SET);
     const int fresh = bl_fig == 0xFF || part != bl_part, nturn = bl_count(g, DK_BL_NMAIN, DK_BL_NBANK - DK_BL_NMAIN);
     int op = BLO_NONE;

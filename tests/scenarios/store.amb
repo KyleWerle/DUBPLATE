@@ -59,7 +59,7 @@ expect lane0 0x1105
 expect par52 70
 expect theme 2
 turn PRESET 1
-until piece 1 10000
+until piece 1 60000
 expect par71 5
 expect par5 140
 # another power-on (seed 3): back to the piece stored last, H01. H08 (139) stored with its tempo up; power-on brings it back
@@ -70,7 +70,7 @@ wait 300
 expect piece 0
 expect saved 1
 turn PRESET 7
-until piece 7 10000
+until piece 7 60000
 expect tempo 139
 # (HOME on the tempo page is the perform screen: to the tempo page by way of Global)
 tap GLO

@@ -374,6 +374,62 @@ class DjRun(Sweep):
         pass
 
 
+STYLEMIX_ALONE_S = 20.0                          # a style alone between mixes: its own load, to set the mix's against
+STYLEMIX_MAX_S = 120.0                           # a mix not landed by then: the run moves on
+
+
+class StyleMix(Sweep):
+    """The unit alone, no hands: into the style asked, playing, then STYLE one click right, again and again round the knob. With
+    the composer on each turn is a style mix; the run waits for its landing (the genre telemetry changes), lets the new style play
+    alone a while, then turns again. Each row's phase is "mix A>B" from the turn to the landing, "alone B" after."""
+
+    def __init__(self, fout, style, mixes):
+        super().__init__(fout, style)
+        self.mixes, self.done, self.cur = mixes, 0, None
+
+    def ready(self, now):
+        self.cur = None
+        self.phase, self.t_phase = "alone", now
+
+    def step(self, now, d):
+        if self.phase == "setup":
+            super().step(now, d)
+            return "setup"
+        if self.cur is None:
+            self.cur = d["genre"]
+        name = lambda g: STYLE_NAMES[g] if 0 <= g < len(STYLE_NAMES) else str(g)
+        if self.phase == "alone":
+            if now - self.t_phase > STYLEMIX_ALONE_S:
+                if self.done >= self.mixes:
+                    return None
+                self.send(EN_K4, 65)
+                self.phase, self.t_phase = "mix", now
+            return "alone " + name(self.cur)
+        if d["genre"] != self.cur or now - self.t_phase > STYLEMIX_MAX_S:   # landed (or given up on)
+            was, self.cur = self.cur, d["genre"]
+            self.done += 1
+            self.phase, self.t_phase = "alone", now
+            return "mix %s>%s" % (name(was), name(self.cur))
+        return "mix %s>%s" % (name(self.cur), name(self.order[(self.order.index(self.cur) + 1) % len(self.order)]))
+
+    def turn(self, now):
+        pass
+
+
+def stylemix_summary(rows):
+    """rows: (phase, telemetry frame). The load of each style mix against the two styles alone."""
+    print("\nphase                       frames  cpu mean  cpu max  render max ms  xruns  late")
+    seen = []
+    for p, _ in rows:
+        if p != "setup" and p not in seen:
+            seen.append(p)
+    for ph in seen:
+        mine = [d for p, d in rows if p == ph]
+        print("%-27s %6d %9.1f %8d %14.1f %6d %5d" % (
+            ph, len(mine), sum(d["cpu"] for d in mine) / len(mine), max(d["cpu"] for d in mine),
+            max(d["max_us"] for d in mine) / 1000, mine[-1]["xruns"] - mine[0]["xruns"], mine[-1]["late"] - mine[0]["late"]))
+
+
 def dj_summary(rows):
     """rows: (phase, telemetry frame). The load over the run, and the heaviest frames by stage (us)."""
     mine = [d for p, d in rows if p == "dj"]
@@ -413,7 +469,8 @@ def main():
     ap.add_argument("--sweep", action="store_true", help="drive the panel: the Bass page's cutoff and resonance, still, swept fast, still; then stop")
     ap.add_argument("--dj", type=float, default=0, help="drive the panel: AUTO-DJ on for this many minutes, then back as it was")
     ap.add_argument("--bass", action="store_true", help="with --dj: the run on the Bass page (Level), its motion picture drawn")
-    ap.add_argument("--style", type=int, default=None, help="with --sweep or --dj: the style to play first, by index: " +
+    ap.add_argument("--stylemix", type=int, default=0, help="drive the panel: this many style mixes, STYLE one click right each (the composer on)")
+    ap.add_argument("--style", type=int, default=None, help="with --sweep, --dj or --stylemix: the style to play first, by index: " +
                     ", ".join(f"{i} {n}" for i, n in enumerate(STYLE_NAMES)))
     a = ap.parse_args()
     if a.selftest:
@@ -452,7 +509,8 @@ def main():
     prev = None
     extra = {}
     t0 = time.time()
-    sweep = DjRun(fout, a.style, a.dj, a.bass) if a.dj else Sweep(fout, a.style) if a.sweep else None
+    sweep = (DjRun(fout, a.style, a.dj, a.bass) if a.dj else StyleMix(fout, a.style, a.stylemix) if a.stylemix else
+             Sweep(fout, a.style) if a.sweep else None)
     swept = []
     with open(out, "w", newline="") as f:
         cw = csv.writer(f)
@@ -530,7 +588,7 @@ def main():
             except Exception:
                 pass
     if swept:
-        (dj_summary if a.dj else sweep_summary)(swept)
+        (dj_summary if a.dj else stylemix_summary if a.stylemix else sweep_summary)(swept)
     print("\nwritten:", out)
 
 

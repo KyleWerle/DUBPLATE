@@ -97,11 +97,33 @@ typedef struct {
 #define PS_MAX 6                                 /* stations at most: a part asked for, two planned, the breakdown, the build, the drop */
 #define NEXT_PART(r) ((r) == SR_A ? SR_B : (r) == SR_B ? SR_C : SR_A)   /* (as dj_next_part) */
 
+static int mix_stations(station_t *s)           /* a mix's sections: its OUTRO or breakdown from the phrase line, the build, the landing */
+{
+    const int wait = mx.state == MX_WAIT, from = mx_start_at();
+    int n = 0;
+    if (mx.cut) {
+        s[0].at = 1, s[0].kind = SR_A;
+        return 1;
+    }
+    if (wait)
+        s[n].at = (int16_t)from, s[n++].kind = mx.span == MX_BREAK ? PS_BREAK : SR_OUTRO;
+    if (mx.span == MX_BREAK) {
+        if (from + mx.blen >= 1)
+            s[n].at = (int16_t)(from + mx.blen), s[n++].kind = PS_BUILD;
+        s[n].at = (int16_t)(from + mx.bars), s[n++].kind = PS_DROP;
+    } else {
+        s[n].at = (int16_t)(from + mx.bars), s[n++].kind = SR_A;
+    }
+    return n;
+}
+
 static int play_stations(station_t *s)          /* the sections sure to come, nearest first */
 {
     const int k = ring_queued(), part = k == SR_A || k == SR_B || k == SR_C;
     const int plan = ui.dj_on && ui.dj_len != 4 && en_sec == EN_SEC_GROOVE && (k == PS_BREAK || part);
     int n = 0;
+    if (mixing() && k < 0)
+        return mix_stations(s);
     if (k >= 0 && !plan) {                     /* asked for: it starts on the next bar (a build's drop four bars on) */
         s[n].at = 1, s[n++].kind = (uint8_t)k;
         if (k == PS_BUILD)
@@ -117,7 +139,7 @@ static int play_stations(station_t *s)          /* the sections sure to come, ne
     if (ui.dj_on && ui.dj_len != 4) {          /* the auto-DJ's plan, the way this groove ends: the breakdown, the build (unless it goes straight to the drop), the drop */
         const int by_hand = k == PS_BREAK && ui.dj_way == DJ_WAY_ON;   /* SAVE's breakdown in a groove planned to go on: the full way (dj_bar) */
         const int way = by_hand ? DJ_WAY_FULL : ui.dj_way;
-        int at = k == PS_BREAK ? 1 : DJ_G() - (int)ui.dj_n + 1;   /* (the DJ asks on a bar; the engine moves on the next bar line) */
+        int at = k == PS_BREAK ? 1 : dj_groove_end(DJ_G()) - (int)ui.dj_n + 1;   /* (the DJ asks on a bar; the engine moves on the next bar line) */
         int from = part ? k : ring_now(), b, shown = 0;
         at = at < 1 ? 1 : at;
         if (en_sec == EN_SEC_GROOVE && k != PS_BREAK)   /* the phrases planned in the next part (dj_parts), the first two shown */
@@ -131,8 +153,10 @@ static int play_stations(station_t *s)          /* the sections sure to come, ne
             s[n].at = (int16_t)at, s[n++].kind = (uint8_t)NEXT_PART(from);
             return n;
         } else if (en_sec == EN_SEC_GROOVE) {
+            const int blen = by_hand ? dj_break_len(DJ_G()) : dj_break_bars();
             s[n].at = (int16_t)at, s[n++].kind = PS_BREAK;
-            at += by_hand ? dj_break_len(DJ_G()) : dj_break_bars();
+            const int pb = k == PS_BREAK ? (en_phrase_bar() + 1) % 4 : dj_groove_end(DJ_G()) % 4;   /* its first bar in the phrase (a groove counts from a phrase's first) */
+            at += way == DJ_WAY_FULL ? dj_full_bars(blen, pb) : blen;
         } else if (en_sec == EN_SEC_BREAK) {
             at = dj_break_bars() - (int)ui.dj_n + 1;
             at = at < 1 ? 1 : at;
@@ -307,12 +331,12 @@ static void draw_backdrop(void)                /* behind a page's own graph: the
 #define CR_TAB_H 14                            /* the tab on the band's rule: the piece and its tempo, or NEXT BAR */
 static void draw_crate(void)                    /* the style picker: the style coming (turned while playing, it waits for the bar) or the one just come */
 {
-    const int g = ui.genre_q ? ui.genre_q - 1 : proj.genre < EN_NGENRE ? proj.genre : 0, pos = en_style_pos(g);
+    const int ga = style_ahead(), g = ui.genre_q ? ui.genre_q - 1 : ga < EN_NGENRE ? ga : 0, pos = en_style_pos(g);
     const uint16_t gc = STYLE_ACC[g];
     const int32_t band = PL_SCN_Y + SCN_H * 2 - CR_BAND_H, sw = CR_SLIVER * 2;
     char t[24];
     int n = 0, j;
-    const char *q = piece_name(proj.piece);
+    const char *q = now_name();
     cv_begin(240, MAIN_H, K_BG);
     draw_scene_of(g, PL_SCN_Y, 0);
     scn_columns(en_style_at(pos - 1), SCN_W - CR_SLIVER, SCN_W, 0, PL_SCN_Y);   /* the style before on the knob, its right edge */
@@ -327,15 +351,16 @@ static void draw_crate(void)                    /* the style picker: the style c
     if (ui.genre_q) {                          /* chosen: its state, in place of the piece, on a tab over the rule's right end (FOOTWORK fills the name's line) */
         char c[12] = "CUEING";
         int32_t nw, tx;
-        if (ui.genre_at) {                     /* locked: the bars to go */
+        if (ui.genre_at) {                     /* locked: the bars to go, while there are any (past its bar it waits on a store: NEXT BAR) */
             const int left = sel_bars_left(ui.genre_at);
-            c[0] = 'I', c[1] = 'N', c[2] = ' ';
-            itoa_u((uint32_t)(left > 0 ? left : 1), c + 3);
-            for (j = 3; c[j]; j++)
-                ;
-            c[j++] = ' ', c[j++] = 'B', c[j++] = 'A', c[j++] = 'R', c[j] = 0;
-            if (left != 1)
-                c[j++] = 'S', c[j] = 0;
+            j = 0;
+            append(c, &j, left > 0 ? "IN " : "NEXT BAR");
+            if (left > 0) {
+                itoa_u((uint32_t)left, c + j);
+                while (c[j])
+                    j++;
+                append(c, &j, left == 1 ? " BAR" : " BARS");
+            }
         }
         nw = text_w(&FONT_XS, c), tx = 240 - sw - 12 - nw;
         cv_tint(tx - 1, band - CR_TAB_H, nw + 9, CR_TAB_H, K_BG, 11);
@@ -476,7 +501,7 @@ static void draw_label_cue(int32_t cy)
     int left;
     cv_tint(lx, y, LB_SIDE_W, h, K_BG, 11);
     text_c(lx + LB_SIDE_W / 2, y + 1, &FONT_XS, "FROM", K_DIM);
-    text_c(lx + LB_SIDE_W / 2, y + 14, &FONT_XS, piece_name(proj.piece), K_TEXT);
+    text_c(lx + LB_SIDE_W / 2, y + 14, &FONT_XS, now_name(), K_TEXT);
     cv_tint(rx, y, LB_SIDE_W, h, K_BG, 11);
     if (!ui.piece_at) {
         const uint32_t rest = plat_ms() - ui.piece_t;
@@ -630,8 +655,9 @@ static void draw_play(void)                    /* the whole main area: the TEMPO
 #define PF_NAME_Y 104
 #define PF_FX_Y 117
 #define PF_MOOD_Y 129
-enum { PF_FILL, PF_SPECIAL, PF_FLIP };
-#define PF_NITEM 4                             /* the most next-bar items at once: a fill, a special, the pooled FLIPs, the auto-DJ's fill */
+enum { PF_FILL, PF_SPECIAL, PF_FLIP, PF_WAVE };
+#define PF_NITEM 6                             /* the most next-bar items at once: a fill, a special, the pooled FLIPs, the auto-DJ's fill; in a mix, its
+                                                * next waves */
 
 typedef struct {
     int8_t rel;                                /* bars from the start of this bar: 0 playing now, 1 on the next bar line */
@@ -654,13 +680,13 @@ static void rect_ring(int32_t x, int32_t y, int32_t w, int32_t h)   /* the scene
     cv_tint(x - 1, y, 1, h, K_BG, 12);
     cv_tint(x + w, y, 1, h, K_BG, 12);
 }
-static uint16_t pf_col(int kind) { return kind == PF_FILL ? K_PULSE : kind == PF_SPECIAL ? KC_BUILD : STYLE_COL; }   /* (the SAVE map's colours) */
+static uint16_t pf_col(int kind) { return kind == PF_FILL ? K_PULSE : kind == PF_SPECIAL ? KC_BUILD : kind == PF_WAVE ? mx_col() : STYLE_COL; }   /* (the SAVE map's colours) */
 static uint16_t sec_text_col(int k) { return k == PS_BREAK ? K_FROST : PS_COL[k]; }   /* (a name in the break's slate is too dark to read) */
 
 static int pf_items(pf_item_t *it)             /* the one-bar items, nearest first: a fill asked for or playing, a special playing, FLIPs pooled, the auto-DJ's last-bar fill */
 {
     static const char *const FLIPS[4] = {"FLIP", "FLIP", "FLIP X2", "FLIP X3"};
-    const int to_end = DJ_G() - (int)ui.dj_n;
+    const int to_end = dj_groove_end(DJ_G()) - (int)ui.dj_n;
     int n = 0, i;
     if (ui.fill_q)
         it[n].rel = (int8_t)!(ui.fill_q & FILL_NOW), it[n].kind = PF_FILL, it[n++].name = FILL_NAME[((ui.fill_q & 15) - 1) % NFILL];
@@ -669,9 +695,78 @@ static int pf_items(pf_item_t *it)             /* the one-bar items, nearest fir
             it[n].rel = 0, it[n].kind = PF_SPECIAL, it[n++].name = SPECIAL[i].name;
     if (ui.flip_taps && n < PF_NITEM)
         it[n].rel = 1, it[n].kind = PF_FLIP, it[n++].name = FLIPS[ui.flip_taps & 3];
-    if (n < PF_NITEM && ui.dj_on && ui.dj_len != 4 && ui.dj_fk && en_sec == EN_SEC_GROOVE && !en_sec_req && to_end >= 2 && to_end < PF_BARS)
+    if (n < PF_NITEM && !mixing() && ui.dj_on && ui.dj_len != 4 && ui.dj_fk && en_sec == EN_SEC_GROOVE && !en_sec_req && to_end >= 2 && to_end < PF_BARS)
         it[n].rel = (int8_t)to_end, it[n].kind = PF_FILL, it[n++].name = FILL_NAME[(ui.dj_fk - 1) % NFILL];
+    if (mixing() && !mx.cut) {                 /* a mix: the incoming waves on the nearest line still to come */
+        int near = 255, g;
+        for (g = 0; g < PS_N; g++)
+            if (MX_WAVE(g) && !(mx.over >> g & 1u) && mx.line[g] != MX_LAND && mx.line[g] < near)
+                near = mx.line[g];
+        for (g = 0; g < PS_N && near != 255 && n < PF_NITEM; g++)
+            if (MX_WAVE(g) && !(mx.over >> g & 1u) && mx.line[g] == near)
+                it[n].rel = (int8_t)(mx_start_at() + near), it[n].kind = PF_WAVE, it[n++].name = MX_WAVE_NAME[g];
+    }
     return n;
+}
+
+#define PF_JUNCTION_DY 14                      /* the incoming piece's line, under the route */
+static int32_t pf_x(int bars) { return PF_X0 + (bars < 0 ? 0 : bars > PF_BARS ? PF_BARS : bars) * PF_PPB; }   /* a bar's x on the route, held to it */
+
+static void pf_slant(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)   /* a 2 px line from (x0, y0) to (x1, y1), x1 > x0, ringed in dark */
+{
+    int32_t x, pass;
+    for (pass = 0; pass < 2; pass++)
+        for (x = x0; x <= x1; x++) {
+            const int32_t yy = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+            if (pass)
+                cv_rect(x, yy, 1, 2, c);
+            else
+                cv_tint(x - 1, yy - 1, 3, 4, K_BG, 12);
+        }
+}
+
+/* A mix on the route, as a junction: the incoming piece's line leaves the route where the span starts, runs under it and joins it on the
+ * landing (the landing's station names the piece). A wave is a dot on it at its bar, filled once it is over. Drawn before the stations,
+ * so their names stand over it. */
+static void pf_junction(int32_t y)
+{
+    const int s = mx_start_at(), land = s + mx.bars;
+    const unsigned to = (unsigned)(mx.over & ~mx.old);
+    const int32_t yi = y + PF_JUNCTION_DY, xs = pf_x(s), xl = pf_x(land);
+    const int32_t x0 = xs + (s > 0 ? 6 : 0), x1 = land <= PF_BARS ? xl - 6 : xl;
+    const uint16_t c = mx_col();
+    int stack[PF_BARS] = {0}, g;
+    if (s > 0)                                 /* the branch off the route */
+        pf_slant(xs, y, x0, yi, c);
+    if (x1 > x0) {
+        rect_ring(x0, yi, x1 - x0, 2);
+        cv_rect(x0, yi, x1 - x0, 2, c);
+    }
+    if (land <= PF_BARS)                       /* the join */
+        pf_slant(x1, yi, xl, y, c);
+    for (g = 0; g < PS_N; g++) {               /* the waves: a dot each at its bar, side by side on a shared bar */
+        const int b = mx.line[g] == MX_LAND ? land : s + mx.line[g], on = to >> g & 1u;
+        int32_t dx;
+        if (!MX_WAVE(g) || b < 0 || b >= PF_BARS)
+            continue;
+        dx = pf_x(b) + stack[b]++ * 6;
+        rect_ring(dx, yi - 2, 5, 6);
+        cv_rect(dx, yi - 2, 5, 6, on ? c : K_BG);
+        if (!on)
+            cv_frame(dx, yi - 2, 5, 6, c);
+    }
+}
+
+static int32_t pf_junction_key(int32_t y, int32_t below)   /* the key moment to come: the key the bass brings ("F PHR") over its dot, in the row under
+                                                           * the route; returns that row's right edge, as `below` */
+{
+    const int b = mx_start_at() + (mx.line[PS_BASS] == MX_LAND ? mx.bars : mx.line[PS_BASS]);
+    const int32_t x = pf_x(b);
+    char t[12];
+    if (((mx.over & ~mx.old) >> PS_HARM & 1u) || b < 0 || b >= PF_BARS)
+        return below;
+    mx_key_name(t);
+    return x > below + 4 && x + text_w(&FONT_XS, t) <= 238 ? text_ring(x, y + 3, t, mx_col()) : below;
 }
 
 static void pf_route(void)
@@ -692,15 +787,19 @@ static void pf_route(void)
                 kind = st[j].kind == PS_DROP ? PS_GROOVE : st[j].kind;
         cv_rect(PF_X0 + r * PF_PPB, y, PF_PPB, 2, r ? mix(K_BG, PS_COL[kind], 12) : PS_COL[kind]);
     }
+    if (mixing())
+        pf_junction(y);
     for (j = 0; j < n && st[j].at < PF_BARS; j++) {   /* a station: the section's name over the line, its move or its length under it */
         const int32_t x = PF_X0 + st[j].at * PF_PPB, ax = x + 3 > above + 4 ? x + 3 : above + 4, bx = x + 3 > below + 4 ? x + 3 : below + 4;
         const int k = st[j].kind, len = j + 1 < n ? st[j + 1].at - st[j].at : k == PS_BREAK ? dj_break_bars() : 0;
+        const int landing = mixing() && ring_queued() < 0 && j == n - 1;   /* (a mix's last station: the incoming piece lands, by its name) */
         const char *d = k == PS_BUILD ? BM_NAME[en_build_move % EN_NBM] : k == PS_DROP ? DM_NAME[en_drop_move % EN_NDM] : 0;
+        const char *name = landing ? piece_name(mx.to) : PS_NAME[k];
         rect_ring(x - 1, y - 4, 2, 10);
         cv_rect(x - 1, y - 4, 2, 10, PS_COL[k]);
-        if (ax + text_w(&FONT_XS, PS_NAME[k]) > 238)   /* (a label that would run off the screen: the station alone) */
+        if (ax + text_w(&FONT_XS, name) > 238)   /* (a label that would run off the screen: the station alone) */
             continue;
-        above = text_ring(ax, y - 13, PS_NAME[k], sec_text_col(k));
+        above = text_ring(ax, y - 13, name, landing ? mx_col() : sec_text_col(k));
         if (!d && len > 0) {                   /* "4 BARS", "1 BAR" */
             int m = len > 9 ? 2 : 1;
             itoa_u((uint32_t)len, t);
@@ -710,8 +809,11 @@ static void pf_route(void)
         if (d && bx + text_w(&FONT_XS, d) <= 238)
             below = text_ring(bx, y + 3, d, K_TEXT);
     }
-    for (j = 0; j < ni; j++)                   /* a one-bar item ahead: a square over the line in the middle of its bar, two on a bar stacked */
-        if (it[j].rel >= 1) {
+    if (mixing())
+        below = pf_junction_key(y, below);
+    for (j = 0; j < ni; j++)                   /* a one-bar item ahead: a square over the line in the middle of its bar, two on a bar stacked (a mix's
+                                                * waves have their dots on the junction) */
+        if (it[j].rel >= 1 && it[j].rel < PF_BARS && it[j].kind != PF_WAVE) {
             const int32_t x = PF_X0 + it[j].rel * PF_PPB + 3, sy = y - 5 - stack[it[j].rel]++ * 5;
             rect_ring(x, sy, 4, 4);
             cv_rect(x, sy, 4, 4, pf_col(it[j].kind));
@@ -745,26 +847,29 @@ static void pf_route(void)
             qx = text_ring(qx, PF_NEXT_Y, t, pf_col(it[j].kind)) + 8;
             break;
         }
-    if (ui.dj_on && ui.dj_len != 4 && en_sec == EN_SEC_GROOVE) {   /* how the groove ends, and the round: "FULL BREAKDOWN R1/2" */
+    if (ui.dj_on && en_sec == EN_SEC_GROOVE && !mixing()) {   /* how the groove ends, and the round: "FULL BREAKDOWN R1/2" (a mix ends it its own way) */
         int m = 0;
         append(t, &m, WAY[ui.dj_way & 3]);
-        if (DJ_ROUNDS[ui.dj_rounds & 3] > 1)
-            t[m++] = ' ', t[m++] = 'R', t[m++] = (char)('1' + (ui.dj_round < 8 ? ui.dj_round : 7)), t[m++] = '/', t[m++] = (char)('0' + DJ_ROUNDS[ui.dj_rounds & 3]), t[m] = 0;
+        if (ui.dj_nr > 1)
+            t[m++] = ' ', t[m++] = 'R', t[m++] = (char)('1' + (ui.dj_round < 8 ? ui.dj_round : 7)), t[m++] = '/', t[m++] = (char)('0' + ui.dj_nr), t[m] = 0;
         if (qx < 232 - text_w(&FONT_XS, t))
             text_ring(232 - text_w(&FONT_XS, t), PF_NEXT_Y, t, K_DIM);
     }
 }
 
-static void pf_mixer(void)                     /* the eight tracks' meters on the scene's floor; a quiet track (muted, left out, soloed out) only its name, dimmed */
+static void pf_mixer(void)                     /* the eight tracks' meters on the scene's floor; a quiet track (muted, left out, soloed out) only its name, dimmed;
+                                                * in a mix, a track come over lights in the incoming piece's colour */
 {
     static const char *const TN[EN_NTRACK] = {"KCK", "HAT", "SNR", "PRC", "BAS", "ACD", "PAD", "PLK"};
     static const uint8_t LN[4] = {0, 3, 1, 5};  /* the drum lane that shows a drum track's hits */
     const unsigned recorded = (drums_recorded() ? 15u : 0u) | (proj.par[P_AC_LOCK] ? 1u << EN_TR_ACID : 0u) | (proj.par[P_CM_LOCK] ? 1u << EN_TR_PLUCK : 0u);
+    const uint32_t came = mixing() ? mx_tracks(mx.over) : 0u;
     int i, k;
     for (i = 0; i < EN_NTRACK; i++) {
         const int32_t x = 4 + i * 29, cx = x + 13;
         const int quiet = en_trk_quiet >> i & 1u, soloed = ui.trk_s >> i & 1u;
-        const uint16_t tc = i < 4 ? LANE_COL(LN[i]) : i == EN_TR_DRONE ? K_BASS : i == EN_TR_ACID ? K_ACID : i == EN_TR_PLUCK ? KC_COLOR : K_PAD;
+        const uint16_t own = i < 4 ? LANE_COL(LN[i]) : i == EN_TR_DRONE ? K_BASS : i == EN_TR_ACID ? K_ACID : i == EN_TR_PLUCK ? KC_COLOR : K_PAD;
+        const uint16_t tc = came >> i & 1u ? mx_col() : own;
         if (!quiet) {
             const float lvl = i == EN_TR_DRONE ? en_bass_level : i == EN_TR_ACID ? en_acid_level : i == EN_TR_PAD ? en_pad_level :
                               i == EN_TR_PLUCK ? en_cm_level : en_drum_glow[LN[i]];

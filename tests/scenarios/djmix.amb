@@ -1,0 +1,35 @@
+# The auto-DJ mixes: with Pieces on (SHORT: one or two rounds) and LENGTH 8 BARS, the piece's last groove ends into a mix with the
+# next piece, and the new piece lands as it is loaded alone; the DJ's rounds then start over.
+seed 0
+wait 3000
+adv 1
+expect djon 1
+tap HOME
+wait 900
+expect view 34
+spin K2 -4
+wait 50
+expect djlen 0
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+turn SELECT -1
+wait 100
+expect fxpage 17
+spin K1 1
+wait 50
+expect uiv0 1
+tap HOME
+wait 300
+until mixing 1 90000
+expect piece 0
+until mixing 2 15000
+until mixing 0 60000
+expect piece >0
+expect mixmatch 1
+expect djon 1
+# its first groove plays its own pattern 1
+until djn 1 8000
+expect slotdiff0 0

@@ -4,7 +4,7 @@ seed 0
 wait 3000
 expect view 0
 spin K4 3
-until genre 6 10000
+until genre 6 60000
 expect playing 1
 hitszero
 press SAVE

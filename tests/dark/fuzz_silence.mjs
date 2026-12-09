@@ -7,6 +7,8 @@
 //   --trace S [STEP]: from S seconds on, print the peak, the PLAY lamp, the compressor and the mix probes every STEP s (0.5)
 //   --pars-at S: keep every parameter at S seconds; a hit then prints the ones that changed since
 //   --solo-at S MASK: from S seconds on, the tracks in MASK alone (EN_TR_*, as render_wav.mjs --solo), to find the part a fault is in
+//   --hybrid: each style group (amb.h PS_*) played by a style the seed draws, set again after every action (a selection sets them all back):
+//     the parts behave as other styles under the piece's sounds (render_wav.mjs --hybrid also takes their sounds)
 // A silence is 6 s with every sample under 1e-5. On a hit the last actions print, newest last, and the run exits 1.
 import fs from "fs";
 const [, , wasmPath, minArg, seedArg, ...flags] = process.argv;
@@ -92,8 +94,15 @@ const keepPlaying = () => {                     /* after each action the transpo
   }
 };
 
+const PS_N = 8, PS_NAME = ["top", "beat", "bass", "harm", "lead", "pluck", "pad", "mix"];   // (amb.h PS_*)
+const HYBRID = flags.includes("--hybrid") ? Array.from({ length: PS_N }, () => pick(NG)) : null;
+const hybridSet = () => HYBRID && HYBRID.forEach((g, k) => ex.web_part_style(k, g));
+if (HYBRID)
+  console.log(`seed ${SEED}: hybrid, ${HYBRID.map((g, k) => `${PS_NAME[k]} ${str(ex.web_genre_name(g))}`).join(", ")}`);
+
 render(4);
 tap(B_PLAY, "PLAY");
+hybridSet();
 const actions = [
   [6, () => { const g = UPDRAFT_BIAS && rand() < 0.5 ? UPDRAFT : pick(NG), i = pick(ex.web_npiece(g)); ex.web_select(g, i); note(`select ${str(ex.web_genre_name(g))} ${i + 1}`); }],
   [3, () => { const k = BLACK[pick(BLACK.length)]; ex.web_keys(1 << k); render(0.1 + rand() * 0.6); ex.web_keys(0); note(`key ${k} tap`); }],
@@ -127,6 +136,7 @@ while (t < end) {
   }
   let r = rand() * total;
   for (const [w, act] of actions) { r -= w; if (r < 0) { act(); break; } }
+  hybridSet();
   if (!ALL)
     keepPlaying();
   if (t >= nextReport) { console.log(`seed ${SEED}: ${(t / SR / 60).toFixed(0)} min clean, now ${where()}`); nextReport += 10 * 60 * SR; }

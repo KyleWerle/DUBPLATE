@@ -1,0 +1,96 @@
+# The composer off: REC held a second clears the part to empty at once. None of the composer's line comes back, not even until the bar
+# line, so the part's page shows no steps and nothing plays; recording goes on with no count-in. Turned on again, the composer has the
+# cleared parts back.
+seed 0
+wait 3000
+expect playing 1
+expect acidgate >0
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 300
+wait 300
+# a drum take
+spin K3 -10
+spin K3 4
+expect jamv 4
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w1
+wait 300
+tap REC
+wait 200
+expect patbits >0
+# REC held: cleared, empty slots, nothing plays, recording at once
+press REC
+wait 1100
+release REC
+wait 50
+expect patbits 0
+expect rec 5
+hitszero
+wait 3000
+expect drumhits 0
+tap REC
+wait 50
+expect rec 0
+# a lead take, then cleared: an empty line at once, and silent
+spin K3 -2
+expect jamv 2
+tap REC
+wait 4000
+expect rec 5
+tapkey w0
+wait 300
+tapkey w2
+wait 300
+tap REC
+wait 200
+expect acidgate >0
+press REC
+wait 1100
+release REC
+wait 50
+expect acidgate 0
+expect rec 5
+hitszero
+wait 3000
+expect acidfired 0
+tap REC
+wait 600
+# REC tapped twice: every part cleared, recording at once
+tap REC
+wait 100
+tap REC
+wait 50
+expect rec 5
+tap REC
+wait 50
+expect rec 0
+# the composer on: the cleared parts are its own again
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K3 -1
+wait 100
+expect blank 0
+tap HOME
+wait 300
+tap HOME
+wait 300
+expect patbits >0
+expect acidgate >0
+hitszero
+wait 6000
+expect drumhits >10

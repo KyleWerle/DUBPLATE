@@ -17,6 +17,6 @@ wait 500
 expect par94 1
 expect par95 4
 spin PRESET 1
-until piece 1 10000
+until piece 1 60000
 expect par94 0
 expect par95 2

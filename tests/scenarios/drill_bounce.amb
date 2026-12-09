@@ -7,8 +7,8 @@ adv 1
 expect genre 0
 # DRILL is one turn back from HEAVY on the knob
 spin K4 -1
-until genre 5 10000
-until piece 0 10000
+until genre 5 60000
+until piece 0 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
@@ -16,47 +16,47 @@ expect pats1_3 &0x0909
 expect pats2_3 &0x0909
 expect pats4_3 &0x0909
 turn PRESET 1
-until piece 1 10000
+until piece 1 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 2 10000
+until piece 2 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 3 10000
+until piece 3 60000
 expect pats0_3 &0x4941
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 4 10000
+until piece 4 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 5 10000
+until piece 5 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 6 10000
+until piece 6 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 7 10000
+until piece 7 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 8 10000
+until piece 8 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001
 turn PRESET 1
-until piece 9 10000
+until piece 9 60000
 expect pats0_3 &0x0909
 expect pats0_1 &0x0100
 expect pats0_0 &0x0001

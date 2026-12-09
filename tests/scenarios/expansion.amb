@@ -1,5 +1,5 @@
 # The lead voice as the bass's expansion (bass v2): it plays from the bass's notes, phrase by phrase, in the groove's parts A, B
-# and C. HEAVY's first piece plays it in part A; GHOST's first, just switched to, is in its intro and plays none; BATTLE's lead is its
+# and C. HEAVY's first piece plays it in part A; GHOST's first, started from Play, is in its intro and plays none; BATTLE's lead is its
 # own 303 line and plays on in part A (its intro leaves the lead out, as every intro does). STYLE is the Play screen's fourth knob; a
 # tap on SAVE takes the next part.
 seed 0
@@ -9,15 +9,19 @@ expect part 1
 hitszero
 wait 20000
 expect acidfired >0
+tap PLAY
+wait 300
 spin K4 -4
-until genre 2 10000
+wait 100
+expect genre 2
+tap PLAY
 wait 300
 expect part 0
 hitszero
 wait 20000
 expect acidfired 0
 spin K4 6
-until genre 4 10000
+until genre 4 60000
 tap SAVE
 wait 2500
 expect part 1

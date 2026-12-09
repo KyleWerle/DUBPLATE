@@ -1,10 +1,21 @@
-# The Play screen's fourth knob is STYLE: turned while playing, the picker follows and the style locks after 2 s of rest and comes on its 2-bar line. Motion is on Global's fourth knob.
+# The Play screen's fourth knob is STYLE: turned while playing (the composer off), the picker follows and the style locks after 2 s of rest and comes on its 2-bar line. Motion is on Global's fourth knob.
 # The knob walks the styles in its own order (presets/styles: each style's knob: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK,
 # BATTLE, ATMOS, UPDRAFT, DAYBREAK) and wraps at both ends: two turns right from HEAVY is BATTLE. Stopped, a turn comes at once.
 seed 0
 wait 9000
 expect playing 1
 expect genre 0
+# the composer off (SETTINGS, HOME held): a style comes on its bar (with the composer on, a style mixes in: mixstyle)
+press HOME
+wait 900
+release HOME
+wait 100
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 600
+expect view 0
 spin K4 1
 wait 50
 expect genre 0

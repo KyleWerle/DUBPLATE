@@ -21,6 +21,8 @@
  *   reboot                       re-run boot (power off and on)
  *   seed N                       the seed the next boot uses (0: the first piece, exact)
  *   dj 0|1                       the auto-DJ off or on (a fresh unit has it on)
+ *   mix I SPAN BARS              a mix into piece I (0-based) from the next phrase line: SPAN 0 the outro, 1 the breakdown and build
+ *                                (expect mixing, mixn, mixover, mixline G)
  *   root N                       every random stream from root N, now and at each reboot (a unit's log replayed)
  *   unit ID                      from the next reboot, each power-on's root as a unit with flash ID ID makes it, the core in it
  *                                (expect boots, rootnew, corenew, seedcore)
@@ -363,6 +365,18 @@ static void boot(void)
     ui_init();
 }
 
+static FILE *route_log;                        /* routelog FILE: each UI frame, the sections sure to come (play_stations), for tools/route_check.py */
+static void route_line(void)
+{
+    station_t st[PS_MAX];
+    const int n = play_stations(st);
+    int j;
+    fprintf(route_log, "%u %u %u %d %d %d %d %d", now_ms, en_bars, en_drum_pos, ring_now(), ring_queued(), en_sec, ui.dj_n, mixing());
+    for (j = 0; j < n; j++)
+        fprintf(route_log, " %d:%d", st[j].kind, st[j].at);
+    fputc('\n', route_log);
+}
+
 static uint32_t af_frames;                     /* UI frames with CHANGE's effect on, since hitszero (expect afframes) */
 static void run_ms(uint32_t ms)
 {
@@ -400,6 +414,8 @@ static void run_ms(uint32_t ms)
             ui_due = now_ms + 16;
             ui_frame();
             af_frames += ui.af_mask != 0;
+            if (route_log && en_playing)
+                route_line();
         } else {
             ui_input_only();
         }
@@ -493,7 +509,6 @@ static int dj_order_ok(void)                    /* nine of the DJ's next pieces 
     }
     proj.piece = (uint8_t)keep_piece;
     ui.dj_order = keep_order;
-    ui.dj_pq = 0;
     return ok && !stepwise;
 }
 static int dj_arc_ok(void)                      /* 400 rounds of the arc: 1 when the groove took every step, SHAPE's and CHANGE's offsets stayed within 20 and reached past 10 both ways */
@@ -570,6 +585,26 @@ static int change_comes_back(void)              /* parts sat out and hits rolled
     return ui.w_mute | left << 8 | ui.dv_n << 16;
 }
 
+static int mix_matches_slot(void)                 /* the piece playing as its slot holds it: every setting of the piece's, its scale, lines and drums */
+{
+    const slot_t *s = &proj.slot[proj.piece];
+    int p, l;
+    for (p = 0; p < P_NPARAMS; p++)
+        if (!en_par_sticky(p) && project_par_group(p) != PG_PLAYER && proj.par[p] != s->par[p]) {
+            printf("       (par%d %d, its slot's %d)\n", p, proj.par[p], s->par[p]);
+            return 0;
+        }
+    for (p = 0; p < EN_NPAT; p++)
+        for (l = 0; l < EN_NLANE; l++)
+            if (en_pats[p][l] != s->pats[p][l]) {
+                printf("       (drum pattern %d lane %d)\n", p, l);
+                return 0;
+            }
+    if (proj.pool != s->pool)
+        printf("       (the pool %03x, its slot's %03x)\n", proj.pool, s->pool);
+    return proj.pool == s->pool && !memcmp(proj.acl, s->acl, sizeof s->acl) && !memcmp(proj.cml, s->cml, sizeof s->cml) &&
+           !memcmp(proj.bll, s->bll, sizeof s->bll) && !memcmp(proj.chl, s->chl, sizeof s->chl);
+}
 static int expect(const char *what, const char *val)
 {
     int got, i;
@@ -752,7 +787,7 @@ static int expect(const char *what, const char *val)
         got = ui.af_mask != 0;
     else if (!strcmp(what, "afframes"))           /* UI frames with CHANGE's effect on, since hitszero */
         got = (int)af_frames;
-    else if (!strcmp(what, "djlen"))              /* the auto-DJ's groove length: 0 .. 3 (8, 16, 32, 64 bars) */
+    else if (!strcmp(what, "djlen"))              /* the auto-DJ's groove length: 0 .. 4 (8, 16, 32, 64, 128 bars) */
         got = ui.dj_len;
     else if (!strcmp(what, "djhold"))             /* HOLD: the section held (ring place + 1), 0 none */
         got = ui.dj_hold;
@@ -813,6 +848,8 @@ static int expect(const char *what, const char *val)
         }
     } else if (!strcmp(what, "recd"))               /* what the player recorded (RECD_*) */
         got = proj.recd;
+    else if (!strncmp(what, "slotrecd", 8))       /* slotrecdN: what the player recorded in piece N's slot (RECD_*) */
+        got = proj.slot[atoi(what + 8) % NPIECES].recd;
     else if (!strcmp(what, "progn"))              /* the player's progression: its bars (0: the walk) */
         got = en_prog_n;
     else if (!strcmp(what, "prog")) {             /* and its degrees, a digit a bar, the first bar highest ("1021") */
@@ -854,6 +891,8 @@ static int expect(const char *what, const char *val)
         got = proj.recd & RECD_DRUMS;
     else if (!strcmp(what, "blank"))              /* SETTINGS' Composer: 1 off (every part empty until recorded into) */
         got = proj.par[P_BLANK];
+    else if (!strcmp(what, "fliptaps"))           /* FLIP taps pooled for the next bar */
+        got = ui.flip_taps;
     else if (!strcmp(what, "flipsnds"))           /* the sounds and kits FLIP and CHANGE have put on the piece */
         for (got = 0, i = 0; i < NWS; i++)
             got += ui.w_ovr[i] >= 0;
@@ -871,6 +910,10 @@ static int expect(const char *what, const char *val)
         got = ui.mix;
     else if (!strncmp(what, "trkg", 4))           /* trkgN: track N's gain in the engine now, 0 .. 100 (EN_TR_*) */
         got = en_trk_gain(atoi(what + 4));
+    else if (!strncmp(what, "partstyle", 9))      /* partstyleG: the style style group G (PS_*) plays in */
+        got = en_part_style_of(atoi(what + 9));
+    else if (!strncmp(what, "mixline", 7))        /* mixlineG: the span bar style group G comes over on (PS_*; 255 the landing) */
+        got = mx.line[atoi(what + 7) % PS_N];
     else if (!strncmp(what, "mixg", 4))           /* mixgN: the MIX fader's gain on track N, 0 .. 100 (the style's drums: DK_MIX_DRUMS_TABLE) */
         got = en_mix_gain(atoi(what + 4));
     else if (!strcmp(what, "flexq"))              /* Flex Beat: quantize, mode, state (0 idle, 1 armed, 2 playing), one shots done, the last pad */
@@ -983,6 +1026,18 @@ static int expect(const char *what, const char *val)
         got = en_prog_pos;
     else if (!strcmp(what, "blends"))             /* the bass's phrase-end gestures since boot */
         got = (int)en_bl_ends;
+    else if (!strcmp(what, "mixing"))             /* a mix: 0 none, 1 waiting for its phrase line, 2 running */
+        got = mx.state;
+    else if (!strcmp(what, "mixn"))               /* the mix's span bar playing (from 0) */
+        got = mx.n;
+    else if (!strcmp(what, "mixover"))            /* the style groups come over, a bit each (PS_*) */
+        got = mx.over;
+    else if (!strcmp(what, "mixbars"))            /* the mix's span in bars */
+        got = mx.bars;
+    else if (!strcmp(what, "mixsnap"))            /* the pitch classes both keys share (C = bit 0) */
+        got = mx.snap;
+    else if (!strcmp(what, "mixmatch"))           /* every setting of the piece playing equals its slot's (the piece as loaded alone) */
+        got = mix_matches_slot();
     else if (!strcmp(what, "djon"))               /* the auto-DJ: on */
         got = ui.dj_on;
     else if (!strcmp(what, "djphase"))            /* groove 0, breakdown 1, build 2 */
@@ -1001,6 +1056,13 @@ static int expect(const char *what, const char *val)
         got = ui.trk_s;
     else if (!strcmp(what, "tempo"))
         got = proj.par[P_TEMPO];
+    else if (!strcmp(what, "nextkind") || !strcmp(what, "nextat")) {   /* the section line's next station: its section (SR_*), bars to it (-1: none) */
+        station_t st[PS_MAX];
+        got = play_stations(st) ? (what[4] == 'k' ? st[0].kind : st[0].at) : -1;
+    } else if (!strcmp(what, "msgon"))            /* a message holds the header */
+        got = plat_ms() < ui.msg_until;
+    else if (!strcmp(what, "playtempo"))          /* the tempo playing: the piece's, with the auto-DJ's and a mix's glide */
+        got = proj.par[P_TEMPO] + ui.dj_toff;
     else if (!strcmp(what, "pat"))                /* the drum pattern playing (0..5) */
         got = en_pat_now;
     else if (!strncmp(what, "lanesrc", 7) && what[7] >= '0' && what[7] <= '5')   /* the pattern lane N plays (0..5) */
@@ -1150,6 +1212,8 @@ int main(int argc, char **argv)
             continue;
         if (!strcmp(cmd, "wait"))
             run_ms((uint32_t)atoi(a));
+        else if (!strcmp(cmd, "routelog"))
+            route_log = fopen(a, "w");
         else if (!strcmp(cmd, "press") || !strcmp(cmd, "release") || !strcmp(cmd, "tap")) {
             int i = find_name(BTN_N, NB, a);
             if (i < 0) {
@@ -1380,6 +1444,8 @@ int main(int argc, char **argv)
             af_frames = 0;
         } else if (!strcmp(cmd, "seed")) {           /* seed N: the next power-on's (reboot) */
             host_seed = (uint32_t)strtoul(a, 0, 10);
+        } else if (!strcmp(cmd, "mix")) {            /* mix I SPAN BARS: a mix into piece I (mx_start, as the auto-DJ's) */
+            mx_start(atoi(a), atoi(b), atoi(c), 1);
         } else if (!strcmp(cmd, "dj")) {             /* dj 0|1: the auto-DJ off or on, as its knob sets it (a fresh unit has it on) */
             dj_switch(atoi(a) != 0);
         } else if (!strcmp(cmd, "root")) {           /* root N: every random stream from root N, now and at each reboot (reboot after it: the whole power-on from it) */

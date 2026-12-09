@@ -34,6 +34,7 @@ static int cm_on_n, cm_off_n, cm_bal[128];      /* the pluck's note-ons and note
 static uint32_t acid_pitch_sum, acid_pitch_n;  /* the acid's (the lead's) note-ons, channel 4: their pitches summed, their count */
 static uint32_t hat_t[512], hat_v[512], hat_n, blk_now, kick_last;   /* the closed hat's note-ons (GM 42): the block, the velocity, the blocks since the kick before (the step tricks' test) */
 static uint32_t midi_hash, midi_hashing;       /* the MIDI out, hashed in order while midi_hashing (the FREEZE test: what plays after it) */
+static uint32_t tonal_pc[4][12];                /* the pad's (channel 1), the pluck's (2) and the acid's (4) note-ons by pitch class (the shared notes test) */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
 {
     if (st == 0x91u) {
@@ -80,6 +81,8 @@ void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
         hat_t[hat_n] = blk_now - kick_last;
         hat_v[hat_n++] = d2;
     }
+    if ((st == 0x90u || st == 0x91u || st == 0x93u) && d2 > 0u)
+        tonal_pc[st & 3u][d1 % 12u]++;
     if (midi_hashing)
         midi_hash = (midi_hash ^ (st << 16 | d1 << 8 | d2)) * 16777619u;
     midi_count++;
@@ -165,6 +168,33 @@ static void load_piece(int g, int i)            /* a style's piece, as the UI lo
     for (p = 0; p < P_NPARAMS; p++)
         en_set(p, pp[p]);
     en_pool(pl);
+}
+/* A hybrid: piece i of style g with one style group (PS_*) played by style h, then secs rendered after a second to settle. The style
+ * group alone changes how the part behaves, not its sound: the sounds stay the piece's (render_wav.mjs --hybrid copies them too).
+ * Measured: peak, sum2 and bad as run() keeps them, and the quietest 2 s window's loudest sample. */
+static float hybrid_quiet;
+static void hybrid(int g, int i, int group, int h, float secs)
+{
+    uint16_t pats[EN_NPAT][EN_NLANE];
+    int p, l, w;
+    en_init();
+    load_piece(g, i);
+    en_piece_pats_g(g, i, pats);
+    for (p = 0; p < EN_NPAT; p++)
+        for (l = 0; l < EN_NLANE; l++)
+            en_pats[p][l] = pats[p][l];
+    en_part_style(group, h);
+    en_play(1);
+    run(1.0f);
+    peak = sum2 = 0.0f;
+    hybrid_quiet = 1.0f;
+    for (w = 0; w < (int)(secs / 2.0f); w++) {
+        const float loudest = peak;
+        peak = 0.0f;
+        run(2.0f);
+        hybrid_quiet = fminf(hybrid_quiet, peak);
+        peak = fmaxf(peak, loudest);
+    }
 }
 static float grid_off(float t, float unit)      /* how far t is from the nearest line of a grid of unit samples */
 {
@@ -872,7 +902,7 @@ int main(int argc, char **argv)
     /* the player's DX7 voices (en_user_voice): a simple organ-ish voice, packed as a bulk dump holds it; it is taken, named, heard when chosen, survives the
      * single-voice format's round trip, and goes with en_user_clear */
     {
-        uint8_t b[128], v[155], b2[128], v2[155];
+        uint8_t b[128], v[156], b2[128], v2[156];   /* (155 bytes and the name's ending 0) */
         int k, ok = 1;
         float pk;
         for (k = 0; k < 128; k++)
@@ -1207,6 +1237,35 @@ int main(int argc, char **argv)
         en_init();
         en_play(1);
         run(1.0f);
+    }
+    /* a captured pluck note plays back at the pitch its key sounded, with the pluck an octave up (the key moves by the octaves as the ladder does) */
+    {
+        int blk, s, played = 0, wrong = 0, want = -1;
+        uint8_t cnt;
+        en_init();
+        en_set(P_CM_LVL, 60);
+        en_set(P_CM_OCT, 1);
+        en_set(P_CM_RATE, 3);
+        en_set(P_CM_LOOP, 2);
+        en_set(P_CM_VU, 100);
+        en_set(P_CM_LOCK, 1);
+        en_play(1);
+        run(0.5f);
+        for (s = 0; s < 16; s++)                 /* the chord's lowest rung on every step, played on the key an octave under it */
+            en_pluck_capture(s, en_pluck_midi(0) - 12);
+        cnt = en_cm_count;
+        for (blk = 0; blk < 3000; blk++) {
+            en_render(buf, 64, 2048);
+            if (en_cm_count != cnt) {
+                if (blk > 1400) {                /* (past the bar line the loop starts on) */
+                    played++;
+                    wrong += en_cm_note != (uint8_t)want;
+                }
+                cnt = en_cm_count;
+            }
+            want = en_pluck_midi(0);
+        }
+        CHECK(played > 8 && !wrong, "pluck capture with Pluck oct 1: %d of %d notes off the key's pitch", wrong, played);
     }
     /* the feel: in HEAVY, Ghosts at 100 add soft snares the pattern does not have (more snare hits, the softest under velocity 50), at 0 none; the pad's Comp on
      * a stab sound: Eighths stabs far more often than Sparse, and Hold does not stab at all (counted by the pad's notes, 4 s at 128 bpm) */
@@ -2040,49 +2099,6 @@ int main(int argc, char **argv)
         en_play(1);
     }
 
-    /* the auto-DJ in SYNC (the engine fills the bar before a chord change and breaks on the change's bar), and the drop that lands: the break
-     * starts within a bar of a chord change; the fill is in the bar before it (the hats and snare on every step); the drop has the kick on the one */
-    {
-        int blk, j, breaks = 0, near = 0, filled = 0, drops = 0, dropkick = 0;
-        uint8_t last_sec = 0, ch0[4] = {0, 0, 0, 0}, ch1[4];
-        uint32_t since_change = 99999u, sample = 0;
-        en_init();
-        en_set(P_DRIFT, 1);
-        en_play(1);
-        en_dj_sync(1);
-        for (blk = 0; blk < 12000; blk++) {         /* ~70 s */
-            const uint8_t sec = en_sec;
-            en_render(buf, 256, 2048);
-            sample += 256u;
-            for (j = 0; j < 4; j++)
-                ch1[j] = (uint8_t)en_chord[j];
-            if (ch1[0] != ch0[0] || ch1[1] != ch0[1] || ch1[2] != ch0[2] || ch1[3] != ch0[3]) {
-                since_change = 0;
-                for (j = 0; j < 4; j++)
-                    ch0[j] = ch1[j];
-            } else if (since_change < 99999u) {
-                since_change += 256u;
-            }
-            if (sec == EN_SEC_BREAK && last_sec == EN_SEC_GROOVE) {      /* a break began */
-                breaks++;
-                near += since_change < 3u * 44100u;
-            }
-            if (sec == EN_SEC_GROOVE && last_sec != EN_SEC_GROOVE)
-                drops++;
-            last_sec = sec;
-            if (sec == EN_SEC_BREAK && en_sec_req == 0 && breaks && blk > 200)
-                en_section(EN_CMD_BUILD);             /* (the UI's part: a break lasts a few bars here, then the build) */
-        }
-        (void)filled;
-        (void)dropkick;
-        CHECK(breaks >= 1, "the DJ in SYNC: no break in 70 s (breaks %d)", breaks);
-        CHECK(near == breaks, "every break began with a chord change (%d of %d)", near, breaks);
-        CHECK(drops >= 1, "a drop came (%d)", drops);
-        en_dj_sync(0);
-        en_init();
-        en_play(1);
-    }
-
     /* sections by style (DK_SECT_TABLE): a GRIME breakdown keeps the kick, a DRILL one the hats, a GHOST one stops the drums; a MINIMAL build
      * takes eight bars, a DRILL one two */
     {
@@ -2815,7 +2831,6 @@ int main(int argc, char **argv)
             en_set(P_DD_CHANGE, 0);
             en_set(P_DD_MUTATE, 0);
             en_set(P_DD_EVERY, 0);
-            en_dj_sync(0);                       /* (a test before may leave the DJ breaking on chord changes) */
             en_play(1);
             en_section(EN_CMD_A);
             run(2.0f);
@@ -2826,7 +2841,7 @@ int main(int argc, char **argv)
                 run(0.02f);
                 if ((en_bars - 1u) % 16u == 8u && bar != bar_last) {
                     bar_last = bar;
-                    src[nb++] = en_lane_src[1];   /* (the snare: amb.c L_SNARE) */
+                    src[nb++] = en_lane_src[1];   /* (the snare: engine/sequencer.inc L_SNARE) */
                 }
             }
             for (p = 4; p < nb; p++, n++) {
@@ -2871,7 +2886,6 @@ int main(int argc, char **argv)
             en_set(P_TEMPO, 160);
             en_set(P_HUMAN, 0);                  /* (each note on its step: bass_at its sixteenth) */
             en_set(P_MIDI, 1);
-            en_dj_sync(0);
             en_play(1);
             en_section(EN_CMD_A);
             run(2.0f);
@@ -2918,7 +2932,6 @@ int main(int argc, char **argv)
             en_set(P_DD_CHANGE, 0);
             en_set(P_DD_MUTATE, 0);
             en_set(P_DD_EVERY, 0);
-            en_dj_sync(0);
             en_play(1);
             en_section(EN_CMD_A);
             run(2.0f);
@@ -2972,7 +2985,6 @@ int main(int argc, char **argv)
                 for (l = 0; l < EN_NLANE; l++)
                     en_pats[p][l] = pats[p][l];
             en_set(P_MIDI, 1);
-            en_dj_sync(0);
             en_intro(k == 2 ? 4 : 0);
             en_play(1);
             for (t = 0.0f; t < 60.0f && bar < 18u; t += 0.006f) {   /* each block's drum hits, by the bar and the step they sound in */
@@ -3046,7 +3058,6 @@ int main(int argc, char **argv)
             for (p = 0; p < EN_NPAT; p++)
                 for (l = 0; l < EN_NLANE; l++)
                     en_pats[p][l] = pats[p][l];
-            en_dj_sync(0);
             en_intro(0);
             en_play(1);
             t = 0.0f;
@@ -3117,7 +3128,6 @@ int main(int argc, char **argv)
                 for (l = 0; l < EN_NLANE; l++)
                     en_pats[p][l] = pats[p][l];
             en_set(P_DRIFT, 0);
-            en_dj_sync(0);
             en_play(1);
             run(2.0f);
             for (t = 0.0f; t < 30.0f; t += 0.1f) {
@@ -3156,6 +3166,103 @@ int main(int argc, char **argv)
     CHECK(peak < 0.01f, "quiet after stopping (%f)", (double)peak);
     CHECK(midi_count > 50u, "MIDI out (%u)", midi_count);
 
+    /* (last: what it plays would shift the random streams the tests above measure) */
+    /* a lead key held while the arrangement has the lead out sounds on: the line's thinned steps never let go of it */
+    {
+        int blk, j;
+        double e = 0.0;
+        en_init();
+        en_set(P_PAD, 0);
+        en_set(P_BASS, 0);
+        en_set(P_PULSE, 0);
+        en_set(P_NOISE, 0);
+        en_set(P_CM_LVL, 0);
+        en_set(P_ACID, 80);
+        en_play(1);
+        for (blk = 0; blk < 3000 && !(en_drum_pos == 1); blk++)   /* (just after a bar line: the bar's stage holds to its end) */
+            en_render(buf, 64, 2048);
+        en_ar_out(EN_TR_ACID);
+        en_note(EN_V_ACID, 60, 1);
+        for (blk = 0; blk < 300; blk++) {       /* ~0.43 s, the last ~0.15 s measured */
+            en_render(buf, 64, 2048);
+            if (blk >= 200)
+                for (j = 0; j < 128; j++)
+                    e += (double)buf[j] * (double)buf[j];
+        }
+        en_note(EN_V_ACID, 60, 0);
+        run(0.5f);
+        CHECK(e / (100.0 * 128.0) > 1e12, "a held lead key with the lead out: silent (mean square %.3g)", e / (100.0 * 128.0));
+    }
+
+    /* HYBRIDS: a style group played by another style (en_part_style) after a piece loads, the mixing plan's half-and-half. Four pairs
+     * for 60 s each, then every group in every style for a few seconds (the piece under it another style each time): no NaN, never a
+     * 2 s window gone silent, nothing past the limiter's ceiling */
+    {
+        static const struct { int g, group, h; const char *what; } PAIR[] = {
+            {0, PS_PAD, 2, "GHOST's pad under HEAVY"},
+            {3, PS_BASS, 0, "HEAVY's bass under FOOTWORK's drums"},
+            {9, PS_PLUCK, 8, "a DAYBREAK pluck over ROOTS"},
+            {5, PS_MIX, 6, "ATMOS (drumless) as the mix under DRILL's drums"},
+        };
+        int k, h, wrong = 0;
+        for (k = 0; k < (int)(sizeof PAIR / sizeof PAIR[0]); k++) {
+            const int bad0 = bad;
+            float rms;
+            hybrid(PAIR[k].g, 0, PAIR[k].group, PAIR[k].h, 60.0f);
+            rms = sqrtf(sum2 / (60.0f * 44100.0f * 2.0f));
+            printf("hybrid, %s: rms %.4f, peak %.3f, the quietest 2 s peaks %.4f\n", PAIR[k].what, (double)rms, (double)peak, (double)hybrid_quiet);
+            CHECK(bad == bad0 && rms > 0.015f && hybrid_quiet > 0.005f && peak < 0.99f, "hybrid, %s: rms %.4f, peak %.3f, quietest 2 s %.4f%s",
+                  PAIR[k].what, (double)rms, (double)peak, (double)hybrid_quiet, bad != bad0 ? ", NaN" : "");
+        }
+        for (k = 0; k < PS_N; k++)
+            for (h = 0; h < EN_NGENRE; h++) {
+                const int g = (h + 1 + k) % EN_NGENRE, bad0 = bad;   /* (1 + k <= 8: never h itself) */
+                hybrid(g, (h + k) % EN_NPIECES, k, h, 2.0f);
+                if (bad != bad0 || hybrid_quiet < 0.005f || peak > 0.99f) {
+                    wrong++;
+                    printf("   hybrid: group %d in %s under %s %d: peak %.3f, quietest 2 s %.4f%s\n", k, en_genre_name(h), en_genre_name(g),
+                           (h + k) % EN_NPIECES + 1, (double)peak, (double)hybrid_quiet, bad != bad0 ? ", NaN" : "");
+                }
+            }
+        CHECK(!wrong, "hybrids: %d of %d group and style combinations silent, clipped or NaN", wrong, PS_N * EN_NGENRE);
+    }
+
+    /* THE SHARED NOTES: with en_snap_pool(LEAD, PLUCK and PAD, C and G) every note the acid, the pluck and the pad start is a C or a G,
+     * in every style; with the snap cleared the other notes come back */
+    {
+        static const int PART[3] = {0, 1, 3};   /* the MIDI channels: the pad, the pluck, the acid */
+        const unsigned cg = 1u << 0 | 1u << 7;
+        uint32_t heard[3] = {0}, off_snap = 0, off_free = 0;
+        int g, k, pc;
+        for (g = 0; g < EN_NGENRE; g++) {
+            en_play(0);                         /* (stopped first: en_init while playing breathes the pad on its first notes) */
+            run(0.1f);
+            en_init();
+            en_snap_pool(1u << PS_LEAD | 1u << PS_PLUCK | 1u << PS_PAD, cg);
+            load_piece(g, 0);
+            en_set(P_MIDI, 1);
+            en_play(1);
+            memset(tonal_pc, 0, sizeof tonal_pc);
+            run(8.0f);
+            for (k = 0; k < 3; k++)
+                for (pc = 0; pc < 12; pc++) {
+                    heard[k] += tonal_pc[PART[k]][pc];
+                    off_snap += cg >> pc & 1u ? 0u : tonal_pc[PART[k]][pc];
+                }
+            en_snap_pool(0, 0);
+            run(2.0f);                          /* (the pad's voices take their notes at their next breaths) */
+            memset(tonal_pc, 0, sizeof tonal_pc);
+            run(8.0f);
+            for (k = 0; k < 3; k++)
+                for (pc = 0; pc < 12; pc++)
+                    off_free += cg >> pc & 1u ? 0u : tonal_pc[PART[k]][pc];
+        }
+        printf("shared notes: snapped pad %u, pluck %u, acid %u notes, %u off C and G; cleared %u off C and G\n", heard[0], heard[1], heard[2],
+               off_snap, off_free);
+        CHECK(heard[0] && heard[1] && heard[2], "shared notes: a part never played (pad %u, pluck %u, acid %u)", heard[0], heard[1], heard[2]);
+        CHECK(!off_snap, "shared notes: %u notes off C and G with the snap on", off_snap);
+        CHECK(off_free > 0u, "shared notes: no note off C and G with the snap cleared");
+    }
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;
 }

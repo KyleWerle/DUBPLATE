@@ -20,7 +20,7 @@ tap SAVE
 until part 2 4000
 until blpair1 136 4000
 turn PRESET 3
-until piece 3 10000
+until piece 3 60000
 expect par8 50
 # a later firmware's form
 objver 5 2
@@ -45,5 +45,5 @@ tap HOME
 wait 100
 expect view 0
 spin K4 1
-until genre 3 10000
+until genre 3 60000
 expect locked 0

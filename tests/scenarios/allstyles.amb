@@ -13,7 +13,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 3 10000
+until genre 3 60000
 setpar 99 23
 wait 100
 tap GLO
@@ -23,7 +23,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 4 10000
+until genre 4 60000
 setpar 99 24
 wait 100
 tap GLO
@@ -33,7 +33,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 6 10000
+until genre 6 60000
 setpar 99 26
 wait 100
 tap GLO
@@ -43,7 +43,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 10 10000
+until genre 10 60000
 setpar 99 30
 wait 100
 tap GLO
@@ -53,7 +53,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 8 10000
+until genre 8 60000
 setpar 99 28
 wait 100
 tap GLO
@@ -63,7 +63,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 9 10000
+until genre 9 60000
 setpar 99 29
 wait 100
 tap GLO
@@ -73,7 +73,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 2 10000
+until genre 2 60000
 setpar 99 22
 wait 100
 tap GLO
@@ -83,7 +83,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 1 10000
+until genre 1 60000
 setpar 99 21
 wait 100
 tap GLO
@@ -93,7 +93,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 7 10000
+until genre 7 60000
 setpar 99 27
 wait 100
 tap GLO
@@ -103,7 +103,7 @@ expect saved 1
 tap HOME
 wait 300
 spin K4 1
-until genre 5 10000
+until genre 5 60000
 setpar 99 25
 wait 100
 tap GLO
@@ -118,32 +118,32 @@ wait 500
 expect genre 0
 expect par99 20
 spin K4 1
-until genre 3 10000
+until genre 3 60000
 expect par99 23
 spin K4 1
-until genre 4 10000
+until genre 4 60000
 expect par99 24
 spin K4 1
-until genre 6 10000
+until genre 6 60000
 expect par99 26
 spin K4 1
-until genre 10 10000
+until genre 10 60000
 expect par99 30
 spin K4 1
-until genre 8 10000
+until genre 8 60000
 expect par99 28
 spin K4 1
-until genre 9 10000
+until genre 9 60000
 expect par99 29
 spin K4 1
-until genre 2 10000
+until genre 2 60000
 expect par99 22
 spin K4 1
-until genre 1 10000
+until genre 1 60000
 expect par99 21
 spin K4 1
-until genre 7 10000
+until genre 7 60000
 expect par99 27
 spin K4 1
-until genre 5 10000
+until genre 5 60000
 expect par99 25

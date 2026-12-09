@@ -7,7 +7,7 @@
 DUBPLATE turns the FM-1 into a bass music groovebox. Eleven styles, each with ten factory pieces, in the order of a night
 from dusk to dawn: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, UPDRAFT and DAYBREAK. Each style has its own drums, sub and bass, lead, plucks,
 pads and percussion, its own phrasing, drops and breakdowns, and its own scene on the screen. The auto-DJ plays a set
-by itself. FLIP and CHANGE move every part inside the style's range, so a piece keeps moving without leaving its
+by itself, and mixes one piece into the next like a DJ's records. FLIP and CHANGE move every part inside the style's range, so a piece keeps moving without leaving its
 style. Each power-on presses a new record: the same piece grows its own way each time, and a saved piece replays
 exactly. Play along on the keys and record into any part, the chords included, while the composer makes room for
 you; or turn the composer off and build a piece from nothing while the auto-DJ arranges it.

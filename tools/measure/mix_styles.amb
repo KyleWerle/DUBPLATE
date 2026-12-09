@@ -1,0 +1,28 @@
+# The style mixes for the listen set (tools/measure/mix_listen.sh): HEAVY H01, then STYLE one click right every half minute after a
+# landing, LENGTH 16: FOOTWORK, BATTLE, ATMOS, UPDRAFT, DAYBREAK, ROOTS. build/listen/mix/styles.wav
+seed 0
+wait 3000
+dj 0
+wait 200
+expect view 0
+wav styles.wav
+wait 30000
+spin K4 1
+until genre 3 90000
+wait 30000
+spin K4 1
+until genre 4 90000
+wait 30000
+spin K4 1
+until genre 6 90000
+wait 30000
+spin K4 1
+until genre 10 90000
+wait 30000
+spin K4 1
+until genre 8 90000
+wait 30000
+spin K4 1
+until genre 9 90000
+wait 30000
+wavstop

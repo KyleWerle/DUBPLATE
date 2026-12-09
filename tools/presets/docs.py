@@ -97,7 +97,7 @@ DOCS = {
                        "triplets on 3 and 11, a 1/32 pair on 14, the clap doubled on 13); late_kick (the kick about 19 ms "
                        "behind the hats); soft_snare (full on 3, soft on its other steps); accent_three (the half-time backbeat: the snare on 3 accented); written_ghosts (a written snare on a "
                        "ghost_snare step plays as a ghost, so a pattern holds its own ghosts).",
-    "drums.variation": "How the groove varies bar to bar (amb.c var_bar).",
+    "drums.variation": "How the groove varies bar to bar (dubplate/groove.inc var_bar).",
     "drums.variation.perc_ghost_steps": "Steps where the perc may ghost.",
     "drums.variation.hat_ghost_steps": "Steps where the hats may ghost.",
     "drums.variation.ghost_pct": "The chance (%) of a ghost on those steps.",
@@ -132,7 +132,7 @@ DOCS = {
                        "3rd, the 2nd and 4th, the 4th alone; then the share (%) of the steps off the beat that are ghosts.",
     "drums.roam_lanes": "The drum lanes FLIP and CHANGE may thin or fill, hold on another pattern, or play on some bars only.",
     "drums.mix_fader": "The tracks on the drums' side of the MIX fader.",
-    "drums.ride": "The open-hat lane as a ride (amb.c hat_fire): the kit's own open hat, not choked by the closed hat, ringing "
+    "drums.ride": "The open-hat lane as a ride (engine/sequencer.inc hat_fire): the kit's own open hat, not choked by the closed hat, ringing "
                   "longer. Left out: an open hat the closed one chokes.",
     "drums.ride.tail_pct": "The ride's tail against the kit's open hat (%). 0: no ride.",
     "drums.ride.noise_pct": "The ride's noise against the kit's open hat (%): under 100 the metal rings out as a ping, over it a wash.",
@@ -150,14 +150,14 @@ DOCS = {
     # -------------------------------------------------------------------------------------------------- bass ---
     "bass.root_steps": "The root's rhythm, for the pieces whose bass_line is root.",
     "bass.riff": "The riff, for the pieces whose bass_line is riff when the bank is empty: its steps and a note a hit.",
-    "bass.bank": "The bass's bank of bar figures (amb.c bl_plan). home plays in every part but B; answer plays in B (none: "
+    "bass.bank": "The bass's bank of bar figures (dubplate/bass.inc bl_plan). home plays in every part but B; answer plays in B (none: "
                  "the home figures); turn ends a phrase. A figure: its steps and a note a hit, in semitones from the "
                  "chord's root, snapped to the scale unless bass.bank_snap is off; \"-\" is a rest (the note before stops there). A figure of three hits "
                  "or fewer holds each note to the next; a figure with a rest holds each note to the next hit or rest.",
     "bass.bank_snap": "How the bank's notes meet the scale: scale (a note outside it falls to the scale note below) "
                       "or off (the semitones as written, whatever the mode: the semitone under the root, the flat second; "
                       "in a minor scale a note on the key's major third still falls to the scale, so the key stays minor).",
-    "bass.changes": "The weights of the bank's phrase changes (amb.c bl_make): thinned to the beats, held long, the "
+    "bass.changes": "The weights of the bank's phrase changes (dubplate/bass.inc bl_make): thinned to the beats, held long, the "
                     "second half up an octave (lift), an octave flick into the next bar (pickup), pushed a sixteenth late "
                     "(shift), the second half resting.",
     "bass.fall_s": "How long a held note's top takes to fall to a third, in seconds (0: the line's own 0.43 s).",
@@ -173,7 +173,7 @@ DOCS = {
     "bass.loudness_db": "How loud each bass sound plays in this style, in dB against the style's median sound. A sound "
                         "swapped in (NEW BASS, FLIP, CHANGE) plays at the piece's own sound's loudness. Measured, not set by "
                         "ear: `just bass-loud`, then tools/measure/bass_loud.py.",
-    "bass.roles": "The bass notes' roles (amb.c bl_shape).",
+    "bass.roles": "The bass notes' roles (engine/bass_line.inc bl_shape).",
     "bass.roles.ghosts": "Ghost notes a bar.",
     "bass.roles.restrikes": "Times a bar the top is struck again under a held note.",
     "bass.roles.level_spread_db": "A riff's top level across its notes (dB).",
@@ -192,7 +192,7 @@ DOCS = {
     "bass.bus.out_db": "The bus's level after the clip (dB).",
     "bass.width_pct": "The bass's stereo above 250 Hz (%): its top, decorrelated, as the side. The sub stays mono and a "
                       "mono sum is unchanged. 0: the bass in the middle.",
-    "bass.motion": "The bass's wobble (amb.c bm_step): bars of four beats, each beat a shape and a cycle restarted on the "
+    "bass.motion": "The bass's wobble (dubplate/bass.inc bm_step): bars of four beats, each beat a shape and a cycle restarted on the "
                    "beat (\"rise 1/8\"; shapes sine, tri, rise, fall, gate, dip, or none for the Shape knob's; cycles knob, "
                    "1/4, 1/8, 1/8t, 1/16, 1/2). home plays in every part but B, answer in B, turn ends a phrase. The lift is a "
                    "fill in the bass: end and any are its chance (%) in a phrase's last bar and in any other, oct how far the "
@@ -209,18 +209,18 @@ DOCS = {
                        "until the next note (with or without bars). No bars: the sub is a solid wall.",
 
     # -------------------------------------------------------------------------------------------------- lead ---
-    "lead.expansion": "The lead track as the bass line's expansion (amb.c ax_step): mode free (its own 303 line), lock "
+    "lead.expansion": "The lead track as the bass line's expansion (dubplate/expansion.inc ax_step): mode free (its own 303 line), lock "
                       "(with the bass's notes), answer (in the bass's rests) or over (moving while the bass holds); how far "
                       "its cutoff follows the bass's wobble (%), its resonance (%), and in free the chance (%) a phrase "
                       "locks to the bass.",
-    "lead.answers": "The lead line's phrases when its Answer knob is on Style (amb.c ac_phrase): A B A and a turnaround; a "
+    "lead.answers": "The lead line's phrases when its Answer knob is on Style (engine/tick.inc ac_phrase): A B A and a turnaround; a "
                     "weight for each answer.",
     "lead.lengths": "The lengths (steps) FLIP and CHANGE may give the lead line.",
 
     # ------------------------------------------------------------------------------------------- pluck, pad ---
     "pluck.rate": "The pluck's rate: 1/4, 3/16, 1/8, 1/16 or 1/2.",
     "pluck.width_pct": "The pluck's stereo spread, % of its family's width.",
-    "pluck.dynamics": "The pluck's level by a note's role, in dB under the loudest (amb.c cm_role_vel): the first note of "
+    "pluck.dynamics": "The pluck's level by a note's role, in dB under the loudest (engine/pluck.inc cm_role_vel): the first note of "
                       "the 8-bar phrase, of any other bar, on the bar's middle, on a beat, an eighth, a sixteenth, a ghost; "
                       "ghost_pct: how often another note is a ghost.",
     "pluck.articulation": "The pluck's articulations (%): open (the first note rings longer), mute (a note between the beats "
@@ -254,7 +254,7 @@ DOCS = {
     "space.latched": "The effects latched on: vinyl, tape, pump, phaser.",
     "space.echo_times": "The echo times FLIP may pick.",
     "space.reverb_types": "The reverb types FLIP may pick.",
-    "space.pan_pct": "The side parts' places, for width round a centred bass, kick and snare (amb.c AUX_PAN): each part "
+    "space.pan_pct": "The side parts' places, for width round a centred bass, kick and snare (engine/harmony.inc AUX_PAN): each part "
                      "keeps one place, nothing moves over time and nothing alternates hit by hit. A place is a gain on each "
                      "side, so the mono sum stays the sound. 0 or left out: the part where it always sits.",
     "space.pan_pct.hat": "The hats' place, % of the way out: below 0 left, above 0 right; the closed and the open hat together.",

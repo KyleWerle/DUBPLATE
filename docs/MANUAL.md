@@ -144,7 +144,7 @@ The FM-1 has 27 keys from **F3** to **G5**: sixteen white and eleven black.
 | **MASTER** | Volume. | |
 | **SELECT** | The next or last page. In the FX menu: the next bank. On a settings page: the next settings page. | |
 | **ALGORITHM** | The mood, on every page (0 chill to 100 peak). | With **SEL**: the sound of the part on screen; on a drum page, the kit. |
-| **PRESETS** | The next piece. While playing, the piece is cued (section 5). | |
+| **PRESETS** | The next piece. While playing, the piece is cued and mixes in (section 5). | |
 | **KNOB 1-4** | The four values of the page. | |
 | **HOME** | The Play screen; again, PERFORM; again, the Play screen. Out of the FX menu or the settings: back to the one you were on. | The settings (section 14). |
 | **ENV** | Pad, then Chords. | Its help card. |
@@ -195,8 +195,8 @@ The screen has three bands: a header at the top, the main area and the knobs at 
 
 - **The header** names the page and its place in its group (`BASS 1/5`). On the Play screen it shows the style's
   tag, the key and scale, the piece's code and the tempo. `FX` shows while an effect is latched. Messages appear
-  here: what a button did, or what is coming (`FLIP NEXT BAR`, `PIECE H02 CUEING`). While a black key holds an
-  effect (section 10), the header names the effect in place of the style's tag or the page's name.
+  here: what a button did, or what is coming (`FLIP NEXT BAR`, `PIECE H02 CUEING`, `MIX IN 3`). While a black key
+  holds an effect (section 10), the header names the effect in place of the style's tag or the page's name.
 - **The climb mark** is a dot and five segments after the piece's code on the Play screen, and after the page's
   name on the other pages. It lights when **SAVE** would store something other than the stored piece (section 6).
   The segments show how far the piece has moved: one segment for a small change, all five for ten changes or more.
@@ -252,24 +252,87 @@ a few of their own effects latched on (vinyl, tape, pump or phaser).
 ### Choosing a piece or a style
 
 - **PRESETS** chooses the piece.
-- **STYLE**, the fourth knob on the Play screen, chooses the style. A new style starts on its first piece, on its
-  intro. The knob goes round: one click right from DAYBREAK is ROOTS, and one click left from ROOTS is DAYBREAK.
+- **STYLE**, the fourth knob on the Play screen, chooses the style. A new style plays its piece of the same number.
+  The knob goes round: one click right from DAYBREAK is ROOTS, and one click left from ROOTS is DAYBREAK.
 
 ![A piece cued](img/screen-cue.png)
 
 When the music is stopped, the choice comes in at once. While the music plays, a turn only browses:
 
 1. Turn **PRESETS** or **STYLE**. The screen shows the choice and says `CUEING`.
-2. Let the knob rest. After 2 seconds the choice locks (`LOCKED`). Or tap **SAVE**: the choice locks at once and
-   comes in on the next 2-bar line. That tap does not queue a section.
-3. The choice comes in on the next 2-bar line, one to three bars after it locks. The label counts down:
-   `IN 3 BARS`.
+2. Let the knob rest. After 2 seconds the choice locks (`LOCKED`). Or tap **SAVE**: the choice locks at once. That
+   tap does not queue a section.
+3. With the composer on, the piece or the style mixes in (below). With the composer off (section 10), the choice
+   comes in on the next 2-bar line, one to three bars after it locks. The label counts down: `IN 3 BARS`.
 
 ![A piece locked](img/screen-cue-locked.png)
 
 Turn again to choose another. Turn back to what plays to cancel (`STAYS`).
 
 ![The style picker](img/screen-style.png)
+
+### The mix
+
+With the composer on, a new piece comes in the way a DJ mixes one record into another. The piece playing goes into
+its OUTRO, and the new piece's parts come over a group at a time, each group on a 4-bar phrase line. The hats and
+the perc come first. The bass comes on the middle line, and the key comes with the bass: the scale, the root and
+the chords. The kick, the snare and the clap come last. The pad, the lead and the pluck each come on a line of
+their own. Until the key comes over, an incoming pad, lead or pluck plays only the notes that both keys share, so
+the two pieces do not clash.
+
+The tempo glides to the new piece's tempo a bar at a time. Two tempos more than 12 BPM apart do not glide: the mix
+goes through the old piece's breakdown and build in place of the OUTRO, and the tempo jumps on the drop. The new
+piece lands on its groove A after an OUTRO, or on the drop after a breakdown. The shared settings (swing, the sends
+and the buses) switch when the new piece lands.
+
+The header follows the mix on every screen. `MIX IN 3`, framed, counts the bars to the phrase line where the mix
+starts. Then `MIX>H07 3/6` names the incoming piece and how many of its six groups have come over, on a chip that
+fills from left to right as the mix runs and is full on the landing. On a page with a long name the chip says `MIX`
+alone. On the Play screen, a part's name lights in the mix's colour once its part has come over. The section line
+under the header counts down to the landing: `OUTRO > A IN 12`, or the build and the drop after a breakdown. A take
+that REC records (section 10) stops when a mix starts.
+
+![A mix waiting for its phrase line: MIX IN 3](img/screen-mix-in.png)
+
+![A mix running: three of six groups over, the landing in 12 bars](img/screen-mixing.png)
+
+A new style mixes in the same way, with its piece of the same number. Each group plays in the new style from the
+line where it comes over: the bass brings the new style's effects (vinyl, tape, pump, phaser) with the key. The
+header, the scene and the colours stay the old style's until the new piece lands. A style turned during a mix
+sends the mix there, as a piece cued does: the mix goes on into that style's piece of the number it was going to,
+the groups not yet over come in the new style, and the ones over change on the landing. Turned back to the style
+playing, the mix goes home into its piece. After the landing, the auto-DJ mixes between the new style's pieces.
+
+To mix in a piece or a style by hand:
+
+1. Turn **PRESETS** or **STYLE** while the music plays.
+2. Let the knob rest for 2 seconds, or tap **SAVE**. The choice locks.
+3. Wait for the next 4-bar phrase line. The mix starts there and runs as many bars as **LENGTH** on PERFORM
+   (section 7), at least 8 and at most 32.
+
+A piece or a style you cue replaces a mix that has not started yet, the auto-DJ's or your own. A style cued during
+a mix waits until the mix lands, then mixes in. During a style mix, PRESETS chooses among the new style's pieces.
+
+During a mix:
+
+- Tap **FLIP** (F#5) to bring the next group over on the next bar, the earliest planned first: `BASS NEXT BAR`.
+  Each tap brings one more. When every group is over or on its way, FLIP works as it does anywhere.
+- Tap **REC** to record into the incoming piece. The part the keys play comes over at once, and the take goes into
+  the new piece. The bass brings the key with it.
+- Cue another piece to send the mix there. The groups that have not come over come from the newest piece. The
+  groups already over stay until the landing, and then they change over too. If they had brought their key, the
+  key changes a second time. The tempo glides from where it is to the newest piece's tempo.
+- A key held over the key moment rings at its old pitch until you let it go. The next key plays the new key.
+- Tap **SAVE** to cut: every group not yet over comes over on the next bar, and the new piece plays alone.
+- **SEL** + **SAVE** (on Global, **SAVE** alone) stores nothing, because two pieces play. The screen says
+  `NO SAVE` / `MIXING`.
+- **STOP** finishes the mix at once. The new piece is then the piece, and **PLAY** starts it from its top.
+
+PERFORM shows the mix as a junction. The incoming piece's line leaves the route where the mix starts, runs under
+it and joins it where the new piece lands. Each group is a dot on that line at its bar, filled when it has come
+over, and the bass's dot names the key it brings. The meters of the tracks that have come over light in yellow.
+
+![PERFORM during a mix: the incoming line, the key it brings, the bass in 3 bars](img/screen-perform-mixing.png)
 
 ### Power-on
 
@@ -292,7 +355,8 @@ variations again, exactly. FLIP and CHANGE after that are still new each time.
 ### Saving a piece
 
 Hold **SEL** and press **SAVE**, on any page. On the Global page, **SAVE** alone saves too. The header says
-`STORED` and the piece's code. Saving does not work while the FX menu is open.
+`STORED` and the piece's code. Saving does not work while the FX menu is open. Saving does not work during a mix
+either, because two pieces play (section 5): the screen says `NO SAVE` / `MIXING`.
 
 The piece is saved as you hear it. The sounds, knob moves and new lines that FLIP and CHANGE made become its own:
 a new lead or pluck line, a new chord walk and the bass's new figures. The save also stores the chords heard, the
@@ -355,7 +419,7 @@ tracks' meters, the effects that are on, the part the keys play and the mood.
 | Knob | What it does |
 |---|---|
 | **AUTO-DJ** | Right: on. Left: off. A new FM-1 starts with it on. |
-| **LENGTH** | How long a groove runs before the auto-DJ moves on: 8, 16, 32 or 64 bars, or CHORDS (until the chord changes). |
+| **LENGTH** | How long a groove runs before the auto-DJ moves on: 8, 16, 32, 64 or 128 BARS. A mix you start by hand runs as many bars, at least 8 and at most 32 (section 5). |
 | **CHANGE** | How much CHANGE does on each turn, 0 to 100 (section 8). |
 | **SHAPE** | How big the breakdown is: 0 is four bars, 50 about half the groove, 100 as long as the groove. |
 
@@ -369,6 +433,11 @@ again to let go.
 A round is one groove and its way on. With the composer on, each round's groove starts with new hats, open hat and
 perc on pattern 1, over the same kick, snare and clap (section 13). A piece's first groove plays its own pattern 1.
 
+With **Pieces** on (below), each piece rolls how many rounds it gets when it comes in. In the piece's last round,
+the groove ends into a mix with the next piece (section 5). Three mixes in four go through the OUTRO; the fourth
+goes through the breakdown and build. The auto-DJ picks the next piece at random and plays every piece of the style
+before it repeats one. With **Pieces** OFF, the auto-DJ never changes the piece.
+
 Parts leave and come back by their sequence, never by a mute. A part that leaves plays only its quarter notes for
 a bar, then rests; it comes back the same way, over two bars. Notes keep their tails. The drop and **PLAY** bring
 every part to its place at once. Your own mutes (section 10) and the effects stay mutes.
@@ -377,7 +446,7 @@ The auto-DJ has four more settings on the AUTO DJ settings page (section 14):
 
 | Knob | What it does |
 |---|---|
-| **Pieces** | A new piece after so many rounds: OFF, EVERY ROUND, 2, 4 or 8 ROUNDS. |
+| **Pieces** | How many rounds a piece gets before the auto-DJ mixes in the next: OFF, SHORT (1-2 rounds), MID (2-4) or LONG (4-8). The knob shows the range in bars at the current **LENGTH**: MID at 16 BARS shows `32-64`, and `1K` is 1024 bars. |
 | **Ramp** | The tempo climbs over a piece's rounds: OFF, +2, +4, +8 or +12 BPM. |
 | **Intro** | A slow build from **PLAY**: OFF, 1, 2, 4 or 8 minutes. |
 | **Key** | The key at the drop: SAME, +2, +3, +5 or +7 semitones, or WALK (each new piece a fourth or a fifth on). |
@@ -446,6 +515,9 @@ Each tap queues the next section on the ring for the next bar: INTRO, A, B, C, B
 comes only out of a breakdown or a build: in a groove the ring skips DROP and goes to OUTRO. The header says the
 section and `NEXT BAR`. When a groove goes into a breakdown, the back half of its last bar is a THIN (below), so
 the breakdown comes as a release.
+
+During a mix (section 5), a tap cuts to the new piece: every part not yet over comes over on the next bar, and the
+new piece plays alone. The header says the piece and `NEXT BAR`.
 
 ### Hold SAVE: the map
 
@@ -610,10 +682,10 @@ The SAVE map, the shortcut list and the mix on **GLO** show no take.
 Clearing changes only the piece that plays. The stored piece keeps its recordings until you save.
 
 - **Hold REC** for 1 second to clear the part the keys play. The part goes back to the composer (`CLEARED`; with the
-  composer off the part stays empty), and recording stays on; with no take going, one starts with its count-in. The first
+  composer off the part empties at once and stays empty), and recording goes on at once; with no take going, one starts, with no count-in. The first
   key you play into the part starts it again as a first take. Stop before that, and the composer keeps it. For a cleared progression, the chord walk goes on from the chord that plays.
 - **Tap REC twice** within a third of a second to clear every part: the lead and pluck lines, the drums, the bass
-  line and the progression. The header says `ALL CLEARED` / `SAVE TO KEEP IT`. Recording goes on, and each part
+  line and the progression. The header says `ALL CLEARED` / `SAVE TO KEEP IT`. Recording goes on at once, with no count-in, and each part
   starts again as a first take.
 
 Do not stop a take and start the next one in quick succession. Two taps of **REC** within a third of a second clear
@@ -639,6 +711,7 @@ With the composer off:
 - **The auto-DJ** plays its whole form over what you recorded, even over nothing: the sections, the breakdowns, the
   builds, the drops and the fills. It brings your parts in and out by their sequence, as it does the composer's. It
   does not change to another piece, and CHANGE does not thin parts out.
+- **A piece or a style you choose** comes in on the next 2-bar line, without a mix (section 5).
 - **The fills** aim at your snare and clap hits: RUSH, DRAG, STUMBLE, DROPOUT and SPLIT play on them. With no snare
   or clap recorded, a fill plays on your busiest lane. With no drums recorded, there is no fill. THIN plays as
   always.
@@ -1042,7 +1115,8 @@ Check **MASTER**, and that the music plays (**PLAY**). Then check:
 Press **PLAY**. A button or key other than **PLAY** on the boot card goes to the Play screen with the music stopped.
 
 **A turn of PRESETS or STYLE does nothing.**
-While the music plays, the choice waits: 2 seconds of rest, then the next 2-bar line (section 5).
+While the music plays, the choice waits: 2 seconds of rest, then a mix from the next 4-bar phrase line (with the
+composer off, the next 2-bar line). During a mix, a new style sends the mix there (section 5).
 
 **The composer's part stops when I play along.**
 The part is in your hand (section 10). The composer's line comes back four bars after your last note.

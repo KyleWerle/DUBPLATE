@@ -16,5 +16,5 @@ shot resting.png
 wait 300
 shot locked.png
 expect piece 0
-until piece 1 8000
+until piece 1 60000
 expect bareven 1

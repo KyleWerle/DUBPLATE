@@ -1,13 +1,18 @@
-# UPDRAFT turned in on STYLE while playing comes in on its opening, as it does from Play: its INTRO part, the drums out, the header
-# counting the bars down (OPEN 16 .. OPEN 1), then A with the drums in (drumhits: the hits since hitszero). A piece of it turned in on PRESET opens again.
-# The knob from HEAVY: FOOTWORK, BATTLE, ATMOS, UPDRAFT.
+# UPDRAFT started from Play comes in on its opening: its INTRO part, the drums out, the header counting the bars down (OPEN 16 ..
+# OPEN 1), then A with the drums in (drumhits: the hits since hitszero). A piece of it turned in on PRESET mixes in and lands on A, no
+# opening (as a style turned in while playing does: mixstyle). The knob from HEAVY: FOOTWORK, BATTLE, ATMOS, UPDRAFT; stopped, it comes at once.
 seed 0
 wait 9000
 expect playing 1
 expect genre 0
 expect openleft 0
+tap PLAY
+wait 300
+expect playing 0
 spin K4 4
-until genre 10 12000
+wait 100
+expect genre 10
+tap PLAY
 until openleft 16 4000
 expect part 0
 hitszero
@@ -26,8 +31,6 @@ wait 1500
 expect drumhits >0
 shot in.png
 spin PRESET 1
-until piece 1 10000
-until openleft 16 4000
-expect part 0
-until part 1 40000
+until piece 1 60000
+until part 1 4000
 expect openleft 0

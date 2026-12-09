@@ -61,7 +61,16 @@ void project_start(uint32_t seed);       /* power-on (seed 0: the first piece, e
 void ui_select_preset(int g, int i);    /* DARK-1: genre g, piece i, as the UI would take them */
 extern uint32_t ui_sel_log[4], ui_sel_ring[32][3];
 void project_apply(void);                /* every value to the engine (boot, a piece) */
-const char *piece_name(int i);           /* "01" .. "10" */
+#define PG_PLAYER PS_N                   /* the player's own settings (the globals): in no style group */
+#define PG_PIECE ((1u << (PS_N + 1)) - 1u)   /* every style group and the player's own: a whole piece */
+int project_par_group(int p);            /* the style group a setting belongs to (PS_*), or PG_PLAYER */
+void project_apply_groups(unsigned groups);   /* the groups' values (a bit each, PS_* and PG_PLAYER) to the engine */
+void project_apply_groups_g(unsigned groups, int g);   /* the same, the groups played in style g (a style mix) */
+void project_keep(void);                 /* the piece playing, into its slot (a mix's start) */
+int project_load_style(int g);           /* a style mix's start: the piece kept, style g's bank in the slots, the style heard kept; -1 as project_set_genre */
+void project_take_groups(int i, unsigned groups);   /* piece i's style groups from its slot into play (a mix, a group at a time) */
+void project_land(int i);                /* piece i is the piece playing (a mix's landing, every group taken) */
+const char *piece_name(int i);           /* slot i's name, "H01" (the style the slots hold) */
 void project_piece(int i);               /* the playing piece kept as it is, piece i taken up as it was left */
 int project_set_genre(int g);            /* another bank: the pieces as they were left in it (or their recipes), the same number playing; -1 when a piece saved in the old one did not write */
 int project_piece_save(void);            /* the playing piece, as it is, into the bank; -1: the style is locked (project_locked) */

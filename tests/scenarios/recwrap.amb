@@ -1,0 +1,19 @@
+# A key held over the line's end during a take goes on round to its start: the lead's steps from the note to the end and from the
+# start on are all written, sliding on. Held all the way round, the hold stops back at the note.
+seed 0
+wait 3000
+expect playing 1
+spin K3 -10
+spin K3 2
+expect jamv 2
+tap REC
+wait 4000
+expect rec 5
+# HEAVY's lead is eight steps long: from the bar's step 12 (the line's 4), held about six sixteenths: steps 4 to 7 and 0 to 1
+expect par42 8
+until drumpos 12 4000
+key w0 down
+wait 650
+key w0 up
+wait 50
+expect takeac &0x00F3

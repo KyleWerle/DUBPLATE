@@ -33,8 +33,7 @@ expect sec 0
 expect dice 0
 # HEAVY: breakdowns and drops until one brings a new bass
 spin K4 -3
-wait 8000
-expect genre 0
+until genre 0 60000
 press SAVE
 tapkey w4
 release SAVE

@@ -27,7 +27,7 @@
 | **MASTER** | Volume. | | |
 | **SELECT** | The next page. FX menu: the bank. Settings: the next page. Shortcut list: its next page. | | |
 | **ALGORITHM** | The mood, 0 chill to 100 peak, on every page. | | The sound of the part on screen (drum pages: the kit). |
-| **PRESETS** | The piece. Playing: browsed, locks after 2 s, comes in on a 2-bar line. | | |
+| **PRESETS** | The piece. Playing: browsed, locks after 2 s, mixes in from a 4-bar line. | | |
 | **KNOB 1-4** | The page's four values. FX menu: Filter, Crush, Throw, Wash. | | Sequencer: Euclid, rotate, chance, length. Lead line, knob 4: what mutates. |
 | **OCT- / OCT+** | An octave: on the pad, bass, lead, pluck pages that part, elsewhere the song. Sequencer: the lane. | Both 5 s: update mode. | |
 | **HOME** | Play; again PERFORM; again Play. Leaves the FX menu. | 0.7 s: the settings. | |
@@ -62,18 +62,18 @@ With Advanced on (hold **HOME**, knob 2), the buttons and **SELECT** also reach 
 | 1 **TEMPO** | 56-190 BPM. |
 | 2 **MIX** | 50 the full mix; left: the tonal parts alone; right: the drums alone. Not saved with a piece. |
 | 3 **KEYS** | What the keys play: PLUCK, PAD, LEAD, BASS, DRUMS. |
-| 4 **STYLE** | The style. Playing: browsed, locks, comes in on a 2-bar line. |
+| 4 **STYLE** | The style. Playing: browsed, locks, mixes in from a 4-bar line. |
 
 **PERFORM** draws the plan as a route over the scene: a bar a step, a station where a section starts, a square for a fill, a special or a FLIP, and what lands on the next bar in a closing frame. Under it: the eight tracks' meters, the effects on, the KEYS part, the mood.
 
 | Knob | PERFORM: the auto-DJ |
 |---|---|
 | 1 **AUTO-DJ** | Right on, left off. |
-| 2 **LENGTH** | A groove's length: 8, 16, 32, 64 bars, CHORDS. |
+| 2 **LENGTH** | A groove's length: 8, 16, 32, 64, 128 bars. |
 | 3 **CHANGE** | How much CHANGE does, 0-100. |
 | 4 **SHAPE** | The breakdown: 0 four bars, 50 half the groove, 100 as long. |
 
-**The auto-DJ** runs the sections on the bar clock: a groove, a fill on its last bar, then a breakdown, build and drop, or a shorter way on. Hold **SAVE** and press the section that plays to hold it there (`HOLD`); again to let go. The AUTO DJ settings page adds **Pieces** (a new piece after 1, 2, 4 or 8 rounds), **Ramp** (+2 to +12 BPM over the rounds), **Intro** (a slow build from PLAY, 1 to 8 min), **Key** (the drop's key: SAME, +2, +3, +5, +7, WALK).
+**The auto-DJ** runs the sections on the bar clock: a groove, a fill on its last bar, then a breakdown, build and drop, or a shorter way on. Hold **SAVE** and press the section that plays to hold it there (`HOLD`); again to let go. The AUTO DJ settings page adds **Pieces** (rounds before the next piece: OFF, SHORT 1-2, MID 2-4, LONG 4-8), **Ramp** (+2 to +12 BPM over the rounds), **Intro** (a slow build from PLAY, 1 to 8 min), **Key** (the drop's key: SAME, +2, +3, +5, +7, WALK).
 
 **FLIP** (**F#5**, playing only). On the next bar the flip lands: new sounds or kits, knobs gliding to new places, a new line, layers sitting out. Tap up to three times before the bar to stack flips. In a breakdown or build it also changes the build and drop to come. The screen turns a record over and lists the changes.
 
@@ -105,7 +105,9 @@ With Advanced on (hold **HOME**, knob 2), the buttons and **SELECT** also reach 
 
 <div class="cols">
 
-**Choosing.** **PRESETS** the piece, **STYLE** (Play, knob 4) the style; in the table's order, going round (DAYBREAK to ROOTS and back); a new style starts on its first piece. Stopped, the choice comes at once. Playing, a turn browses (`CUEING`); after 2 s of rest it locks (`LOCKED`) and comes in on the next 2-bar line, 1 to 3 bars later (`IN 3 BARS`). Turn back to what plays to cancel (`STAYS`).
+**Choosing.** **PRESETS** the piece, **STYLE** (Play, knob 4) the style, in the table's order and round, a style its piece of the same number. Stopped: at once. Playing: a turn browses (`CUEING`), locks after 2 s or **SAVE** (`LOCKED`) and mixes in (composer off: on a 2-bar line); turn back to cancel (`STAYS`).
+
+**The mix.** Composer on: a piece or a style mixes in from the next 4-bar line (`MIX IN 3`) over **LENGTH** (8-32 bars), the new parts over the OUTRO a group a line (`MIX>H07 3/6`), the key with the bass. **FLIP** brings the next group, **REC** records into the new piece, a new cue retargets; **SAVE** cuts; **STOP** ends it; no saves.
 
 **Power-on** goes to the style and piece you saved last; if none, a random ROOTS piece. The boot card shows a turntable while the piece loads, then **PLAY TO DROP**: **PLAY** starts the music, any other button goes to the Play screen stopped.
 
@@ -283,7 +285,7 @@ Each part's button opens its group; each press goes to the next page; from elsew
 | **SEL** + black 1-6 | Copy this pattern there. |
 | **SEL** + knob 1-4 | Euclidean hits, rotation, chance, lane length. |
 
-**The settings** (hold **HOME**): **SELECT** walks the pages, **FX** or **HOME** closes. Each page says what its knobs do.
+**The settings** (hold **HOME**): **SELECT** walks the pages (right: USB & MIDI, CHANGE, KEYS, FLEX; left: AUTO DJ, the effects'), **FX** or **HOME** closes.
 
 | Page | Knobs |
 |---|---|
@@ -293,8 +295,6 @@ Each part's button opens its group; each press goes to the next page; from elsew
 | CHANGE | Tone, Drums, Parts, Effects (page 2). |
 | KEYS | Arp, Hold, Rate, Range (page 4). |
 | FLEX | Page 5. |
-
-From SETTINGS, **SELECT** right: USB & MIDI, CHANGE, KEYS, FLEX. Left: AUTO DJ, then the effects' pages.
 
 **Help cards.** Hold **ENV**, **LFO**, **EDIT**, **ARP**, **GLO**, **OCT-** or **OCT+** for 0.9 s. **Tap SEL** for the shortcut list; **SELECT** turns its six pages; any button closes it.
 
@@ -310,8 +310,7 @@ From SETTINGS, **SELECT** right: USB & MIDI, CHANGE, KEYS, FLEX. Left: AUTO DJ, 
 
 <div class="cols">
 
-**The emulator** (kylewerle.github.io/DUBPLATE/emu/) is the real firmware in WebAssembly. Drag or scroll the knobs; Shift-click or right-click a button to hold it. The computer keyboard plays the panel too (Space PLAY, Enter REC, Q-I and A-K the white keys). **New start** switches it off and on. **Forget stored** clears what the browser keeps.
-
+**The emulator** (kylewerle.github.io/DUBPLATE/emu/) is the real firmware in WebAssembly. Drag or scroll the knobs; Shift-click or right-click a button to hold it. The computer keyboard plays the panel too (Space PLAY, Enter REC, Q-I and A-K the white keys).
 **Remote.** With the music stopped, **SEL** + **GLO** on the FM-1: its panel plays the emulator over USB MIDI (Connect MIDI in the emulator first). **SEL** + **GLO** again to come back, stopped. Any other MIDI keyboard plays the emulator's keys; **MIDI learn** maps its other controls.
 
 **Your own DX7 voices** play on the pluck, after its built-in sounds. On the installer page: **Load DX7 voices**, choose `.syx` files, tick the voices, **Send the chosen voices**. The editor page (kylewerle.github.io/DUBPLATE/editor/) edits parameters and DX7 voices.
@@ -324,10 +323,8 @@ From SETTINGS, **SELECT** right: USB & MIDI, CHANGE, KEYS, FLEX. Left: AUTO DJ, 
 
 - **No sound:** MASTER; PLAY; the MIX fader at one end; a mute (hold GLO); a latched effect (`FX` in the header); a part's level at 0; ATMOS has no drums; Remote.
 - **Nothing after the boot card:** press **PLAY**.
-- **`FLIP PLAY FIRST`:** FLIP works only while playing.
 - **The installer does not find the FM-1:** Chrome or Edge, a data cable, no DAW, allow SysEx. An old version offered: hard-refresh (Ctrl+F5).
 - **The buttons do not match their labels:** hold **OCT-** + **OCT+** while switching on for the hardware calibration.
-- **MIDI notes change the scale:** send on a channel other than 1.
 
 ### Credits and licence
 

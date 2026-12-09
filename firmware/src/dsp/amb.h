@@ -66,7 +66,7 @@ int en_user_count(void);                       /* how many are loaded */
 int en_user_next(void);                        /* the slot a single voice goes to: the next free one, or the last when all are in use */
 int en_ncm_snd(void);                          /* how many pluck sounds can be chosen now: the plain ones, the built-in DX voices, the loaded ones */
 const uint8_t *en_user_get(int slot);          /* a loaded voice's 128 bytes (to store) */
-void en_voice_unpack(const uint8_t *packed128, uint8_t *voice155);   /* the DX7's two formats: for single-voice dumps (155 bytes) and the tests */
+void en_voice_unpack(const uint8_t *packed128, uint8_t *voice155);   /* the DX7's two formats: for single-voice dumps (155 bytes and a 0 after the name: 156) and the tests */
 void en_voice_pack(const uint8_t *voice155, uint8_t *packed128);
 extern volatile float en_cm_level;             /* the counter-melody's level, for the screen */
 void en_style_sounds(int16_t *par);             /* a piece stored with a style (before 1.0.27): its sounds and
@@ -180,7 +180,6 @@ void en_flex_select(int pat);                  /* the Flex Beat pattern the FX_F
 #define EN_NFLEX 27                            /* a pattern for each of the 27 keys */
 void en_flx_hold(int on);                      /* a Flex Beat pad is held down (not latched): a one shot goes on, bar after bar, while it is, and ends on the bar line after it is let go */
 void en_fill_next(void);                       /* a drum fill in the next bar (the auto-DJ asks one bar ahead: the fill is the last bar before the break) */
-void en_dj_sync(int on);                       /* the auto-DJ follows the chord changes: the engine fills the bar before one and breaks on it */
 void en_intro(int secs);                       /* the intro (a setting): from Play the tracks come in one by one over this many seconds (the pad first, then hats, perc, kick, snare, bass, pluck, acid); 0 none */
 extern volatile float en_intro_k;              /* how far the intro is, 0..1 (1: in, or none) */
 extern volatile float en_drift_bars;           /* bars to the next chord change (the drift's), 99 when none is coming */
@@ -298,6 +297,7 @@ void en_trk(uint32_t mute, uint32_t solo);     /* the tracks' mutes and solos, a
 extern volatile uint8_t en_hand, en_hand_lanes; /* the parts in hand (EN_TR_* bits): played from the keys, until a phrase after the last note;
                                                    en_hand_lanes the drum lanes (EN_NDRUM) yielding to the player's hits */
 void en_sitout(uint32_t tracks);                /* the tracks CHANGE sits out, a bit a track: they thin out by the bar and come back the same way */
+void en_mix_in(uint32_t tracks);                /* a mix: the tracks the incoming piece plays now, a bit a track; the groove's part leaves them in (0: none) */
 void en_take(uint32_t take, uint32_t owned);    /* the parts a take writes into (in hand while it does, and a phrase after), and the parts whose line is the
                                                    player's recording (EN_TR_* bits): in hand, a recorded line plays on and its lanes never yield */
 void en_gate_pat(uint32_t steps);              /* the pattern gate (FX_GATEX): bit s, step s of its loop open */
@@ -370,6 +370,7 @@ extern uint32_t en_bl_ends;                    /* the bass's phrase-end gestures
 extern uint32_t en_acid_fired;                 /* the acid voice's notes (its own line or the bass's expansion) */
 float en_bl_env(void);                         /* the bass line's top's envelope now, 0..1 */
 float en_cm_vel(int slot);                     /* the pluck loop's velocity in slot, 0..1 (0: it rests) */
+void en_ar_out(int t);                         /* the arrangement takes track t out now (EN_TR_*), until the bar line puts it back */
 extern uint32_t en_bl_drops;                  /* the bass line's notes played as the phrase's drop (BR_DROP) */
 extern uint32_t en_sm_moved;                  /* the chunks the sub motion moved anything in: the pitch, the sub's level, the close */
 extern int en_key_lvl[EN_V_DRUM + 1], en_key_st[EN_V_DRUM + 1];   /* the last note from the keys by voice (EN_V_*): its level x 100 (the acid: its accent; the bass: its role), its step (the pluck: its slot) */
@@ -418,7 +419,7 @@ void en_acid_unpack(const uint8_t *b18);       /* and back into the engine (a st
 extern volatile uint16_t en_acid_gate, en_acid_acc;  /* its steps that play; those accented */
 extern volatile float en_acid_glow;
 extern volatile uint8_t en_held;              /* keys held playing the voices (en_note) */
-#define EN_NPROF 10                            /* the first core's stages (amb.c render_chunk PT): ticks summed since cleared, and the chunk count last */
+#define EN_NPROF 10                            /* the first core's stages (engine/render_mix.inc render_chunk PT): ticks summed since cleared, and the chunk count last */
 extern volatile uint8_t en_bass_c1;            /* 1: the drone and the acid are rendered by the other core */
 extern volatile uint8_t en_usb_fixed;          /* 1: the USB audio is rendered at unity gain (the master knob is the speakers' alone) */
 extern volatile uint8_t en_fm_dy;              /* 1: the DY voices (human-made DX7 voices) stand in for the thirty DX voices */
@@ -494,7 +495,15 @@ int en_style_pos(int g);                       /* style g's place on the STYLE k
 int en_sound_pool(int p, int g, int k);        /* sound parameter p's k-th sound in style g's pool (DK_*_POOL_TABLE), EN_POOL_RARE set on a
                                                 * rare one; -1 past the pool's end, or for a parameter with no pools */
 #define EN_POOL_RARE 128                       /* (dark_presets.h RARE) */
-void en_genre(int g);                         /* the style playing: its chords move in its own habits (DK_CHT_TABLE) */
+void en_genre(int g);                         /* the style playing, for every style group: its chords move in its own habits (DK_CHT_TABLE) */
+/* THE STYLE GROUPS: the parts that change over together in a mix, each reading its own style. TOP the hats, open hat, ride
+ * and perc; BEAT the kick, snare, clap and fills; HARM the chords (they change with the bass: the key moment); MIX the
+ * sections, the groove's variation, the duck, the buses and the trim (they change where the new piece lands). */
+enum { PS_TOP, PS_BEAT, PS_BASS, PS_HARM, PS_LEAD, PS_PLUCK, PS_PAD, PS_MIX, PS_N };
+void en_part_style(int group, int g);         /* one style group's style (en_genre sets them all) */
+int en_part_style_of(int group);              /* the style a style group plays in */
+void en_snap_pool(unsigned groups, unsigned pcs);   /* in a mix: the tonal parts of groups (a bit a PS_*: LEAD, PLUCK, PAD) play only pitch classes pcs (bit 0 C), each note to the nearest; groups 0: off */
+#define EN_LANE_GROUP(l) ((l) >= 3 ? PS_TOP : PS_BEAT)   /* a drum lane's group: kick, snare, clap the beat; hat, open hat, perc the top */
 const char *en_piece_name_g(int g, int i);
 const char *en_piece_title_g(int g, int i);    /* the piece's title, lower case, up to 23 characters: "the lake took a breath" */
 int en_genre_fx(int g, uint8_t out[12]);       /* DARK-1: the genre's tape / vinyl / pump settings (255: default) into out; returns what it latches (1 vinyl, 2 tape, 4 pump, 8 phaser) */

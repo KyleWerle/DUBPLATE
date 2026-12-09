@@ -11,12 +11,12 @@ expect piece 0
 expect tempo 142
 # piece 1 by the dial (H02, 140)
 turn PRESET 1
-until piece 1 10000
+until piece 1 60000
 expect tempo 140
 shot genre_heavy.png
 # each style's piece 1, by its tempo, its latched effects and its sound: right from HEAVY, round past DAYBREAK to ROOTS
 spin K4 1
-until genre 3 10000
+until genre 3 60000
 expect piece 1
 expect tempo 162
 expect fxlock 2097152
@@ -24,7 +24,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 4 10000
+until genre 4 60000
 expect piece 1
 expect tempo 162
 expect fxlock 0
@@ -32,7 +32,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 6 10000
+until genre 6 60000
 expect piece 1
 expect tempo 139
 expect fxlock 35651584
@@ -40,7 +40,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 10 10000
+until genre 10 60000
 expect piece 1
 expect tempo 160
 expect fxlock 2097152
@@ -48,7 +48,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 8 10000
+until genre 8 60000
 expect piece 1
 expect tempo 122
 expect fxlock 2097152
@@ -56,7 +56,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 9 10000
+until genre 9 60000
 expect piece 1
 expect tempo 140
 expect fxlock 35651584
@@ -64,7 +64,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 2 10000
+until genre 2 60000
 expect piece 1
 expect tempo 116
 expect fxlock 35651584
@@ -72,7 +72,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 1 10000
+until genre 1 60000
 expect piece 1
 expect tempo 140
 expect fxlock 2097152
@@ -81,7 +81,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 7 10000
+until genre 7 60000
 expect piece 1
 expect tempo 138
 expect fxlock 0
@@ -89,7 +89,7 @@ peakreset
 wait 2500
 expect peak_db_min -40
 spin K4 1
-until genre 5 10000
+until genre 5 60000
 expect piece 1
 expect tempo 140
 expect fxlock 0
@@ -98,7 +98,7 @@ wait 2500
 expect peak_db_min -40
 # one more: the whole way round, HEAVY again, its piece 1 as it was
 spin K4 1
-until genre 0 10000
+until genre 0 60000
 expect piece 1
 expect tempo 140
 expect fxlock 8388608
@@ -107,7 +107,7 @@ spin K1 3
 wait 100
 expect tempo 143
 spin K4 1
-until genre 3 10000
+until genre 3 60000
 spin K4 -1
-until genre 0 10000
+until genre 0 60000
 expect tempo 140

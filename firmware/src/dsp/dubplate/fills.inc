@@ -129,7 +129,7 @@ static int fg_pick(int kick_ok)                 /* a gesture by the style's weig
     uint8_t w[FG_N];
     int tries, k;
     for (k = 0; k < FG_N; k++)
-        w[k] = FG_W[chord_genre][k];
+        w[k] = FG_W[sty(PS_BEAT)][k];
     if (!kick_ok)
         w[FG_KICK] = 0;
     for (tries = 0; tries < 2; tries++) {
@@ -149,7 +149,7 @@ static int fg_pick(int kick_ok)                 /* a gesture by the style's weig
 
 static float fg_q(float t)                      /* the style's grid for a rush (DRILL's triplet 32nds, GRIME's 32nds) */
 {
-    const float q = FG_RUSH_SZ[chord_genre].q;
+    const float q = FG_RUSH_SZ[sty(PS_BEAT)].q;
     return q > 0.0f ? q * (float)(int)(t / q + 0.5f) : t;
 }
 
@@ -168,8 +168,9 @@ static void fill_plan(int st, int kind)         /* the gesture for the rest of t
 #endif
     switch (kind) {
     case FG_RUSH: {
-        const int n = FG_RUSH_SZ[chord_genre].lo + (int)(fq_rand() * (float)(FG_RUSH_SZ[chord_genre].hi - FG_RUSH_SZ[chord_genre].lo + 1));
-        const float win = fm_minf(room, fq_range(FG_RUSH_SZ[chord_genre].wlo, FG_RUSH_SZ[chord_genre].whi)), s0 = 16.0f - win;
+        const int g = sty(PS_BEAT);
+        const int n = FG_RUSH_SZ[g].lo + (int)(fq_rand() * (float)(FG_RUSH_SZ[g].hi - FG_RUSH_SZ[g].lo + 1));
+        const float win = fm_minf(room, fq_range(FG_RUSH_SZ[g].wlo, FG_RUSH_SZ[g].whi)), s0 = 16.0f - win;
         const float p = fq_rand() < 0.75f ? fq_range(0.5f, 0.85f) : fq_range(1.2f, 1.6f);   /* mostly speeding up, now and then slowing */
         const float v0 = fq_range(0.35f, 0.5f), v1 = fq_range(0.85f, 1.0f);
         for (k = 0; k < n; k++) {

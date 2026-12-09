@@ -336,9 +336,11 @@ static void draw_take_band(void)                 /* the take folded to a band at
     }
 }
 
-static void draw_parts_row(int32_t y)            /* the five parts over the scene's top: a recorded one dotted, one in hand framed */
+static void draw_parts_row(int32_t y)            /* the five parts over the scene's top: a recorded one dotted, one in hand framed; in a mix,
+                                                  * one come over lit in the incoming piece's colour */
 {
     static const uint8_t ORDER[5] = {JV_PAD, JV_BASS, JV_ACID, JV_PLUCK, JV_DRUMS};
+    const uint32_t came = mixing() ? mx_tracks(mx.over) : 0u;
     int32_t x = 4;
     int i;
     cv_tint(0, y, 240, PARTS_ROW_H, K_BG, 12);
@@ -349,7 +351,7 @@ static void draw_parts_row(int32_t y)            /* the five parts over the scen
             cv_disc(x + 3, y + 6, 2, REC_RED);
             x += hand ? 11 : 8;
         }
-        nx = cv_text(x, y + 1, &FONT_XS, JV_NAME[p], rec || hand ? jv_col(p) : K_DIM);
+        nx = cv_text(x, y + 1, &FONT_XS, JV_NAME[p], rec || hand ? jv_col(p) : came & part_tracks(p) ? mx_col() : K_DIM);
         if (hand)
             cv_frame(x - 3, y, nx - x + 5, PARTS_ROW_H, jv_col(p));
         x = nx + 9;

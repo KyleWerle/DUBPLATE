@@ -88,9 +88,9 @@ static const char *const RPG_NAME[4] = {"FULL", "3/4", "HALF", "1/4"};          
 static const char *const RPR_NAME[3] = {"OFF", "BEAT", "BAR"};                                      /* the repeat's slip refresh */                                       /* the USB audio's level: the master knob's, or fixed (a recording that does not move with the knob) */
 static const char *const KEYSET_NAME[6] = {"SAME", "+2", "+3", "+5", "+7", "WALK"};             /* the drop's key change, in semitones; WALK: each new piece a fourth or a fifth on */
 static const char *const SCQ_NAME[2] = {"AT ONCE", "NEXT BAR"};                                  /* when a scene comes */
-static const char *const DJG_NAME[5] = {"8 BARS", "16 BARS", "32 BARS", "64 BARS", "CHORDS"};   /* the auto-DJ's groove (CHORDS: until the chord changes) */
-static const char *const PIECES_NAME[5] = {"OFF", "EVERY ROUND", "2 ROUNDS", "4 ROUNDS", "8 ROUNDS"};   /* a new piece after that many rounds (dj_piece: 0 off, else dj_rounds + 1) */
-static const uint8_t DJ_ROUNDS[4] = {1, 2, 4, 8};
+static const char *const DJG_NAME[5] = {"8 BARS", "16 BARS", "32 BARS", "64 BARS", "128 BARS"};   /* the auto-DJ's groove */
+static const char *const PIECES_NAME[4] = {"OFF", "SHORT", "MID", "LONG"};   /* a new piece after a rolled count of rounds (dj_piece: 0 off, else dj_rounds + 1); shown in bars */
+static const uint8_t DJ_ROUNDS_LO[3] = {1, 2, 4}, DJ_ROUNDS_HI[3] = {2, 4, 8};   /* SHORT, MID, LONG: the rounds a piece gets, rolled when it comes in */
 static const char *const RAMP_NAME[5] = {"OFF", "+2 BPM", "+4 BPM", "+8 BPM", "+12 BPM"};        /* the tempo's climb over a piece's rounds */
 static const uint8_t RAMP_BPM[5] = {0, 2, 4, 8, 12};
 static const char *const INTRO_NAME[5] = {"OFF", "1 MIN", "2 MIN", "4 MIN", "8 MIN"};             /* the slow progression from Play */
@@ -148,7 +148,7 @@ static const struct {
     {"RING MOD", FX_RING, 0, {{"Tone", KN_PLAIN, EN_FXS_RM_FREQ, 0, 0}, {"Mix", KN_PLAIN, EN_FXS_RM_MIX, 0, 0},
                               {"", KN_NONE, 0, 0, 0}, {"", KN_NONE, 0, 0, 0}}},
     /* the performing settings: no effect on this page (31), and the settings are the UI's (uiv) */
-    {"AUTO DJ", 63, 0, {{"Pieces", KN_NAME, 0, PIECES_NAME, 5}, {"Ramp", KN_NAME, 16, RAMP_NAME, 5},
+    {"AUTO DJ", 63, 0, {{"Pieces", KN_NAME, 0, PIECES_NAME, 4}, {"Ramp", KN_NAME, 16, RAMP_NAME, 5},
                         {"Intro", KN_NAME, 17, INTRO_NAME, 5}, {"Key", KN_NAME, 4, KEYSET_NAME, 6}}},   /* (the groove's length and SHAPE: PERFORM's knobs) */
     {"SETTINGS", 63, 0, {{"Saver", KN_NAME, 5, SAVER_NAME, 4}, {"Advanced", KN_NAME, 49, ONOFF_NAME, 2}, {"Composer", KN_PAR, P_BLANK, 0, 0},
                          {"", KN_NONE, 0, 0, 0}}},   /* the settings most people want (HOLD HOME); the others are on the pages after it.
@@ -423,6 +423,8 @@ static struct {
     uint8_t save_map, save_q;          /* SAVE held: the map on the keys; the section queued by tapping (ring place + 1) until its bar comes */
     uint8_t dj_hold;                   /* HOLD: the auto-DJ stays in this section (its ring place + 1) until the player moves on */
     uint32_t save_bar, sp_until;       /* the bar the section was queued in; the special's end (ms) */
+    uint8_t sec_ask;                   /* a section the UI asked the engine for (EN_CMD_* + 1) until its bar comes: the engine takes it a block later */
+    uint32_t sec_ask_bar;              /* the bar it was asked in */
     uint64_t sp_mask;                  /* the special playing (SAVE + a black key): its effect, held until sp_until */
     uint8_t seq_held;                  /* SEQ held long enough: the sequencer opened this hold */
     uint8_t fx_menu;                   /* the FX menu is on: the keys are effects, the knobs the FX knobs */
@@ -435,7 +437,7 @@ static struct {
     uint8_t trk_m, trk_s;              /* the tracks muted and soloed (GLO held, the keys): a bit a track, not stored */
     uint32_t tap_t[4];                 /* tap tempo: the last taps */
     uint8_t tap_n;
-    uint8_t dj_on, dj_len, dj_piece;   /* the auto-DJ: on; its groove length (8, 16, 32, 64 bars); a new piece each round */
+    uint8_t dj_on, dj_len, dj_piece;   /* the auto-DJ: on; its groove length (8 .. 128 bars, DJ_LEN); Pieces: 0 off, else dj_rounds + 1 */
     uint8_t dj_shape;                  /* SHAPE (0..100): how big the arc, the odds of how a groove ends and its breakdown's length */
     /* the change routine behind FLIP and CHANGE (wander_fire): its settings for the change it is making, and what it has put on the piece */
     uint8_t w_amt;                     /* how much (subtle, medium, wild) */
@@ -484,6 +486,7 @@ static struct {
     uint8_t jst_line, jst_rec, jst_s, jst_pos;   /* REC: the line (0 pluck, 1 acid), recording, the step written last, the playhead last seen */
     uint32_t jst_pt, jst_dt;             /* when the playhead moved last, and how long a sixteenth takes (ms) */
     uint8_t rec_keys, rec_fresh, rec_parts;   /* REC records the keys (not the dots page's line); the parts (JV_* bits) whose line empties when the take starts, and those it writes into */
+    uint8_t blank_wiped;                         /* the parts (JV_* bits) cleared with the composer off: the composer's again when it comes on */
     uint8_t rec_hint;                    /* REC held: the hold is counting to a clear */
     uint32_t rec_tap_t;                  /* the last REC tap (a second one soon after clears every part) */
     uint16_t take_ac, take_dr[EN_NLANE];   /* the steps this take wrote: the lead's, each drum lane's */
@@ -515,12 +518,13 @@ static struct {
     uint8_t mood;                      /* the mood macro, 0 (chill) .. 100 (peak); 50 leaves the piece as it is */
     uint8_t dj_phase;                  /* groove 0, breakdown 1, build 2 */
     uint8_t fill_q;                    /* the drum fill asked for the next bar line (FILL_NAME's kind + 1), FILL_NOW added while it plays */
-    uint8_t dj_rounds, dj_ramp, intro; /* the SET page: rounds a piece gets (1, 2, 4, 8), the tempo's climb over them, the intro (kept in set_t.usb's bits 3 ..) */
+    uint8_t dj_rounds, dj_ramp, intro; /* the SET page: Pieces' length (0 SHORT, 1 MID, 2 LONG), the tempo's climb over a piece, the intro (kept in set_t.usb's bits 3 ..) */
+    uint8_t dj_nr;                     /* the rounds this piece gets (rolled from dj_rounds when it comes in) */
     uint8_t dj_round;                  /* the round the piece is in (from 0) */
     int8_t dj_toff;                    /* the ramp: BPM on the piece's tempo now (never stored) */
     int8_t dj_gstep, dj_shoff, dj_eoff;   /* the arc (dj_arc): this round's groove a step from the player's, SHAPE and CHANGE's amount moved */
     uint16_t dj_order;                 /* the pieces played since the round of pieces began (bit i: piece i) */
-    uint8_t dj_pq, dj_walk;            /* the piece waiting is the DJ's; the root walk (Key: WALK): semitones on the piece's root */
+    uint8_t dj_walk;                   /* the root walk (Key: WALK): semitones on the piece's root */
     uint16_t dj_n;                     /* bars in the phase */
     uint8_t dj_way, dj_blen;           /* how this groove ends (DJ_WAY_*), and its breakdown's bars */
     uint8_t dj_parts;                  /* the phrases of this groove that open in its next part (bit p: its bar 8p) */
@@ -546,7 +550,7 @@ static struct {
     uint8_t save_fact;                 /* SAVE went down on Global with SEL held: a store, or held on, the factory reset asked */
     uint32_t fact_ask_until;           /* the factory reset asked: SAVE before this confirms it; anything else, or the time, drops it */
     uint32_t shift_keys;               /* keys pressed while SEL (shift) was held: not notes, not effects */
-    uint8_t piece_q;                   /* a piece chosen while playing (SEL + PRESETS, or the auto-DJ's): its number + 1 */
+    uint8_t piece_q;                   /* a piece chosen by hand while playing: its number + 1 */
     uint8_t genre_q;                   /* a style chosen while playing (STYLE, GLO + PRESETS): its number + 1 */
     uint32_t piece_t, genre_t;         /* when the choice was last turned: it locks after SEL_REST_MS of rest */
     uint32_t piece_at, genre_at;       /* the bar a locked choice comes in on (sel_land_bar); 0 while it is not locked */
@@ -641,6 +645,10 @@ static int knob_get(int k);
 static void knob_range(int k, int *lo, int *hi);
 static void set_mode(int m);
 static void knob_text(int k, char *b);
+static int mixing(void);
+static int style_ahead(void);
+static int mx_flip(void);
+static void genre_fx(int g);
 static void tap_tempo(void)                    /* four taps or so: the tempo from their average */
 {
     const uint32_t now = plat_ms();
@@ -660,11 +668,11 @@ static void tap_tempo(void)                    /* four taps or so: the tempo fro
         say("TAP TEMPO", "TAP AGAIN");
     }
 }
-static const uint8_t DJ_LEN[5] = {8, 16, 32, 64, 16};   /* the fifth: SYNC, with the drift's chord changes (16 only for the bar of the count) */
+static const uint8_t DJ_LEN[5] = {8, 16, 32, 64, 128};
 static int dj_g(void)                          /* this round's groove: the player's length, or a step shorter or longer (dj_arc) */
 {
     const int k = (int)(ui.dj_len % 5u) + ui.dj_gstep;
-    return ui.dj_len % 5u == 4u ? DJ_LEN[4] : DJ_LEN[k < 0 ? 0 : k > 3 ? 3 : k];
+    return DJ_LEN[k < 0 ? 0 : k > 4 ? 4 : k];
 }
 #define DJ_G() (dj_g())
 static int dj_shape_now(void)                  /* this round's SHAPE: the player's, moved by dj_arc */
@@ -682,9 +690,22 @@ static int dj_break_bars(void)                 /* this breakdown's bars: the way
 {
     return ui.dj_blen ? ui.dj_blen : dj_break_len(DJ_G());
 }
+static int dj_groove_end(int g)                /* the groove's bars: a short cut keeps its length and ends the groove early, so the drop after it is a phrase's
+                                                * first bar */
+{
+    const int cut = ui.dj_way == DJ_WAY_SHORT ? ui.dj_blen : ui.dj_way == DJ_WAY_BUILD ? ui.dj_blen + en_build_bars() : 0;
+    return g - cut % 4;
+}
+static int dj_full_bars(int blen, int pb)      /* a full breakdown begun on phrase bar pb: as long as puts the drop on a phrase's first bar (its build's
+                                                * bars after it) */
+{
+    return blen + (4 - (pb + blen + en_build_bars()) % 4) % 4;
+}
+static void dj_roll_rounds(void);
 static void dj_switch(int on)                  /* the auto-DJ on or off (GLO + F5, the Play screen's third knob), its count from the start */
 {
     ui.dj_on = (uint8_t)on;
+    dj_roll_rounds();
     ui.dj_hold = 0;
     ui.dj_phase = 0;
     ui.dj_n = 0;
@@ -1070,7 +1091,7 @@ static uint8_t flip_side;                        /* the record's side up on the 
 static uint32_t label_t0;                        /* the white label (play.c draw_label): when it came up, 0 when it is down */
 static int piece_cued(void)                      /* a piece chosen by hand while playing, not come yet: the label shows it, cued */
 {
-    return en_playing && ui.piece_q && !ui.dj_pq;
+    return en_playing && ui.piece_q;
 }
 static void label_show(void)                     /* a piece come in: its label, after the style picker if that is up */
 {
@@ -1427,7 +1448,8 @@ static void flip_seq_move(int k)
     }
 }
 /* FLIP (F#5): each tap pools a flip for the next bar, up to FLIP_POOL; on the bar they all land, each a mix by chance of the change routine's wild changes
- * (sounds, kits, knobs, layers) and sequence moves, one on top of the last, so the music always goes somewhere new */
+ * (sounds, kits, knobs, layers) and sequence moves, one on top of the last, so the music always goes somewhere new. During a mix a tap brings the
+ * next wave of the incoming piece instead, until every wave is over or on its way */
 #define FLIP_POOL 3
 static void dice_roll(void)
 {
@@ -1436,6 +1458,8 @@ static void dice_roll(void)
         say("FLIP", "PLAY FIRST");
         return;
     }
+    if (mx_flip())
+        return;
     if (!sess_root) {                            /* (with a root the tap's tick is in the stir, and the flips climb as they land) */
         if (!ui.w_rng)
             ui.w_rng = plat_ms() * 2654435761u + 1u;
@@ -1571,10 +1595,10 @@ static void roll_keep(int p)                     /* slot p edited in the sequenc
     ui.rolled &= (uint8_t)~(1u << p);
     proj.kept |= (uint8_t)(1u << p);
 }
-static int roll_free(int p)                      /* slot p may be filled anew: playing, the composer on, the drums not recorded, the slot not kept */
+static int roll_free(int p)                      /* slot p may be filled anew: playing, the composer on, the drums not recorded, the slot not kept, no mix (the new piece lands with its own) */
 {
     int l;
-    if (!en_playing || drums_recorded() || composer_off() || (proj.kept >> p & 1u))
+    if (!en_playing || mixing() || drums_recorded() || composer_off() || (proj.kept >> p & 1u))
         return 0;
     for (l = 0; l < EN_NLANE; l++)
         if (wander_val(P_LSRC + l, proj.par[P_LSRC + l]) == p + 1)
@@ -1848,7 +1872,7 @@ static void wander_bar(void)                     /* a new bar (while playing): F
         const int big = sec == EN_SEC_GROOVE && ui.ch_sec != EN_SEC_GROOVE, first = ui.ch_part == EN_PART_INTRO;   /* (out of the intro: the piece starts as itself) */
         ui.ch_sec = sec;
         ui.ch_part = part;
-        if (en_intro_k >= 1.0f && !en_open_left && !ui.piece_q && !first)
+        if (en_intro_k >= 1.0f && !en_open_left && !ui.piece_q && !first && !mixing())   /* (a mix is the change: both pieces play as they are) */
             change_turn(big);
     }
 }
@@ -1925,6 +1949,7 @@ static int rec_writes(int part);
 static void rec_join(int part);
 static void rec_toggle(void);
 static void rec_clear_all(void);
+static void composer_on(void);
 static void rec_begin(void);
 static void rec_drum(int lane);
 static void rec_note(int part, int i, int key);
@@ -2003,8 +2028,10 @@ static void fxp_set(int k, int v)
         }
         if (FXP_UI(k)) {
             *uiv(FXP_CTL(k).idx) = (uint8_t)v;
-            if (FXP_CTL(k).idx == 0 && v)
+            if (FXP_CTL(k).idx == 0 && v) {
                 ui.dj_rounds = (uint8_t)(v - 1);
+                dj_roll_rounds();
+            }
             if (FXP_CTL(k).idx >= 44 && FXP_CTL(k).idx <= 47)
                 arp_push();
             if (FXP_CTL(k).idx == 12)
@@ -2021,6 +2048,26 @@ static void fxp_set(int k, int v)
         }
     }
 }
+static void pieces_bars(int lv, char *b)          /* Pieces in bars at LENGTH: MID at 16 BARS reads 32-64 (1024 reads 1K; the help line names the bars) */
+{
+    const int len = DJ_LEN[ui.dj_len % 5u], ends[2] = {DJ_ROUNDS_LO[lv] * len, DJ_ROUNDS_HI[lv] * len};
+    int n = 0, e;
+    for (e = 0; e < 2; e++) {
+        if (ends[e] >= 1024) {
+            itoa_u((uint32_t)(ends[e] / 1024), b + n);
+            while (b[n])
+                n++;
+            b[n++] = 'K';
+        } else {
+            itoa_u((uint32_t)ends[e], b + n);
+            while (b[n])
+                n++;
+        }
+        if (!e)
+            b[n++] = '-';
+    }
+    b[n] = 0;
+}
 static void fxp_text(int k, char *b)
 {
     const char *s = 0;
@@ -2033,7 +2080,10 @@ static void fxp_text(int k, char *b)
         s = GX_PRE[v].name;
     else if (FXP_CTL(k).kind == KN_TGT || FXP_CTL(k).kind == KN_PTGT)
         s = GX_TGT[v].name;
-    else if (FXP_CTL(k).kind == KN_NAME)
+    else if (FXP_CTL(k).kind == KN_NAME && FXP_CTL(k).names == PIECES_NAME && v) {
+        pieces_bars(v - 1, b);
+        return;
+    } else if (FXP_CTL(k).kind == KN_NAME)
         s = FXP_CTL(k).names[v];
     if (s) {
         int n = 0;
@@ -2117,7 +2167,7 @@ static int knob_get(int k)
     if (k == K_MXT)
         return ui.mix_trk;
     if (k == K_GENRE)                            /* the style's place in the knob's order (the style coming, while one waits for the bar) */
-        return en_style_pos(ui.genre_q ? ui.genre_q - 1 : proj.genre);
+        return en_style_pos(ui.genre_q ? ui.genre_q - 1 : style_ahead());
     if (k == K_SCALE)
         return proj.par[P_MODE];
     if (k == K_MIX)
@@ -2236,7 +2286,7 @@ static void knob_text(int k, char *b)
     }
     if (k == K_GENRE || k == K_SCALE || k == K_DJ || k == K_BFT || k == K_KEYS || k == K_DJLEN) {
         const char *s = k == K_DJ ? ONOFF_NAME[ui.dj_on != 0] : k == K_BFT ? EN_BF_NAME[proj.bft < EN_BF_N ? proj.bft : 0] : k == K_KEYS ? JV_NAME[ui.jam_voice % NJV] : k == K_DJLEN ? DJG_NAME[ui.dj_len % 5u] :
-                        k == K_GENRE ? en_genre_name(ui.genre_q ? ui.genre_q - 1 : proj.genre) : mode_name();   /* the styles: one list of names (dark_presets.h) */
+                        k == K_GENRE ? en_genre_name(ui.genre_q ? ui.genre_q - 1 : style_ahead()) : mode_name();   /* the styles: one list of names (dark_presets.h) */
         int n = 0;
         while (s[n]) {
             b[n] = s[n];
@@ -2401,7 +2451,7 @@ static void knob_set(int k, int v)
     }
     if (k == K_GENRE) {                          /* the style: the knob walks the styles' order and wraps, dawn back to dusk */
         const int g = en_style_at(v);
-        if (g != (ui.genre_q ? ui.genre_q - 1 : proj.genre))
+        if (g != (ui.genre_q ? ui.genre_q - 1 : style_ahead()))
             genre_goto(g);
         return;
     }
@@ -2531,6 +2581,8 @@ static void knob_set(int k, int v)
         ui.w_mute = 0;
         trk_send();
     }
+    if (p == P_BLANK && !v)
+        composer_on();
 }
 
 /* knob acceleration by speed (X0X's): a few clicks are one step each however quick, so small
@@ -2605,6 +2657,11 @@ static int dj_rand(int n)                       /* 0 .. n-1 (root 0: the clock s
     dj_rng = r;
     return (int)(r % (uint32_t)n);
 }
+static void dj_roll_rounds(void)                /* the rounds the piece coming in gets: Pieces' range, plain random */
+{
+    const int lv = ui.dj_rounds % 3u, lo = DJ_ROUNDS_LO[lv];
+    ui.dj_nr = (uint8_t)(lo + dj_rand(DJ_ROUNDS_HI[lv] - lo + 1));
+}
 static int dj_part_at(int n, int g)             /* bar n of a g-bar groove opens a phrase the plan moves to the next part */
 {
     return n % 8 == 0 && n / 8 < 8 && n + 1 < g && (ui.dj_parts >> (n / 8) & 1u);
@@ -2626,9 +2683,16 @@ static void dj_choose(int g, int must_break)     /* this groove's plan: a phrase
     ui.dj_blen = (uint8_t)(ui.dj_way == DJ_WAY_FULL ? dj_break_len(g) : ui.dj_way == DJ_WAY_SHORT ? 1 + (dj_rand(3) == 0) : 2);
     ui.dj_fk = (uint8_t)(1 + dj_fill(ui.dj_way == DJ_WAY_ON, 1));   /* the last bar's fill (no breakdown to come: the kick out too) */
 }
+static void sec_ask(int cmd)                    /* a section from the next bar, held as asked until the engine takes it, so the plan on the screen never
+                                                 * drops it for the block between */
+{
+    en_section(cmd);
+    ui.sec_ask = (uint8_t)(en_playing ? cmd + 1 : 0);
+    ui.sec_ask_bar = en_bars;
+}
 static void dj_next_part(void)                  /* the groove's next part, A B C round (from the intro or the outro, A) */
 {
-    en_section(en_part == EN_PART_A ? EN_CMD_B : en_part == EN_PART_B ? EN_CMD_C : EN_CMD_A);
+    sec_ask(en_part == EN_PART_A ? EN_CMD_B : en_part == EN_PART_B ? EN_CMD_C : EN_CMD_A);
 }
 /* the DJ's arc, a step each round around the player's settings, bouncing at its ends so a long run never settles: the groove a length
  * shorter or longer now and then; SHAPE and CHANGE's amount up to 20 either way */
@@ -2652,7 +2716,6 @@ static int dj_next_piece(void)                  /* the next piece: one of the st
             if (i != proj.piece)
                 left[n++] = i;
     }
-    ui.dj_pq = 1;
     return left[dj_rand(n)] + 1;
 }
 /* the root walk (Key: WALK): a piece the DJ brings in sounds a fourth or a fifth from the root heard before, one that its scale pool has; the
@@ -2664,6 +2727,16 @@ static void dj_walk_root(int was, uint16_t pool)
     if (ui.dj_walk)
         en_set(P_ROOT, to);
 }
+#include "mix.c"
+static void dj_mix(int g)                       /* the piece's last round: its groove ends into a mix with the next piece, through the OUTRO three times in
+                                                  * four, else through the breakdown and build (when they make 8 bars) */
+{
+    const int to = dj_next_piece() - 1, brk = dj_break_bars() + en_build_bars();
+    if (dj_rand(4) == 0 && brk >= 8)
+        mx_start(to, MX_BREAK, brk, 1);
+    else
+        mx_start(to, MX_OUTRO, g, 1);
+}
 static void dj_groove_start(int rounds)         /* a round done, a groove begun: how it ends is chosen now, so the forecast shows it from its first bar */
 {
     if (sess_root)                               /* the auto-DJ's change: a climb */
@@ -2672,26 +2745,23 @@ static void dj_groove_start(int rounds)         /* a round done, a groove begun:
     ui.roll_due = 1;
     ui.dj_n = 0;
     dj_arc();
-    if (ui.dj_len != 4)                        /* (with the chords, the engine breaks by itself) */
-        dj_choose(DJ_G(), ui.dj_piece && ui.dj_round + 1 >= rounds);
+    dj_choose(DJ_G(), ui.dj_piece && ui.dj_round + 1 >= rounds);
 }
 static void dj_bar(void)                       /* a new bar (while playing) */
 {
-    const int g = DJ_G(), b = dj_break_len(g), sync = ui.dj_len == 4, rounds = DJ_ROUNDS[ui.dj_rounds & 3];
+    const int g = DJ_G(), b = dj_break_len(g), rounds = ui.dj_nr ? ui.dj_nr : 1;
     const int ph = en_sec == EN_SEC_GROOVE ? 0 : en_sec == EN_SEC_BREAK ? 1 : 2;
     if (ph != ui.dj_phase) {                   /* the engine moved on (the DJ's request, or SAVE): so does the count */
         if (ph == 0)
             dj_groove_start(rounds);           /* back in the groove */
         if (ph == 1 && (ui.dj_way == DJ_WAY_ON || !ui.dj_blen))   /* a breakdown from SAVE, or in a groove planned to go on: the DJ's usual length, then the build */
             ui.dj_way = DJ_WAY_FULL, ui.dj_blen = (uint8_t)b;
-        if (ph == 1 && !sync && ui.dj_way == DJ_WAY_FULL) {   /* a full breakdown as long as puts the drop on a phrase's first bar (its build's bars after it) */
-            const int to_drop = en_phrase_bar() + ui.dj_blen + en_build_bars();
-            ui.dj_blen = (uint8_t)(ui.dj_blen + (4 - to_drop % 4) % 4);
-        }
+        if (ph == 1 && ui.dj_way == DJ_WAY_FULL)
+            ui.dj_blen = (uint8_t)dj_full_bars(ui.dj_blen, en_phrase_bar());
         ui.dj_phase = (uint8_t)ph;
         ui.dj_n = 0;
     }
-    if (en_intro_k < 1.0f || en_open_left || (ph == 0 && !sync && !ui.dj_n && en_phrase_bar() != 0)) {   /* the intro (or the style's opening), then to a phrase's first bar: the groove counts from there */
+    if (en_intro_k < 1.0f || en_open_left || (ph == 0 && !ui.dj_n && en_phrase_bar() != 0)) {   /* the intro (or the style's opening), then to a phrase's first bar: the groove counts from there */
         ui.dj_n = 0;
         return;
     }
@@ -2712,19 +2782,15 @@ static void dj_bar(void)                       /* a new bar (while playing) */
             wander_send(P_TEMPO);
         }
     }
-    if (ph == 0 && sync) {                     /* with the chords: the engine fills the bar before a change and breaks on it; the next piece comes in as the fill begins */
-        if (en_drift_bars <= 2.0f && ui.dj_piece && !composer_off() && ui.dj_round + 1 >= rounds && !ui.piece_q)
-            ui.piece_q = (uint8_t)dj_next_piece();
-    } else if (ph == 0) {
+    if (ph == 0) {
         const int new_piece = ui.dj_piece && !composer_off() && ui.dj_round + 1 >= rounds;   /* the piece's last round: the next piece follows its drop (the composer off: the player's piece stays) */
-        const int cut = ui.dj_way == DJ_WAY_SHORT ? ui.dj_blen : ui.dj_way == DJ_WAY_BUILD ? ui.dj_blen + en_build_bars() : 0;
-        const int gend = g - cut % 4;          /* a short cut keeps its length and ends the groove early, so the drop after it is a phrase's first bar */
+        const int gend = dj_groove_end(g);
         if (!ui.dj_fk)                         /* (the auto-DJ turned on in a groove: its last bar's fill chosen now) */
             ui.dj_fk = (uint8_t)(1 + dj_fill(0, 1));
         if (ui.dj_n == (uint16_t)(gend - 1)) { /* the fill is the LAST bar of the groove (asked a bar ahead: the engine starts it on the bar line); the way on follows at once */
             fill_ask(ui.dj_fk - 1);        /* (the one the plan has shown since the groove began) */
             if (new_piece && !ui.piece_q)
-                ui.piece_q = (uint8_t)dj_next_piece();
+                dj_mix(g);
         } else if (ui.dj_n % 4u == 3u && dj_rand(100) < (ui.dj_n % 8u == 7u ? 35 : 12)) {
             fill_ask(dj_fill(1, 0));           /* a phrase's last bar: now and then a fill or the kick out */
         } else if (dj_part_at(ui.dj_n, g) && !en_sec_req) {
@@ -2735,12 +2801,12 @@ static void dj_bar(void)                       /* a new bar (while playing) */
                 dj_next_part();
                 dj_groove_start(rounds);
             } else {
-                en_section(EN_CMD_BREAK);
+                sec_ask(EN_CMD_BREAK);
             }
         }
     } else if (ph == 1) {
         if (ui.dj_n >= (uint16_t)ui.dj_blen && !en_sec_req) {
-            en_section(ui.dj_way == DJ_WAY_SHORT ? EN_CMD_DROP : EN_CMD_BUILD);
+            sec_ask(ui.dj_way == DJ_WAY_SHORT ? EN_CMD_DROP : EN_CMD_BUILD);
             ui.dj_blen = 0;
         }
     }
@@ -2770,18 +2836,10 @@ static void dj_tick(void)                    /* each new bar while playing: a sc
         ui.dj_hold = 0;
         return;
     }
-    {   /* the engine follows the chords while the DJ is on in SYNC and in a groove */
-        static uint8_t sent;
-        const uint8_t want = (uint8_t)(ui.dj_on && ui.dj_len == 4 && en_sec == EN_SEC_GROOVE);
-        if (want != sent) {
-            sent = want;
-            en_dj_sync(want);
-        }
-    }
     if (p != last) {
         if (p == 0 && last != 255) {
             ui.fill_q = (uint8_t)(ui.fill_q && !(ui.fill_q & FILL_NOW) ? ui.fill_q | FILL_NOW : 0);   /* the fill asked for plays this bar; the one played is over */
-            if (ui.dj_on && !ui.dj_hold)
+            if (ui.dj_on && !ui.dj_hold && !mixing())
                 dj_bar();
             wander_bar();
         }
@@ -2852,6 +2910,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     if (ui.rec_keys)
         rec_stop();
     ui.dj_round = 0;                             /* (the auto-DJ's rounds and its ramp start over with the piece) */
+    dj_roll_rounds();
     ui.dj_toff = 0;
     ui.own_ok = 0;                               /* (its own drums are what it loads) */
     ui.dj_walk = 0;                              /* (the root walk sets the key after, for a piece the DJ brings in) */
@@ -2873,7 +2932,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     en_open();                                   /* (while playing, a piece of a style with an opening plays it out before its groove; the auto-DJ's too) */
     {
         char t[12] = "PIECE ";
-        caps(t + 6, piece_name(proj.piece), 4);
+        caps(t + 6, now_name(), 4);
         say(t, 0);                               /* (its title on the white label; STORED or FACTORY is on the Global page) */
         label_show();
     }
@@ -2957,7 +3016,7 @@ static void genre_set(int g)                     /* the style now: its first pie
     mood_apply();
     piece_press(EN_SD_PIECE, 1);                 /* its pressing, or a new style: a climb */
     en_regrow();
-    en_section(EN_CMD_INTRO);                    /* a new style comes in on its intro: the pad, the sub and the hats */
+    sec_ask(EN_CMD_INTRO);                    /* a new style comes in on its intro: the pad, the sub and the hats */
     en_open();                                   /* (while playing, a style with an opening plays it out before its groove) */
     ui.piece_q = 0, ui.piece_at = 0;
     genre_fx(g);
@@ -2994,7 +3053,7 @@ static int sel_take(void)                       /* SAVE tapped while a style or 
         say(en_genre_name(ui.genre_q - 1), "LOCKED");
         return 1;
     }
-    if (!ui.piece_q || ui.dj_pq)
+    if (!ui.piece_q)
         return 0;
     if (!ui.piece_at || at < ui.piece_at)
         ui.piece_at = at;
@@ -3003,6 +3062,7 @@ static int sel_take(void)                       /* SAVE tapped while a style or 
     ui.msg_until = plat_ms() + 60000u;
     return 1;
 }
+static int style_ahead(void) { return mixing() ? mx.g : proj.genre; }   /* the style the music is going to: a mix's, else the one playing */
 static void genre_goto(int g)                    /* playing, the style is browsed, then locks and waits for its bar; stopped, it comes now */
 {
     if (!en_playing) {
@@ -3010,15 +3070,15 @@ static void genre_goto(int g)                    /* playing, the style is browse
         genre_set(g);
         return;
     }
-    ui.genre_q = (uint8_t)(g == proj.genre ? 0 : g + 1);
+    ui.genre_q = (uint8_t)(g == style_ahead() ? 0 : g + 1);
     ui.genre_t = plat_ms(), ui.genre_at = 0;
-    say(en_genre_name(g), g == proj.genre ? "STAYS" : "CUEING");
+    say(en_genre_name(g), g == style_ahead() ? "STAYS" : "CUEING");
     ui.msg_until = plat_ms() + 60000u;           /* until it comes */
     crate_until = plat_ms() + (ui.genre_q ? 60000u : 1500u);   /* the picker follows the turns, and stays up until the style comes */
 }
 static void genre_step(int d)                    /* GLO + PRESETS: the next style from the one waiting, if one is */
 {
-    genre_goto(en_style_at(en_style_pos(ui.genre_q ? ui.genre_q - 1 : proj.genre) + d));
+    genre_goto(en_style_at(en_style_pos(ui.genre_q ? ui.genre_q - 1 : style_ahead()) + d));
 }
 
 /* into flash now. Writing it stops the chip a moment (it runs from the same flash), so while the music
@@ -3193,7 +3253,7 @@ static void piece_store(void)                   /* Global, SAVE: the piece as it
         proj.par[P_PATTERN] = (int16_t)pat_heard;   /* (a held pattern plays on until its key is let go) */
     wander_send(P_BASS);                         /* (the store moved the level to the bass sound heard: it is home now) */
     en_bass_home();
-    caps(t + 7, piece_name(proj.piece), 4);
+    caps(t + 7, now_name(), 4);
     store_now(t);
 }
 
@@ -3209,7 +3269,7 @@ static void piece_factory(void)                 /* Global, SAVE held: back to th
     mood_apply();
     piece_press(EN_SD_REGROW, 0);                /* the regrow: a climb, a new pressing */
     en_regrow();
-    caps(t + 8, piece_name(proj.piece), 4);
+    caps(t + 8, now_name(), 4);
     store_now(t);
 }
 
@@ -3546,7 +3606,7 @@ static int ring_now(void)                        /* the section playing, as a pl
 }
 static int ring_queued(void)                     /* the section coming on the next bar, or -1 */
 {
-    return ui.save_q ? ui.save_q - 1 : en_sec_req ? ring_of_cmd(en_sec_req - 1) : -1;
+    return ui.save_q ? ui.save_q - 1 : en_sec_req ? ring_of_cmd(en_sec_req - 1) : ui.sec_ask ? ring_of_cmd(ui.sec_ask - 1) : -1;
 }
 static void save_queue(int r)                   /* a section on the next bar; it lets go of HOLD */
 {
@@ -3665,6 +3725,10 @@ static void button(int b)
     case B_SAVE: {                               /* nothing is saved by it: a tap takes a style or piece browsed, else queues the next section on the ring */
         const int from = ring_queued() >= 0 ? ring_queued() : ring_now();
         int r = (from + 1) % SR_N;
+        if (mixing()) {                          /* a mix: the cut into the new piece */
+            mx_cut();
+            break;
+        }
         if (sel_take())
             break;
         if (r == SR_DROP && en_sec == EN_SEC_GROOVE)
@@ -3955,7 +4019,10 @@ static void input(void)
             if (i == B_SAVE && (btn >> B_SEL & 1u) && ui.view != V_GLOBAL && !ui.fx_menu) {   /* SEL + SAVE, anywhere: store the piece */
                 ui.btn_used |= m | 1u << B_SEL;  /* (not a section, not the map, and letting go of SEL does nothing) */
                 ui.save_held = 1;
-                piece_store();
+                if (mixing())
+                    say("NO SAVE", "MIXING");    /* (two pieces play: neither is what SAVE would store) */
+                else
+                    piece_store();
             }
             if (i == B_SAVE && ui.view == V_GLOBAL && !ui.fx_menu) {   /* Global: store the piece */
                 ui.save_global = 1;
@@ -3985,7 +4052,9 @@ static void input(void)
                 button((int)i);
         } else if (i == B_SAVE && ui.save_global) {
             ui.save_global = 0;                /* Global: SAVE let go, the piece stored (unless held to ask for the factory reset) */
-            if (!ui.factory_done)
+            if (!ui.factory_done && mixing())
+                say("NO SAVE", "MIXING");
+            else if (!ui.factory_done)
                 piece_store();
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
             if (i == B_SEL) {
@@ -4229,14 +4298,14 @@ static void input(void)
             char u[12] = "PIECE ";
             caps(u + 6, piece_name(t), 4);
             ui.piece_t = plat_ms(), ui.piece_at = 0;
-            if (t == proj.piece) {
+            if (t == proj.piece && !mx_style()) {   /* (through a style mix the numbers are the new style's pieces) */
                 ui.piece_q = 0;
                 say(u, "STAYS");
                 label_show();                    /* (the piece playing on its label, which then goes) */
             } else {
                 if (!piece_cued())
                     label_show();                /* the label comes up with the piece browsed, and stays while it is cued */
-                ui.piece_q = (uint8_t)(t + 1), ui.dj_pq = 0;
+                ui.piece_q = (uint8_t)(t + 1);
                 say(u, "CUEING");
                 ui.msg_until = plat_ms() + 60000u;   /* until it comes */
             }
@@ -4250,29 +4319,43 @@ static void input(void)
         ui.genre_at = sel_land_bar();
         say(en_genre_name(ui.genre_q - 1), "LOCKED");
     }
-    if (en_playing && ui.piece_q && !ui.dj_pq && !ui.piece_at && plat_ms() - ui.piece_t >= SEL_REST_MS) {   /* the piece rested on: locked */
+    if (en_playing && ui.piece_q && !ui.piece_at && plat_ms() - ui.piece_t >= SEL_REST_MS) {   /* the piece rested on: locked */
         char u[12] = "PIECE ";
         caps(u + 6, piece_name(ui.piece_q - 1), 4);
         ui.piece_at = sel_land_bar();
         say(u, "LOCKED");
         ui.msg_until = plat_ms() + 60000u;
     }
-    if (ui.genre_q && (!en_playing || sel_due(ui.genre_at))) {   /* the style (and its first piece) on its bar */
+    if (en_playing && ui.piece_q && ui.piece_at && !composer_off()) {   /* the composer on: a locked piece mixes in from the next phrase line, over
+                                                                         * LENGTH's bars (8 .. MX_HAND_MAX); during a mix, it retargets the mix */
+        const int t = ui.piece_q - 1, len = DJ_LEN[ui.dj_len % 5u];
+        ui.piece_q = 0, ui.piece_at = 0;
+        mx_cue(t, len > MX_HAND_MAX ? MX_HAND_MAX : len);
+        if (mixing())
+            ui.msg_until = plat_ms() + 1300u;    /* LOCKED a moment, then the header's MIX IN 3 */
+    }
+    if (en_playing && ui.genre_q && ui.genre_at && !composer_off() && !ui.store_wait) {   /* the composer on: a locked style mixes in (its piece of
+                                                                                      * the same number) from the next phrase line, over LENGTH's
+                                                                                      * bars; during a mix it retargets the mix */
+        const int g = ui.genre_q - 1, len = DJ_LEN[ui.dj_len % 5u];
+        ui.genre_q = 0, ui.genre_at = 0;
+        crate_until = 0;                        /* (the picker down: the header counts the mix in) */
+        mx_style_cue(g, len > MX_HAND_MAX ? MX_HAND_MAX : len);
+        if (mixing())
+            ui.msg_until = plat_ms() + 1300u;    /* LOCKED a moment, then the header's MIX IN 3 */
+    }
+    if (ui.genre_q && !mixing() && (!en_playing || sel_due(ui.genre_at))) {   /* the style (and its first piece) on its bar (the composer off, or stopped) */
         const int g = ui.genre_q - 1;
         ui.genre_q = 0;
         ui.genre_at = 0;
         ui.msg_until = crate_until = 0;         /* (genre_set puts the picker up again for the style come) */
         genre_set(g);
     }
-    if (ui.piece_q && (!en_playing || (ui.dj_pq ? en_drum_pos == EN_NSTEP - 1 : sel_due(ui.piece_at)))) {   /* the piece on its bar (the auto-DJ's: the next bar) */
-        const int t = ui.piece_q - 1, was = sound_root(), dj = ui.dj_pq;
-        const uint16_t pool = proj.pool;
+    if (ui.piece_q && !mixing() && (!en_playing || sel_due(ui.piece_at))) {   /* the piece on its bar (the composer off, or stopped) */
+        const int t = ui.piece_q - 1;
         ui.piece_q = 0;
         ui.piece_at = 0;
-        ui.dj_pq = 0;
         set_piece(t);
-        if (dj && ui.dj_on && ui.key_set % 6 == KEY_WALK)
-            dj_walk_root(was, pool);
     }
     if (ui.fact_ask_until && (int32_t)(ui.fact_ask_until - plat_ms()) <= 0) {
         ui.fact_ask_until = 0;                 /* the question unanswered: nothing changes */
@@ -4304,6 +4387,8 @@ static void input(void)
     rec_tick(btn);
     if (ui.save_q && en_bars != ui.save_bar)    /* the queued section's bar has come: the engine has it */
         ui.save_q = 0;
+    if (ui.sec_ask && (en_bars != ui.sec_ask_bar || !en_playing))
+        ui.sec_ask = 0;
     if (ui.sp_mask && (int32_t)(plat_ms() - ui.sp_until) >= 0)
         ui.sp_mask = 0;
     for (i = 0; i < 4; i++)
@@ -4566,7 +4651,28 @@ static void hdr_tag(int32_t *x, int32_t left, const char *s, uint16_t c)   /* a 
     hdr_div(x);
 }
 
-static int page_header(void)                    /* every screen but the Play screen names its page in the header */
+#define HDR_CHIP_PAD 4
+static int hdr_chip(int32_t *x, int32_t left, const char *s, int done, int of, uint16_t c)   /* a state that takes the eye (a mix): its word on a
+                                                                                            * chip filled in c as far as done of of (of 0: framed
+                                                                                            * only, waiting); 0 if it would run into the left side */
+{
+    const int32_t w = text_w(&FONT_XS, s) + 2 * HDR_CHIP_PAD, fw = of ? w * done / of : 0;
+    if (*x - w < left + 6)
+        return 0;
+    *x -= w;
+    if (of) {
+        cv_rect(*x, HDR_DIV_Y, w, HDR_DIV_H, mix(K_BG, c, 5));
+        cv_rect(*x, HDR_DIV_Y, fw, HDR_DIV_H, c);
+    } else {
+        cv_frame(*x, HDR_DIV_Y, w, HDR_DIV_H, c);
+    }
+    cv_text(*x + HDR_CHIP_PAD, 7, &FONT_XS, s, of ? K_TEXT : c);
+    cv_recolor(*x, HDR_DIV_Y, fw, HDR_DIV_H, K_TEXT, K_BG);   /* (dark over the fill) */
+    hdr_div(x);
+    return 1;
+}
+
+static int page_header(void)                   /* every screen but the Play screen names its page in the header */
 {
     return ui.view != V_TEMPO;
 }
@@ -4609,7 +4715,7 @@ static void draw_header(void)
                       (uint32_t)en_par_now(P_TEMPO) | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12 | (uint32_t)ui.dj_on << 13 | (uint32_t)ui.key_on << 19 |
                           (uint32_t)((ui.fxk[0] | ui.fxk[1] | ui.fxk[2] | ui.fxk[3]) != 0) << 18);
     h = hash(h, (uint32_t)en_sec_bars | (uint32_t)ui.dj_n << 8 | (uint32_t)ui.dj_len << 24);
-    h = hash(h, (uint32_t)(en_intro_k * 64.0f) | (uint32_t)ui.dj_round << 8 | (uint32_t)ui.dj_rounds << 12 | (uint32_t)en_open_left << 16);   /* the intro's and the opening's countdowns, the round */
+    h = hash(h, (uint32_t)(en_intro_k * 64.0f) | (uint32_t)ui.dj_round << 8 | (uint32_t)ui.dj_nr << 12 | (uint32_t)en_open_left << 16);   /* the intro's and the opening's countdowns, the round */
     h = hash(h, (plat_battery() >= 591u ? 3u : plat_battery() >= 561u ? 2u : plat_battery() >= 531u ? 1u : 0u) | (uint32_t)plat_usb_power() << 4 | (uint32_t)(plat_battery() != 0xFFFFFFFFu) << 5);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
@@ -4637,7 +4743,7 @@ static void draw_header(void)
             left = 26 + text_w(&FONT_S, name) + (place[0] ? 5 + text_w(&FONT_XS, place) : 0) + (ui.far ? 3 + CLIMB_W : 0);
         else {                                    /* the Play screen: the style's tag, the key and mode over the piece */
             const int32_t km = text_w(&FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]]) + 3 + text_w(&FONT_XS, mode_name()),
-                          pc = text_w(&FONT_XS, piece_name(proj.piece)) + (ui.far ? 2 + CLIMB_W : 0) + (ui.piece_q ? 4 + text_w(&FONT_XS, ">H00") : 0);
+                          pc = text_w(&FONT_XS, now_name()) + (ui.far ? 2 + CLIMB_W : 0) + (ui.piece_q ? 4 + text_w(&FONT_XS, ">H00") : 0);
             left = text_w(&FONT_B, name) + 22 + (km > pc ? km : pc);
         }
         if (bv != 0xFFFFFFFFu && bv > 100u) {      /* the battery: a cell, its charge in three steps (the stock firmware's own: the divider's reading under 531 is the last, 561 and 591 the others), a bolt in it while USB powers the unit */
@@ -4691,15 +4797,20 @@ static void draw_header(void)
                 while (*s && k < 7)
                     q[k++] = *s++;
                 q[k] = 0;
-                hdr_tag(&x, left, q, ui.piece_at || ui.dj_pq ? K_ACC : K_DIM);   /* (dim while it is browsed, lit once it is locked) */
+                hdr_tag(&x, left, q, ui.piece_at ? K_ACC : K_DIM);   /* (dim while it is browsed, lit once it is locked) */
             }
         }
         if (project_pending()) {                   /* not yet in flash (the theme, Tune, MIDI out: two seconds on) */
             cv_round(x - 5, 12, 5, 5, 2, K_DIM);
             x -= 11;
         }
-        if (ui.view != V_PERF && en_sec == EN_SEC_GROOVE && !en_sec_req && en_playing && ui.dj_on && ui.dj_len != 4 && ui.dj_way != DJ_WAY_ON && (int)DJ_G() - (int)ui.dj_n < 8 && (int)DJ_G() >= (int)ui.dj_n) {   /* the auto-DJ: the last bars before its breakdown (PERFORM's route says it) */
-            const int bars = (int)DJ_G() - (int)ui.dj_n + 1;   /* (it comes on the bar line after the groove's last) */
+        if (mixing()) {                          /* a mix: MIX IN 3 framed, then MIX>H07 3/6 on a chip that fills to the landing; short of room, MIX alone */
+            const int run = mx.state == MX_RUN, done = run ? (int)mx.n * 16 + (int)(en_drum_pos & 15u) : 0, of = run ? (int)mx.bars * 16 : 0;
+            mx_tag(t);
+            if (!hdr_chip(&x, left, t, done, of, mx_col()))
+                hdr_chip(&x, left, "MIX", done, of, mx_col());
+        } else if (ui.view != V_PERF && en_sec == EN_SEC_GROOVE && !en_sec_req && en_playing && ui.dj_on && ui.dj_way != DJ_WAY_ON && dj_groove_end(DJ_G()) - (int)ui.dj_n < 8 && dj_groove_end(DJ_G()) >= (int)ui.dj_n) {   /* the auto-DJ: the last bars before its breakdown (PERFORM's route says it) */
+            const int bars = dj_groove_end(DJ_G()) - (int)ui.dj_n + 1;   /* (it comes on the bar line after the groove's last) */
             t[0] = 'B', t[1] = 'R', t[2] = 'E', t[3] = 'A', t[4] = 'K', t[5] = ' ', t[6] = 'I', t[7] = 'N', t[8] = ' ', t[9] = (char)('0' + bars), t[10] = 0;
             hdr_tag(&x, left, t, K_DIM);
         }
@@ -4728,7 +4839,7 @@ static void draw_header(void)
             } else if (en_sec == EN_SEC_BUILD && en_sec_bars) {   /* the build: the bars to the drop */
                 t[0] = 'D', t[1] = 'R', t[2] = 'O', t[3] = 'P', t[4] = ' ', t[5] = (char)('0' + (en_sec_bars > 9 ? 9 : en_sec_bars)), t[6] = 0;
                 sn = t;
-            } else if (en_sec == EN_SEC_BREAK && ui.dj_on && ui.dj_len != 4) {   /* the auto-DJ's breakdown: the bars to its build */
+            } else if (en_sec == EN_SEC_BREAK && ui.dj_on) {   /* the auto-DJ's breakdown: the bars to its build */
                 const int bars = dj_break_bars() - (int)ui.dj_n + 1;
                 if (bars > 0 && bars <= 9) {
                     t[0] = 'B', t[1] = 'R', t[2] = 'E', t[3] = 'A', t[4] = 'K', t[5] = ' ', t[6] = (char)('0' + bars), t[7] = 0;
@@ -4772,7 +4883,7 @@ static void draw_header(void)
             cv_text(10, 6, &FONT_B, name, K_BG);
             lx = cv_text(w + 10, HDR_KEY_Y, &FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]], K_TEXT);
             cv_text(lx + 3, HDR_KEY_Y, &FONT_XS, mode_name(), K_TEXT);
-            lx = cv_text(w + 10, HDR_PIECE_Y, &FONT_XS, piece_name(proj.piece), K_DIM);
+            lx = cv_text(w + 10, HDR_PIECE_Y, &FONT_XS, now_name(), K_DIM);
             if (ui.far) {                            /* the climb mark: SAVE would store something other than the stored piece */
                 climb_mark(lx + 2, HDR_PIECE_Y + 7);
                 lx += 2 + CLIMB_W;
@@ -4784,7 +4895,7 @@ static void draw_header(void)
                 while (*s && j < 7)
                     q[j++] = *s++;
                 q[j] = 0;
-                cv_text(lx + 4, HDR_PIECE_Y, &FONT_XS, q, ui.piece_at || ui.dj_pq ? K_ACC : K_DIM);
+                cv_text(lx + 4, HDR_PIECE_Y, &FONT_XS, q, ui.piece_at ? K_ACC : K_DIM);
             }
         }
     }
@@ -5072,7 +5183,7 @@ static void draw_fxedit(void)
             cv_text(4, 64, &FONT_XS, p == 16 || p == 17 ? "THE KNOBS SET THEM. DIAL: NEXT PAGE." : "THE KNOBS SET IT. DIAL: NEXT PAGE.", K_DIM);
             if (FXP[p].bit == 63) {               /* 1.0.5: a settings page says what each of its knobs does, always */
                 static const char *const H_SET[4] = {"SAVER: SCREEN DARK WHEN LEFT ALONE", "ADVANCED: ON = EVERY PAGE, DJ", "COMPOSER: OFF = EMPTY UNTIL YOU RECORD", ""};
-                static const char *const H_DJ[4] = {"PIECES: A NEW PIECE AFTER SO MANY ROUNDS", "RAMP: THE TEMPO CLIMBS EACH ROUND", "INTRO: A SLOW BUILD FROM PLAY", "KEY: THE DROP'S KEY; WALK: PIECE TO PIECE"};
+                static const char *const H_DJ[4] = {"PIECES: BARS UNTIL A NEW PIECE MIXES IN", "RAMP: THE TEMPO CLIMBS EACH ROUND", "INTRO: A SLOW BUILD FROM PLAY", "KEY: THE DROP'S KEY; WALK: PIECE TO PIECE"};
                 static const char *const H_USB[4] = {"LEVEL: USB VOLUME, KNOB OR FIXED", "MIDI OUT: SEND THE NOTES OVER USB", "LIGHTS: KEYS LIGHT TO THE MUSIC", "VOICES: WHICH SET OF 30 DX SOUNDS"};
                 static const char *const H_KEYS[4] = {"ARP: HOLD A CHORD AND IT PLAYS", "HOLD: KEYS LET GO RING ON", "RATE: HOW FAST THE ARP STEPS", "RANGE: HOW MANY OCTAVES IT CLIMBS"};
                 const char *const *hp = nm_eq(FXP[p].name, "SETTINGS") ? H_SET : nm_eq(FXP[p].name, "AUTO DJ") ? H_DJ : nm_eq(FXP[p].name, "USB & MIDI") ? H_USB :
@@ -5190,14 +5301,14 @@ static void draw_mix(void)
         while (*pn)
             d[n++] = *pn++;
         itoa_u(ui.dj_n, d + n);
-        if (DJ_ROUNDS[ui.dj_rounds & 3] > 1) {   /* the round */
+        if (ui.dj_nr > 1) {                    /* the round */
             while (d[n])
                 n++;
             d[n++] = ' ';
             d[n++] = 'R';
             d[n++] = (char)('1' + (ui.dj_round < 8 ? ui.dj_round : 7));
             d[n++] = '/';
-            d[n++] = (char)('0' + DJ_ROUNDS[ui.dj_rounds & 3]);
+            d[n++] = (char)('0' + ui.dj_nr);
             d[n] = 0;
         }
         cv_text(118, 8, &FONT_XS, d, K_ACC);
@@ -6360,7 +6471,7 @@ static void draw_knobs(void)
         if (ui.view == V_GLOBAL) {               /* Global: the piece's state, and what SAVE does */
             char u[24];
             int32_t xs;
-            caps(u, piece_name(proj.piece), 4);
+            caps(u, now_name(), 4);
             if (ui.far) {
                 const char *q = " SAVE: STORE";
                 int j = 0;
@@ -6464,16 +6575,16 @@ static void draw_knobs(void)
             text_c(cx, 26, &FONT_XS, t, hot ? K_TEXT : K_DIM);
             knob_text(k, t);
             caps(vt, t, sizeof vt);
-            {                                    /* the value in the largest type that fits its card (a long name steps down: M, B, S, then XS), its capitals centred between the label and the bar (rows 36 .. 62) */
+            {                                    /* the value in the largest type that fits the card right of its tab (a long name steps down: M, B, S, then XS), its capitals centred between the label and the bar (rows 36 .. 62) */
                 const felucca_font_t *vf = &FONT_M;
                 int32_t vy = 38;
-                if (text_w(vf, vt) > 56)
+                if (text_w(vf, vt) > 52)
                     vf = &FONT_B, vy = 41;
-                if (text_w(vf, vt) > 56)
+                if (text_w(vf, vt) > 52)
                     vf = &FONT_S, vy = 41;
-                if (text_w(vf, vt) > 56)
+                if (text_w(vf, vt) > 52)
                     vf = &FONT_XS, vy = 43;
-                text_c(cx, vy, vf, vt, hot ? K_ACC : K_TEXT);
+                text_c(cx + hot, vy, vf, vt, hot ? K_ACC : K_TEXT);   /* (held: centred right of the tab) */
             }
             {                                    /* the value as twelve segments; bipolar ones and the MIX fader lit from the middle, the fader's middle marked */
                 const uint16_t off = mix(K_BG, K_LINE, hot ? 6 : 10);
@@ -7011,8 +7122,8 @@ static int jst_record(int note)                  /* a key played while recording
  * recorded starts empty, a recorded one takes the new notes on top, and the drums always do; a first progression starts from the chords
  * just heard (as many bars as the chords' Loop, else four). A recorded part is the player's: FLIP and CHANGE leave it alone. Every part a
  * take writes into is in hand while it does and a phrase after REC stops (take_tick). A key held writes the note on over the steps it
- * passes (hold_tick). REC again stops; REC held a second clears the keys' part, the composer's again, and recording stays on (none going:
- * one starts, with its count-in); the first key played into the part makes it a first take (rec_clear). REC tapped twice clears every part of the piece playing and records on, each part a first take
+ * passes (hold_tick). REC again stops; REC held a second clears the keys' part, the composer's again, and recording stays on at once (none going:
+ * one starts, with no count-in; a count-in under way ends); the first key played into the part makes it a first take (rec_clear). REC tapped twice clears every part of the piece playing and records on at once, each part a first take
  * again; the stored piece keeps its recordings until SAVE. The screen shows the take from the count-in on, what it wrote lit (rec.c). */
 #define REC_CLEAR_HOLD 1000u
 #define REC_TWICE 350u                           /* a second REC tap within this (ms): every part cleared */
@@ -7100,6 +7211,7 @@ static void rec_enter(int part)                  /* the take into part, from her
     if (ui.rec_parts >> part & 1u)
         return;
     ui.rec_parts |= (uint8_t)(1u << part);
+    mx_rec(part);                                /* (during a mix: the part comes over first, so the take is the incoming piece's) */
     if (!rec_recorded(part) && part != JV_PAD)
         ui.rec_fresh |= (uint8_t)(1u << part);
     if (part == JV_ACID) {
@@ -7133,7 +7245,7 @@ static int rec_bass_down(int key)                /* a bass key while recording: 
 
 /* A held key: while it is down, each sixteenth the playhead reaches (on the nearest sixteenth, as a key's start) is written as the
  * note going on, over what the line had there: the lead's step before slides into the same note (no new attack), the bass ties,
- * the pluck rests so the note rings. The hold stops at the line's end; the arp's notes are its own. */
+ * the pluck rests so the note rings. The hold goes round the line's end to its start, and stops back at the note; the arp's notes are its own. */
 static void hold_start(int part, int i, int note, int s)
 {
     ui.hd_key = ui.arp_mode ? 0 : (uint8_t)(i + 1);
@@ -7164,8 +7276,15 @@ static void hold_tick(void)
         ui.hd_key = 0;                           /* (the take stopped, or the keys play another part) */
         return;
     }
-    if (rec_step(line_pos(ui.hd_part), line_len(ui.hd_part)) == ui.hd_at + 1)
-        hold_step(ui.hd_at + 1);
+    {
+        const int len = line_len(ui.hd_part), next = (ui.hd_at + 1) % len;
+        if (rec_step(line_pos(ui.hd_part), len) != next)
+            return;
+        if (next == ui.hd_s)                     /* held all the way round: the whole line is the note */
+            ui.hd_key = 0;
+        else
+            hold_step(next);                     /* (round the line's end to its start) */
+    }
 }
 static void hold_end(int i)                      /* its key up: an older bass note's tie after it rests */
 {
@@ -7225,17 +7344,17 @@ static void keys_to(int part)                    /* the keys play another part: 
     if (ui.rec_keys)
         rec_enter(part);
 }
-static void rec_open(void)                       /* a take with no part entered yet, counting in if playing */
+static void rec_open(int count_in)              /* a take with no part entered yet, counting in to the next bar if asked and playing */
 {
     ui.rec_keys = ui.jst_rec = 1;
     ui.take_ac = ui.take_bl = ui.take_pr = 0;
     memset(ui.take_dr, 0, sizeof ui.take_dr);
     ui.take_cm[0] = ui.take_cm[1] = 0;
-    ui.jst_arm = (uint8_t)en_playing;
+    ui.jst_arm = (uint8_t)(count_in && en_playing);
 }
-static void rec_start(void)                      /* a take on the keys' part */
+static void rec_start(int count_in)              /* a take on the keys' part */
 {
-    rec_open();
+    rec_open(count_in);
     rec_enter(rec_part());
 }
 static void rec_join(int part)                   /* a key on a part the take has not entered (cleared during it): the part enters now */
@@ -7257,7 +7376,7 @@ static void rec_toggle(void)                     /* REC tapped: a take starts or
         say("STOPPED", "THE PART KEEPS IT");
         return;
     }
-    rec_start();
+    rec_start(1);
 }
 static uint32_t part_tracks(int part)            /* a part's tracks (EN_TR_* bits) */
 {
@@ -7289,31 +7408,68 @@ static void rec_drum(int lane)                   /* a drum key played while reco
     en_pats[en_pat_now % EN_NPAT][lane] |= (uint16_t)(1u << s);
     ui.take_dr[lane] |= (uint16_t)(1u << s);
 }
-static void rec_wipe(int part)                   /* a recorded part the composer's again */
+static void composer_back(int part)              /* part the composer's: its line regrown, the piece's drums, the composer's bass */
 {
     static uint16_t pats[EN_NPAT][EN_NLANE];
     int p, l;
     if (part == JV_ACID) {
-        knob_set(P_AC_LOCK, 0);
         en_flip_seq(EN_FS_ACID);
     } else if (part == JV_PLUCK) {
-        knob_set(P_CM_LOCK, 0);
         en_flip_seq(EN_FS_PLUCK);
     } else if (part == JV_BASS) {
-        proj.recd &= (uint8_t)~RECD_BASS;
-        memset(proj.bll, 0, sizeof proj.bll);
         en_bass_line_on(0);
-    } else if (part == JV_PAD) {
-        proj.recd &= (uint8_t)~RECD_CHORDS;
-        en_prog(0);                              /* (the walk goes on from the chord playing) */
-    } else {
+    } else if (part == JV_DRUMS) {
         en_piece_pats_g(proj.genre, proj.piece, pats);
         for (p = 0; p < EN_NPAT; p++)
             for (l = 0; l < EN_NLANE; l++)
                 en_pats[p][l] = pats[p][l];
-        proj.recd &= (uint8_t)~RECD_DRUMS;
-        ui.rolled = 0;                           /* (the piece's own drums again) */
+        ui.rolled = 0;
     }
+}
+/* A recorded part cleared: the composer's again. With the composer off it clears to empty at once (an empty line, empty drum slots, the bass
+ * line on and resting), so nothing of the composer's plays or shows; the composer gets the part back when it is turned on (composer_on). */
+static void rec_wipe(int part)
+{
+    int s;
+    if (part == JV_ACID)
+        knob_set(P_AC_LOCK, 0);
+    else if (part == JV_PLUCK)
+        knob_set(P_CM_LOCK, 0);
+    else if (part == JV_BASS)
+        proj.recd &= (uint8_t)~RECD_BASS, memset(proj.bll, 0, sizeof proj.bll);
+    else if (part == JV_PAD)
+        proj.recd &= (uint8_t)~RECD_CHORDS;
+    else
+        proj.recd &= (uint8_t)~RECD_DRUMS;
+    if (part == JV_PAD) {
+        en_prog(0);                              /* (the walk goes on from the chord playing; the composer off, the pad goes with the chords) */
+    } else if (!composer_off()) {
+        composer_back(part);
+    } else {
+        ui.blank_wiped |= (uint8_t)(1u << part);
+        if (part == JV_ACID) {
+            for (s = 0; s < 16; s++)
+                as_put(s, 0, 0, 0);
+            knob_set(P_AC_LOCK, 0);              /* (as_put holds an edited line: this one is nobody's) */
+        } else if (part == JV_PLUCK) {
+            for (s = 0; s < cm_loop_len(); s++)
+                en_pluck_step(s, 0, 0);
+        } else if (part == JV_BASS) {
+            for (s = 0; s < EN_BL_STEPS; s++)
+                bl_put(s, 0, 0);
+            en_bass_line_on(1);
+        } else {
+            blank_drums();
+        }
+    }
+}
+static void composer_on(void)                    /* the composer on again: the parts cleared while it was off are its own again */
+{
+    int p;
+    for (p = 0; p < NJV; p++)
+        if (ui.blank_wiped >> p & 1u && !rec_recorded(p))
+            composer_back(p);
+    ui.blank_wiped = 0;
 }
 static void take_marks_clear(int part)          /* nothing of part lit in the take's view */
 {
@@ -7333,8 +7489,12 @@ static void rec_clear(void)
     const int cleared = rec_recorded(part);
     if (cleared)
         rec_wipe(part);
-    if (!ui.jst_rec)
-        rec_open();
+    if (!ui.jst_rec) {                           /* a clear records on at once: no count-in, and one under way ends */
+        rec_open(0);
+    } else if (ui.jst_arm) {
+        ui.jst_arm = 0;
+        rec_begin();
+    }
     ui.hd_key = 0;
     take_marks_clear(part);
     ui.rec_parts &= (uint8_t)~(1u << part);
@@ -7347,7 +7507,7 @@ static void rec_clear_all(void)                  /* REC double-tapped: every rec
     for (p = 0; p < NJV; p++)
         if (rec_recorded(p))
             rec_wipe(p);
-    rec_start();
+    rec_open(0);                                 /* (each part enters the take at its first key: stopped before that, the composer keeps it) */
     say("ALL CLEARED", "SAVE TO KEEP IT");
 }
 static void rec_tick(uint32_t btn)               /* REC held: a clear once the hold reaches a second */
@@ -7576,7 +7736,7 @@ static void settings_save(void)
     s.gx_tgt = ui.gx_tgt;
     s.pm_tgt = ui.pm_tgt;
     s.gx_pat = ui.gx_pat;
-    s.usb = (uint16_t)(ui.usb_fixed | (!ui.fm_dy) << 1 |   /* (bit 1: the DX set chosen; DY is the default, so older settings read as DY) */ (ui.dj_rounds & 7) << 3 | (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9);
+    s.usb = (uint16_t)(ui.usb_fixed | (!ui.fm_dy) << 1 |   /* (bit 1: the DX set chosen; DY is the default, so older settings read as DY) */ (ui.dj_rounds % 3u ? ui.dj_rounds % 3u + 1u : 0u) << 3 |   /* (Pieces: 0 SHORT, 2 MID, 3 LONG, as settings_load reads it) */ (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9);
     s.flags = (uint8_t)(0x10u | (ui.adv & 1u) << 5);   /* (bit 4: the CHANGE page in uiv[11]; older records keep its defaults) */
     s.uiv[11] = (uint8_t)((ui.ch_snd & 1) | (ui.ch_drum & 3) << 1 | (ui.ch_parts & 1) << 3 | (ui.ch_fx & 1) << 4 | (~ui.ch_snd >> 1 & 1) << 5 | (ui.ch_fx >> 1 & 1) << 6);   /* (bit 5: CHANGE's knobs off, so an older record has them on) */
     s.dj_on = ui.dj_on;
@@ -7655,9 +7815,13 @@ static void settings_load(void)
     ui.jam_mode = 0, ui.jam_oct = 2;             /* (no page sets these: the keys play the scale at home) */
     ui.dj_len = (uint8_t)(s.uiv[1] % 5u);        /* (PERFORM's LENGTH and SHAPE, the rounds Pieces carries: on no settings page) */
     ui.dj_shape = (uint8_t)(s.uiv[2] > 100 ? 50 : s.uiv[2]);
-    ui.dj_rounds = (uint8_t)(s.usb >> 3 & 3u);
+    {   /* Pieces' length, kept as 0 SHORT, 2 MID, 3 LONG (an older record's 1 2 4 8 rounds read as SHORT SHORT MID LONG) */
+        const unsigned r = s.usb >> 3 & 3u;
+        ui.dj_rounds = (uint8_t)(r < 2u ? 0u : r - 1u);
+    }
     if (ui.dj_piece)
         ui.dj_piece = (uint8_t)(ui.dj_rounds + 1);
+    dj_roll_rounds();
     ui.adv = (s.flags >> 5) & 1u;
     ui.dj_on = s.dj_on;                          /* (only the flag: dj_switch's message and fresh count are for a press, and the DJ waits for PLAY) */
     for (c = 0; c < SET_NKEYS; c++)
@@ -7733,8 +7897,8 @@ static void draw_load_line(int32_t y, int ready, uint32_t t)   /* what loads: th
     char info[32];
     int32_t sw, w, x;
     int n = 0, j;
-    for (j = 0; piece_name(proj.piece)[j]; j++)
-        info[n++] = piece_name(proj.piece)[j];
+    for (j = 0; now_name()[j]; j++)
+        info[n++] = now_name()[j];
     info[n++] = ' ', info[n++] = ' ';
     for (j = 0; EN_NOTE_NAME[proj.par[P_ROOT]][j]; j++)
         info[n++] = EN_NOTE_NAME[proj.par[P_ROOT]][j];
@@ -7901,6 +8065,7 @@ void ui_frame(void)
     }
     input();
     dj_tick();
+    mx_tick();
     wander_tick();
     autofx_tick();
     key_tick();

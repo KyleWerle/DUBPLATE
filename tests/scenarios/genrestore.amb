@@ -5,9 +5,9 @@ seed 0
 wait 3000
 adv 1
 spin K4 -3
-until genre 1 10000
+until genre 1 60000
 turn PRESET 2
-until piece 2 10000
+until piece 2 60000
 tap ENV
 spin K1 -10
 wait 100
@@ -23,10 +23,10 @@ expect edited 0
 tap HOME
 wait 300
 spin K4 -1
-until genre 2 10000
+until genre 2 60000
 expect saved 0
 spin K4 1
-until genre 1 10000
+until genre 1 60000
 expect saved 4
 expect piece 2
 expect par0 16
@@ -36,10 +36,10 @@ adv 1
 wait 500
 expect genre 0
 spin K4 -3
-until genre 1 10000
+until genre 1 60000
 expect saved 4
 turn PRESET 2
-until piece 2 10000
+until piece 2 60000
 expect par0 16
 # factory on it (SEL + SAVE held, then SAVE again to confirm) frees the slot, and that stays
 tap GLO
@@ -56,5 +56,5 @@ reboot
 adv 1
 wait 500
 spin K4 -3
-until genre 1 10000
+until genre 1 60000
 expect saved 0

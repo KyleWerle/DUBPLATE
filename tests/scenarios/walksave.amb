@@ -16,10 +16,11 @@ spin K2 -4
 spin K1 1
 expect djon 1
 until djwalk >0 300000
+until mixing 0 60000
 wait 500
 piecemark
 expect rootheard 0
-expect enpar71 1
+expect enpar71 11
 expect far >0
 press SEL
 tap SAVE
@@ -27,19 +28,19 @@ release SEL
 wait 100
 expect djwalk 0
 expect rootheard 0
-expect enpar71 1
-expect par71 1
+expect enpar71 11
+expect par71 11
 expect far 0
 spin K1 -1
 wait 4000
 expect djon 0
 expect marksaved 1
-expect par71 1
+expect par71 11
 expect atmark 1
 reboot
 wait 500
 adv 1
 pickmark
 until atmark 1 10000
-expect par71 1
-until enpar71 1 4000
+expect par71 11
+until enpar71 11 4000

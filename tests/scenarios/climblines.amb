@@ -21,8 +21,8 @@ seqmove 9
 expect linesmoved 1
 expect far 2
 turn PRESET 1
-until piece 1 10000
+until piece 1 60000
 expect linesmoved 0
 turn PRESET -1
-until piece 0 10000
+until piece 0 60000
 expect linesmoved 0

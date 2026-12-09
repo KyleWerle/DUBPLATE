@@ -1,9 +1,20 @@
-# SAVE tapped while a style or piece is browsed takes it: it locks at once, without the 2 s rest, and comes in on the next
+# The composer off, SAVE tapped while a style or piece is browsed takes it: it locks at once, without the 2 s rest, and comes in on the next
 # 2-bar line. The tap queues no section. With nothing browsed, SAVE still queues the next section.
 seed 0
 wait 9000
 expect playing 1
 expect genre 0
+# the composer off (SETTINGS, HOME held): a style comes on its bar (with the composer on, a style mixes in: mixstyle)
+press HOME
+wait 900
+release HOME
+wait 100
+spin K3 1
+wait 100
+expect blank 1
+tap HOME
+wait 600
+expect view 0
 spin K4 1
 wait 300
 tap SAVE
@@ -22,6 +33,6 @@ wait 300
 tap SAVE
 wait 50
 expect sec 0
-until piece 1 4000
+until piece 1 60000
 expect bareven 1
 expect sec 0

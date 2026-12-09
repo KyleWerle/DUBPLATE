@@ -46,6 +46,7 @@ expect bassline 1
 # the pluck: notes on steps 1 to 4, then a key held from step 0 past step 5 rests the steps it passes
 spin K3 -3
 expect jamv 0
+wait 400
 tap REC
 until rec 5 4000
 until cmpos 1 8000

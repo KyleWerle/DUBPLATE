@@ -1,21 +1,5 @@
-# When pattern 1 does not roll. A piece the auto-DJ brings in plays its own pattern 1 in its first groove. With pattern 1 edited in the
+# When pattern 1 does not roll (a piece the auto-DJ mixes in playing its own pattern 1 in its first groove: djmix.amb). With pattern 1 edited in the
 # sequencer, the composer off, or the drums recorded, neither a round's start nor FLIP rolls it. (Seed 0, 142 BPM, a groove of 8 bars.)
-seed 0
-wait 1500
-adv 1
-setui 0 1
-tap HOME
-wait 900
-expect view 34
-spin K2 -4
-spin K1 1
-wait 50
-expect djon 1
-until djphase 1 30000
-until djphase 0 30000
-expect djn 1
-expect slotdiff0 0
-# pattern 1 edited in the sequencer: kept
 seed 0
 reboot
 wait 1500

@@ -33,6 +33,11 @@ sweep style="2":
 djrun style="2" minutes="4" page="":
     py -3.11 tools/fm1log.py --port FM-1 --dj {{minutes}} --style {{style}} {{ if page == "bass" { "--bass" } else { "" } }}
 
+# On a unit running a build-test package, the composer on and the Play screen up: MIXES style mixes, STYLE one click right
+# each, the load of each mix against the styles alone (hands off the pages: knob 4 is STYLE only on Play)
+stylemix mixes="11":
+    py -3.11 tools/fm1log.py --port FM-1 --stylemix {{mixes}}
+
 # Build the firmware and print every compiler warning and error (the build's tail hides them)
 build-warnings:
     {{wsl}} bash -c '{{env}} && cd {{here}} && (./build.sh 2>&1 | grep -iE "warning|error" || echo "no warnings")' | tr -d '\r'
@@ -123,7 +128,7 @@ recipes:
 
 # Hunt for a silent engine: random play (style and piece changes, sections, fills, effect keys, SAVE, stop and start) on one
 # seed per job, MINUTES each, all jobs at once; logs in build/fuzz/. Seed 16 for 60 min with --updraft is the filter-glide
-# regression. Flags pass on (tests/dark/fuzz_silence.mjs: --updraft, --all, --trace S, --solo-at S MASK, --pars-at S)
+# regression. Flags pass on (tests/dark/fuzz_silence.mjs: --updraft, --all, --hybrid, --trace S, --solo-at S MASK, --pars-at S)
 fuzz minutes="30" seeds="1 2 3 4" *flags: emu
     mkdir -p build/fuzz
     for s in {{seeds}}; do node tests/dark/fuzz_silence.mjs build/emu/amb.wasm {{minutes}} $s {{flags}} > build/fuzz/seed$s.log 2>&1 & done; wait
@@ -158,6 +163,11 @@ same before after *pieces:
 scenario name:
     {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/{{name}} && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tests/scenarios/{{name}}.amb build/scenarios/{{name}} 2>&1 | tail -3' | tr -d '\r'
 
+# Twenty minutes of the auto-DJ in the host: each frame where PERFORM's route moves a station other than a bar nearer on a bar line
+routecheck:
+    {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/route_dj && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tools/measure/route_dj.amb build/scenarios/route_dj 2>&1 | tail -1' | tr -d '\r'
+    py -3.11 tools/route_check.py build/route_dj.txt | tail -20
+
 # How a scenario's break moves bar to bar (ghosts a bar, bars that differ, different bars in 32), after its run by `just scenario`
 vary name bpm skip="0" bars="64":
     py -3.11 tools/measure/bar_variety.py build/scenarios/{{name}}/midi_out.txt {{bpm}} {{skip}} {{bars}}
@@ -167,7 +177,7 @@ shots sel="6:0" n="8" every="500": emu
     node tests/dark/shot_screen.mjs build/emu/amb.wasm build/shots/{{replace(sel, ":", "_")}} {{sel}} {{n}} {{every}}
     py -3.11 tools/art/shot_sheet.py build/shots/{{replace(sel, ":", "_")}}/sheet.png 3 2 build/shots/{{replace(sel, ":", "_")}}/*.ppm
 
-# Screenshot the manual's screens (HEAVY H01: Play, the cue, the style picker, the SAVE map, FLIP, a take, SETTINGS): build/docshots/*.png,
+# Screenshot the manual's screens (HEAVY H01: Play, the cue and its mix, the style picker, the SAVE map, FLIP, a take, SETTINGS): build/docshots/*.png,
 # to copy over docs/img/screen-*.png
 docshots: emu
     node tests/dark/shot_docs.mjs build/emu/amb.wasm build/docshots

@@ -20,32 +20,33 @@ static uint32_t ax_rng = AX_SEED;
 static void ax_bar(int p)                       /* each bar: the notes it may play; each phrase: the mode, in or out (p: the groove's part) */
 {
     static int genre = -1;                     /* the style the phrase was decided in */
-    const int8_t *x = AC_EXP[chord_genre];
-    if (!((bars - 1u) & 3u) || genre != chord_genre) {   /* a phrase's first bar (`bars` counts the bar just begun), or a new style */
-        genre = chord_genre;
+    const int g = sty(PS_LEAD);
+    const int8_t *x = AC_EXP[g];
+    if (!((bars - 1u) & 3u) || genre != g) {   /* a phrase's first bar (`bars` counts the bar just begun), or a new style */
+        genre = g;
         ax_rng = ax_rng * 1664525u + 1013904223u;
         ax_mode = (uint8_t)(x[0] == AX_FREE && (int)(ax_rng >> 25) < x[3] * 128 / 100 ? AX_LOCK : x[0]);
         ax_wob = ax_mode == AX_FREE ? 0.0f : (float)x[1] * 0.01f;
         ax_res = ax_mode == AX_FREE ? 1.0f : (float)x[2] * 0.01f;
         {   /* in or out for the phrase */
             ax_rng = ax_rng * 1664525u + 1013904223u;
-            ax_in = (uint8_t)((BASS_ARR[chord_genre].exp_parts >> p & 1u) && (int)(ax_rng >> 25) < BASS_ARR[chord_genre].exp_odds * 128 / 100);
+            ax_in = (uint8_t)((BASS_ARR[g].exp_parts >> p & 1u) && (int)(ax_rng >> 25) < BASS_ARR[g].exp_odds * 128 / 100);
         }
     }
-    if (!(BASS_ARR[chord_genre].exp_parts >> p & 1u))
+    if (!(BASS_ARR[g].exp_parts >> p & 1u))
         ax_in = 0;                              /* a part without it (the intro): out at once, not at the phrase's end */
     ax_left = (uint8_t)((par[P_AC_DENS] * 8 + 50) / 100);   /* Density: 0 .. 8 notes a bar */
 }
 static float ax_u(int st, int k)               /* the phrase's choice k at step st, 0 .. 1: the same each bar of the phrase */
 {
-    const uint32_t h = mix32(((uint32_t)st * 2654435761u) ^ (((bars - 1u - bar_base) >> 2) * 40503u) ^ ((uint32_t)k * 2246822519u) ^ (uint32_t)chord_genre ^ step_salt);
+    const uint32_t h = mix32(((uint32_t)st * 2654435761u) ^ (((bars - 1u - bar_base) >> 2) * 40503u) ^ ((uint32_t)k * 2246822519u) ^ (uint32_t)sty(PS_LEAD) ^ step_salt);
     return (float)(h & 1023u) * (1.0f / 1023.0f);
 }
 static int bl_in_scale(int n);                  /* (bass.inc) */
 static int ax_step(int st, int32_t wait)        /* 1: the expansion played this step (or chose a rest) */
 {
     static const int8_t LOCK_IV[4] = {0, 7, 12, 0}, OVER_IV[4] = {3, 9, 10, 7};
-    const int held = !bl_lined() || bl_gate > 0.0f || bl_wait > 0, dread = chord_genre == DK_HEAVY || chord_genre == DK_MINIMAL;
+    const int held = !bl_lined() || bl_gate > 0.0f || bl_wait > 0, lead = sty(PS_LEAD), dread = lead == DK_HEAVY || lead == DK_MINIMAL;
     const float u = ax_u(st, 0), v = ax_u(st, 1);
     int play = 0, iv = 0, n;
     if (ax_mode == AX_FREE || par[P_AC_LOCK] || acid.play)
@@ -98,7 +99,7 @@ static int ax_step(int st, int32_t wait)        /* 1: the expansion played this 
     return 1;
 }
 static uint8_t riser_cut;                         /* the drop: the build's riser is cut at once (its high-pass would thin the first kick) */
-static uint8_t fill_q, fill_bar, dj_sync, drop_hit;   /* a fill asked for the next bar; this bar's; the DJ follows the chords; the drop's impact is due */
+static uint8_t fill_q, fill_bar, drop_hit;   /* a fill asked for the next bar; this bar's; the drop's impact is due */
 static uint8_t sn_drop;                         /* bar lines left for the drop's snare (its first backbone after the drop) */
 /* SECTIONS by genre (audit M-13): what a breakdown keeps (the kick: house, techno, dub; the hats: drum and bass), how far the pad rises in it (percent),
  * how many bars a build takes (a trap's two, a house's eight), and whether the kick comes back for the build's last bar (the four on the floor) */

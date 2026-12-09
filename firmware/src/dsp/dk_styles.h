@@ -731,7 +731,7 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     8224   /* UPDRAFT */ \
 }
 
-/* drums.variation: How the groove varies bar to bar (amb.c var_bar). */
+/* drums.variation: How the groove varies bar to bar (dubplate/groove.inc var_bar). */
 #define DK_VAR_TABLE { \
     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},   /* HEAVY */ \
     {0, 8738, 10, 12, 25, 3, 18, 30, 0, 0, 0},   /* MINIMAL */ \
@@ -855,8 +855,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 0, 0, 25}   /* UPDRAFT */ \
 }
 
-/* drums.ride: The open-hat lane as a ride (amb.c hat_fire): the kit's own open hat, not choked by the closed hat,
- * ringing longer. Left out: an open hat the closed one chokes. */
+/* drums.ride: The open-hat lane as a ride (engine/sequencer.inc hat_fire): the kit's own open hat, not choked by the
+ * closed hat, ringing longer. Left out: an open hat the closed one chokes. */
 #define DK_RIDE_TABLE { \
     {0, 100},   /* HEAVY */ \
     {0, 100},   /* MINIMAL */ \
@@ -871,9 +871,9 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {70, 40}   /* UPDRAFT */ \
 }
 
-/* space.pan_pct: The side parts' places, for width round a centred bass, kick and snare (amb.c AUX_PAN): each part
- * keeps one place, nothing moves over time and nothing alternates hit by hit. A place is a gain on each side, so the
- * mono sum stays the sound. 0 or left out: the part where it always sits. */
+/* space.pan_pct: The side parts' places, for width round a centred bass, kick and snare (engine/harmony.inc
+ * AUX_PAN): each part keeps one place, nothing moves over time and nothing alternates hit by hit. A place is a gain
+ * on each side, so the mono sum stays the sound. 0 or left out: the part where it always sits. */
 #define DK_AUX_PAN_TABLE { \
     {0, 0, 0},   /* HEAVY */ \
     {0, 0, 0},   /* MINIMAL */ \
@@ -918,10 +918,11 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {1025, {0, -5, 0, 0}}   /* UPDRAFT */ \
 }
 
-/* bass.bank: The bass's bank of bar figures (amb.c bl_plan). home plays in every part but B; answer plays in B
- * (none: the home figures); turn ends a phrase. A figure: its steps and a note a hit, in semitones from the chord's
- * root, snapped to the scale unless bass.bank_snap is off; "-" is a rest (the note before stops there). A figure of
- * three hits or fewer holds each note to the next; a figure with a rest holds each note to the next hit or rest. */
+/* bass.bank: The bass's bank of bar figures (dubplate/bass.inc bl_plan). home plays in every part but B; answer
+ * plays in B (none: the home figures); turn ends a phrase. A figure: its steps and a note a hit, in semitones from
+ * the chord's root, snapped to the scale unless bass.bank_snap is off; "-" is a rest (the note before stops there).
+ * A figure of three hits or fewer holds each note to the next; a figure with a rest holds each note to the next hit
+ * or rest. */
 #define DK_BL_BANK_TABLE { \
     {{2313, {0, 1, 0, 6, 0, 0, 0, 0}}, {265, {0, 1, 0, 0, 0, 0, 0, 0}}, {2305, {0, 0, 6, 0, 0, 0, 0, 0}}, {10505, {0, 1, 0, 6, 1, 0, 0, 0}}, {1, {0, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, 1, 0, 0, 0, 0, 0, 0}}, {65, {0, -2, 0, 0, 0, 0, 0, 0}}, {4097, {0, 6, 0, 0, 0, 0, 0, 0}}, {21761, {0, 0, 1, 1, 6, 0, 0, 0}}, {1, {1, 0, 0, 0, 0, 0, 0, 0}}, {4369, {0, 1, 0, 6, 0, 0, 0, 0}}, {3841, {0, 1, 1, 1, 1, 0, 0, 0}}},   /* HEAVY */ \
     {{1, {0, 0, 0, 0, 0, 0, 0, 0}}, {4097, {0, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, 0, 0, 0, 0, 0, 0, 0}}, {513, {0, -2, 0, 0, 0, 0, 0, 0}}, {4681, {0, 0, 7, 5, 0, 0, 0, 0}}, {2313, {0, 0, -2, 0, 0, 0, 0, 0}}, {17473, {0, 0, 5, 0, 0, 0, 0, 0}}, {1089, {0, 0, -2, 0, 0, 0, 0, 0}}, {1, {1, 0, 0, 0, 0, 0, 0, 0}}, {257, {0, 5, 0, 0, 0, 0, 0, 0}}, {1, {-5, 0, 0, 0, 0, 0, 0, 0}}, {16385, {0, 12, 0, 0, 0, 0, 0, 0}}},   /* MINIMAL */ \
@@ -953,9 +954,9 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     1   /* UPDRAFT */ \
 }
 
-/* bass.changes: The weights of the bank's phrase changes (amb.c bl_make): thinned to the beats, held long, the
- * second half up an octave (lift), an octave flick into the next bar (pickup), pushed a sixteenth late (shift), the
- * second half resting. */
+/* bass.changes: The weights of the bank's phrase changes (dubplate/bass.inc bl_make): thinned to the beats, held
+ * long, the second half up an octave (lift), an octave flick into the next bar (pickup), pushed a sixteenth late
+ * (shift), the second half resting. */
 #define DK_BL_OP_TABLE { \
     {2, 4, 1, 1, 1, 3},   /* HEAVY */ \
     {1, 3, 1, 0, 1, 4},   /* MINIMAL */ \
@@ -1051,7 +1052,7 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {-3, -3, 1, -2, -2, -3, -3, -1, 1, 2, -1}   /* Wail */ \
 }
 
-/* bass.roles: The bass notes' roles (amb.c bl_shape). */
+/* bass.roles: The bass notes' roles (engine/bass_line.inc bl_shape). */
 #define DK_BL_ROLES_TABLE { \
     {1, 3, 10, 15, 0},   /* HEAVY */ \
     {1, 3, 8, 12, 0},   /* MINIMAL */ \
@@ -1129,11 +1130,11 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {0, 0, 0}   /* UPDRAFT */ \
 }
 
-/* bass.motion: The bass's wobble (amb.c bm_step): bars of four beats, each beat a shape and a cycle restarted on the
- * beat ("rise 1/8"; shapes sine, tri, rise, fall, gate, dip, or none for the Shape knob's; cycles knob, 1/4, 1/8,
- * 1/8t, 1/16, 1/2). home plays in every part but B, answer in B, turn ends a phrase. The lift is a fill in the bass:
- * end and any are its chance (%) in a phrase's last bar and in any other, oct how far the filter opens (tenths of an
- * octave), res the resonance (%), code the cycle during it (0: the beat's). */
+/* bass.motion: The bass's wobble (dubplate/bass.inc bm_step): bars of four beats, each beat a shape and a cycle
+ * restarted on the beat ("rise 1/8"; shapes sine, tri, rise, fall, gate, dip, or none for the Shape knob's; cycles
+ * knob, 1/4, 1/8, 1/8t, 1/16, 1/2). home plays in every part but B, answer in B, turn ends a phrase. The lift is a
+ * fill in the bass: end and any are its chance (%) in a phrase's last bar and in any other, oct how far the filter
+ * opens (tenths of an octave), res the resonance (%), code the cycle during it (0: the beat's). */
 #define DK_BM_TABLE { \
     {{{49, 98, 81, 66}, {49, 98, 81, 65}, {49, 98, 97, 82}, {21, 21, 33, 69}, {65, 65, 66, 65}, {82, 82, 53, 53}, {50, 81, 66, 49}, {66, 67, 82, 84}}, 3, 3, 2, 15, 0, 16, 55, 4},   /* HEAVY */ \
     {{{0, 0, 0, 0}, {21, 0, 21, 0}, {5, 5, 1, 1}, {0, 0, 5, 5}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 1, 1, 2, 30, 5, 10, 30, 0},   /* MINIMAL */ \
@@ -1171,9 +1172,10 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {{{0, 0, 0, 0}, {17, 0, 0, 0}, {0, 0, 0, 83}, {67, 0, 0, 0}, {0, 0, 17, 83}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}, 3, 1, 1, 30, 0, 6, 8, 0, 0, 0, 0, 0}   /* UPDRAFT */ \
 }
 
-/* lead.expansion: The lead track as the bass line's expansion (amb.c ax_step): mode free (its own 303 line), lock
- * (with the bass's notes), answer (in the bass's rests) or over (moving while the bass holds); how far its cutoff
- * follows the bass's wobble (%), its resonance (%), and in free the chance (%) a phrase locks to the bass. */
+/* lead.expansion: The lead track as the bass line's expansion (dubplate/expansion.inc ax_step): mode free (its own
+ * 303 line), lock (with the bass's notes), answer (in the bass's rests) or over (moving while the bass holds); how
+ * far its cutoff follows the bass's wobble (%), its resonance (%), and in free the chance (%) a phrase locks to the
+ * bass. */
 #define DK_AC_EXP_TABLE { \
     {1, 100, 60, 0},   /* HEAVY */ \
     {3, 60, 60, 0},   /* MINIMAL */ \
@@ -1188,8 +1190,8 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     {3, 30, 40, 0}   /* UPDRAFT */ \
 }
 
-/* lead.answers: The lead line's phrases when its Answer knob is on Style (amb.c ac_phrase): A B A and a turnaround;
- * a weight for each answer. */
+/* lead.answers: The lead line's phrases when its Answer knob is on Style (engine/tick.inc ac_phrase): A B A and a
+ * turnaround; a weight for each answer. */
 #define DK_AC_ANS_TABLE { \
     {2, 2, 1, 1, 0, 2, 3, 2},   /* HEAVY */ \
     {1, 0, 0, 0, 0, 1, 4, 3},   /* MINIMAL */ \
@@ -1249,9 +1251,9 @@ enum { DK_HEAVY, DK_MINIMAL, DK_GHOST, DK_FOOTWORK, DK_BATTLE, DK_DRILL, DK_ATMO
     100   /* UPDRAFT */ \
 }
 
-/* pluck.dynamics: The pluck's level by a note's role, in dB under the loudest (amb.c cm_role_vel): the first note of
- * the 8-bar phrase, of any other bar, on the bar's middle, on a beat, an eighth, a sixteenth, a ghost; ghost_pct:
- * how often another note is a ghost. */
+/* pluck.dynamics: The pluck's level by a note's role, in dB under the loudest (engine/pluck.inc cm_role_vel): the
+ * first note of the 8-bar phrase, of any other bar, on the bar's middle, on a beat, an eighth, a sixteenth, a ghost;
+ * ghost_pct: how often another note is a ghost. */
 #define DK_PLUCK_DYN_TABLE { \
     {0, -1, -2, -3, -5, -6, -12, 5},   /* HEAVY */ \
     {0, -1, -3, -4, -6, -8, -14, 10},   /* MINIMAL */ \

@@ -1,0 +1,80 @@
+# A mix inside a style: piece 1 into piece 3 over a 16-bar OUTRO, then into piece 5 over a breakdown and its build. The span starts
+# on a phrase line; the hats and the perc come over first, the bass and the key halfway, the kick and the snare last; the new piece
+# lands on groove A (after the outro) or on the drop (after the breakdown) and plays as it does loaded alone.
+seed 0
+wait 3000
+expect playing 1
+expect piece 0
+dj 0
+wait 200
+expect djon 0
+mix 2 0 16
+expect mixing 1
+until mixing 2 8000
+expect mixbars 16
+expect mixover 0
+# the outro: its first line thins, nothing has come over yet
+until sec 0 2000
+until part 4 3000
+expect phrasebar 0
+# bar 4: the hats and the perc (PS_TOP, bit 0) first
+until mixn 4 12000
+wait 300
+expect mixover >0
+# bar 8: the bass and the key (bits 2 and 3) by the middle line
+until mixn 9 12000
+expect mixover >12
+# the landing: every group over, the new piece on its groove A, on a phrase line
+until mixing 0 20000
+expect piece 2
+expect mixover 511
+expect mixmatch 1
+until part 1 3000
+expect phrasebar 0
+expect sec 0
+# a breakdown mix: the old piece breaks down, the bass and the key come with the build, the new piece lands on the drop
+mix 4 1 16
+until mixing 2 8000
+until sec 1 3000
+until sec 2 40000
+expect mixing 2
+until mixing 0 20000
+expect piece 4
+expect mixmatch 1
+until sec 0 3000
+expect phrasebar 0
+# a mix to the piece playing does nothing
+mix 4 0 16
+expect mixing 0
+# SAVE tapped during a mix: the cut, the new piece alone from the next bar
+mix 1 0 32
+until mixing 2 8000
+wait 2000
+tap SAVE
+until mixing 0 3000
+expect piece 1
+expect mixmatch 1
+# a hand cue (PRESETS turned while playing, the composer on): it locks, then mixes in from the next phrase line
+turn PRESET 1
+until mixing 1 4000
+until mixing 2 8000
+expect mixbars 16
+until mixing 0 40000
+expect piece 2
+expect mixmatch 1
+# SEL + SAVE during a mix stores nothing (NO SAVE / MIXING); STOP finishes the mix at once
+expect saved 0
+mix 4 0 16
+until mixing 2 8000
+press SEL
+tap SAVE
+release SEL
+wait 500
+expect saved 0
+expect mixing 2
+tap PLAY
+wait 300
+expect playing 0
+expect mixing 0
+expect piece 4
+expect mixmatch 1

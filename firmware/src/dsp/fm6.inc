@@ -5,7 +5,7 @@
  * patches (Melodee's factory voices), played from the pluck's sequencer and by hand. The control path (envelopes, LFO, pitch, the
  * routing) follows Melodee's eng_fm6.c without its controllers, portamento, MONO and per-track settings; the voice handling is
  * small: six voices, the oldest is taken. Rendered in Dexed's 64-sample blocks and queued across chunks, by the other core, a chunk ahead of
- * the first core's use of them (amb.c: fm_job / render_fm; the notes and gates are set by the first core between chunks).
+ * the first core's use of them (engine/reverb.inc fm_job, engine/render_tonal.inc render_fm; the notes and gates are set by the first core between chunks).
  *
  * Included by amb.c, after EN_POOL, the fast maths, par[] and mtof. */
 #define MELODEE_DUAL_CORE 0
