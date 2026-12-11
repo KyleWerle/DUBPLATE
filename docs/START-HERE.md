@@ -6,6 +6,8 @@ One page. Everything you need in the first ten minutes.
 Switch on, press **PLAY**, and a piece of bass music plays by itself: drums, sub and bass, a lead, a pluck, pads and
 percussion. You steer it. You do not have to play a note. There are eleven styles, with ten pieces each.
 
+Or make your own: turn the composer off, and every part stays empty until you record it (below).
+
 ## The things to know
 | Press | What happens |
 |---|---|
@@ -15,7 +17,9 @@ percussion. You steer it. You do not have to play a note. There are eleven style
 | **HOME** | The Play screen. Press it again for PERFORM, the auto-DJ's panel. |
 | **Black key F#5** | FLIP: on the next bar the parts change, inside the style. |
 | **ALGORITHM** | The mood, from chill to peak. |
-| **REC** | Record what the keys play into the piece. Press again to stop. Tap twice fast to clear every recording. |
+| **REC** | Record what the keys play into the piece. Press again to stop. |
+| **Hold REC for a second** | Clear the part the keys play. |
+| **Tap REC twice fast** | Clear every part. |
 | **SELECT** dial | The next page. |
 | **Tap SEL** | The list of every shortcut. Turn **SELECT** for its next page. Any button closes it. |
 | **Hold ENV, LFO, EDIT or ARP for a second** | A help card says what that button does. |
@@ -33,8 +37,21 @@ piece's scale. The black keys hold effects while you hold them: a throw, repeats
 Tap **SAVE** for the next section on the next bar. Hold **SAVE** for a map on the keys: the sections, the fills and
 the specials.
 
+## Make your own piece
+1. Hold **HOME** for the settings. Turn knob 3 (**Composer**) to **OFF**. From the next bar, every part is empty.
+   The setting stays for every piece and after power-off.
+2. On the Play screen, turn knob 3 (**KEYS**) to the part you want: pluck, pad, lead, bass or drums.
+3. Press **REC**, play the white keys, and press **REC** again to stop. Each note lands on the nearest sixteenth.
+   Record chords on PAD, one chord a bar, and every part follows them.
+4. To record a part again, hold **REC** for a second. To start everything again, tap **REC** twice fast.
+5. Hold **SEL** and press **SAVE** to store your parts in the piece you have selected.
+
+The auto-DJ still runs the sections, the fills and the drops over what you recorded, and FLIP and CHANGE still change
+the sounds. They write no notes. Turn **Composer** back to **ON** for the style's own parts.
+
 ## Save your work
-Hold **SEL** and press **SAVE**, on any page. A saved piece replays exactly, every time you load it.
+Hold **SEL** and press **SAVE**, on any page. A saved piece replays exactly, every time you load it. A cleared
+recording stays in the saved piece until you save again.
 
 ## If you are lost
 Press **HOME**. Then tap **SEL** to see what everything does.

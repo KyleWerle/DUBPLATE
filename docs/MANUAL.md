@@ -1118,6 +1118,14 @@ Press **PLAY**. A button or key other than **PLAY** on the boot card goes to the
 While the music plays, the choice waits: 2 seconds of rest, then a mix from the next 4-bar phrase line (with the
 composer off, the next 2-bar line). During a mix, a new style sends the mix there (section 5).
 
+**I want to write my own parts, not only steer the style's.**
+Turn **Composer** OFF: hold **HOME**, and turn knob 3. Every part is empty until you record it, and the auto-DJ
+still arranges what you record (section 10).
+
+**How do I delete a recording?**
+Hold **REC** for 1 second to clear the part the keys play, or tap **REC** twice fast to clear every part. Then hold
+**SEL** and press **SAVE** to store the piece without it (section 10).
+
 **The composer's part stops when I play along.**
 The part is in your hand (section 10). The composer's line comes back four bars after your last note.
 

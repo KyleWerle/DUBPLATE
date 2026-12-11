@@ -131,8 +131,10 @@ You do not need any of this to have fun, but it is there.
   the pluck, the drums, the space, the mixer.
 - **Hold SEQ** for the drum sequencer. Tap white keys to change the beat.
 - **Press REC** to record what you play on the keys into the piece. The screen shows the take as you play. Press
-  **REC** again to stop. Tap **REC** twice fast to clear every recording.
-- **Hold HOME** and turn **Composer** off to start from nothing: every part stays empty until you record it.
+  **REC** again to stop. Hold **REC** for a second to clear the part the keys play. Tap **REC** twice fast to clear
+  every recording. **SEL** + **SAVE** keeps the result; until then, the saved piece does not change.
+- **Make your own piece:** hold **HOME** and turn **Composer** (knob 3) off. Every part stays empty until you record
+  it, and the auto-DJ still arranges what you record. The setting stays after power-off.
 - **Hold HOME** for the settings. Turn **Advanced** on to see every page.
 - **Tap SEL** for the list of every shortcut.
 
