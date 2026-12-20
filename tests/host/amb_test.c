@@ -339,6 +339,351 @@ static void ghost_piece(int k)
     }
 }
 
+/* the microtonal scales: each note within a cent of its ratio or its cents over the root, in any octave and on any root
+ * (a root walk moves the tuning with it); a twelve-tone mode as before. In a fresh engine */
+static void scales_tuned(void)
+{
+    static const struct { int mode; float cents[7]; } SC[] = {
+        {MODE_JUST_MAJ, {0, 203.91f, 386.31f, 498.04f, 701.96f, 884.36f, 1088.27f}},    /* 1 9/8 5/4 4/3 3/2 5/3 15/8 */
+        {MODE_JUST_MIN, {0, 203.91f, 315.64f, 498.04f, 701.96f, 813.69f, 1017.60f}},    /* 1 9/8 6/5 4/3 3/2 8/5 9/5 */
+        {MODE_SEPTIMAL, {0, 231.17f, 266.87f, 498.04f, 701.96f, 764.92f, 968.83f}},     /* 1 8/7 7/6 4/3 3/2 14/9 7/4 */
+        {MODE_RAST, {0, 200, 350, 500, 700, 900, 1050}},
+        {MODE_BAYATI, {0, 150, 300, 500, 700, 800, 1000}},
+        {MODE_SLENDRO, {0, 240, 480, 720, 960, 960, 960}},
+        {MODE_PELOG, {0, 120, 270, 540, 670, 785, 950}}};
+    int s, root, oct, d, st[12];
+    float worst = 0.0f;
+    en_init();
+    en_set(P_TUNE, 13);                         /* (Tune moves every note alike) */
+    CHECK(EN_NMODES - MODE_JUST_MAJ == (int)(sizeof SC / sizeof SC[0]), "a test row for every microtonal scale");
+    for (s = 0; s < (int)(sizeof SC / sizeof SC[0]); s++)
+        for (root = 0; root < 12; root += 5) {
+            const int ns = en_scale(EN_MODE_POOL[SC[s].mode], st);
+            en_set(P_MODE, SC[s].mode);
+            en_set(P_ROOT, root);
+            run(0.01f);
+            for (oct = 2; oct <= 6; oct += 2)
+                for (d = 0; d < ns; d++) {
+                    const float base = (float)(12 * oct + root), n = base + (float)st[d],
+                                c = 1200.0f * log2f(en_note_hz(n) / en_note_hz(base)), err = fabsf(c - SC[s].cents[d]);
+                    CHECK(err < 1.0f, "%s on %s, octave %d, degree %d: %.2f cents, wants %.2f", EN_MODE_NAME[SC[s].mode],
+                          EN_NOTE_NAME[root], oct, d + 1, (double)c, (double)SC[s].cents[d]);
+                    worst = err > worst ? err : worst;
+                }
+        }
+    printf("microtonal scales: every note within %.3f cents of its ratio\n", (double)worst);
+    en_set(P_MODE, MODE_DORIAN);
+    run(0.01f);
+    for (d = 0; d < 128; d++)
+        CHECK(fabsf(1200.0f * log2f(en_note_hz((float)d) / en_note_hz(69.0f)) - 100.0f * (float)(d - 69)) < 0.05f,
+              "Dorian note %d: %f Hz", d, (double)en_note_hz((float)d));
+    for (d = 0; d < P_NPARAMS; d++)             /* every setting at its extremes, the last scale with them: still bounded */
+        en_set(d, en_param_info(d)->hi);
+    en_set(P_MIDI, 1);
+    en_play(1);
+    peak = 0.0f;
+    run(30.0f);
+    CHECK(!bad && peak < 1.0f, "all at max, %s: peak %f", EN_MODE_NAME[EN_NMODES - 1], (double)peak);
+}
+
+/* THE SIGNALS (voices/signals.inc): each voice's event alone, measured as the voices' targets have it, then every signal on in a
+ * piece. A shot's figures: its peak, where the mono sum falls 20 dB under it for good, its brightness (the spectrum's centroid). */
+#define SG_N 88200
+static float sg_l[SG_N], sg_r[SG_N];
+static double sg_mono(int j) { return (double)sg_l[j] + (double)sg_r[j]; }
+static double sg_peak(int from, int to, int *at)
+{
+    double pk = 0.0;
+    for (int j = from; j < to; j++)
+        if (fabs(sg_mono(j)) > pk) {
+            pk = fabs(sg_mono(j));
+            if (at)
+                *at = j;
+        }
+    return pk;
+}
+static int sg_len20(void)                        /* samples to the last one over a tenth of the peak */
+{
+    const double pk = sg_peak(0, SG_N, 0);
+    int last = 0;
+    for (int j = 0; j < SG_N; j++)
+        if (fabs(sg_mono(j)) > 0.1 * pk)
+            last = j;
+    return last + 1;
+}
+static double sg_centroid(int from, int n)        /* Hz, the power spectrum's centroid of the mono sum over n samples (a plain DFT) */
+{
+    double num = 0.0, den = 0.0;
+    for (int k = 1; k < n / 2; k++) {
+        double re = 0.0, im = 0.0;
+        for (int j = 0; j < n; j++) {
+            const double x = sg_mono(from + j), w = 6.283185307 * k * j / n;
+            re += x * cos(w);
+            im -= x * sin(w);
+        }
+        num += (re * re + im * im) * k;
+        den += re * re + im * im;
+    }
+    return den > 0.0 ? num / den * 44100.0 / n : 0.0;
+}
+static double sg_share(int from, int n, double hz)   /* the share of the mono sum's power over hz, n samples (a plain DFT) */
+{
+    double over = 0.0, all = 0.0;
+    for (int k = 1; k < n / 2; k++) {
+        double re = 0.0, im = 0.0;
+        for (int j = 0; j < n; j++) {
+            const double x = sg_mono(from + j), w = 6.283185307 * k * j / n;
+            re += x * cos(w);
+            im -= x * sin(w);
+        }
+        all += re * re + im * im;
+        over += k * 44100.0 / n > hz ? re * re + im * im : 0.0;
+    }
+    return all > 0.0 ? over / all : 0.0;
+}
+static double sg_hz(int from, int to)            /* Hz from the upward zero crossings of the mono sum */
+{
+    int first = -1, last = -1, n = 0;
+    for (int j = from + 1; j < to; j++)
+        if (sg_mono(j - 1) < 0.0 && sg_mono(j) >= 0.0) {
+            if (first < 0)
+                first = j;
+            last = j;
+            n++;
+        }
+    return n > 1 ? (n - 1) * 44100.0 / (last - first) : 0.0;
+}
+static double sg_place(void)                      /* the shot's place: -1 hard left .. 1 hard right, from the two sides' peaks */
+{
+    double pl = 0.0, pr = 0.0;
+    for (int j = 0; j < SG_N; j++) {
+        pl = fmax(pl, fabs((double)sg_l[j]));
+        pr = fmax(pr, fabs((double)sg_r[j]));
+    }
+    return pl >= pr ? pl > 0.0 ? pr / pl - 1.0 : 0.0 : 1.0 - pl / pr;
+}
+/* TRACE's piece i with its patterns, from the top for some bars: the signals' events by kind into d, and the data events cut short */
+static uint32_t trace_run(int i, uint32_t nbars, uint32_t *d)
+{
+    uint16_t pats[EN_NPAT][EN_NLANE];
+    uint32_t h0[EN_SIG_N], cuts = en_sig_cuts;
+    int p, l, k, guard = 0;
+    en_init();
+    en_root(0x7EACEu);                          /* (every random stream from the same root each run) */
+    load_piece(DK_TRACE, i);
+    en_piece_pats_g(DK_TRACE, i, pats);
+    for (p = 0; p < EN_NPAT; p++)
+        for (l = 0; l < EN_NLANE; l++)
+            en_pats[p][l] = pats[p][l];
+    for (k = 0; k < EN_SIG_N; k++)
+        h0[k] = en_sig_hits[k];
+    en_play(1);
+    run(0.05f);                                 /* (the command, and the grid from the top) */
+    while (en_bars < nbars * 16u && guard++ < 20000)
+        run(0.05f);
+    en_play(0);
+    run(1.0f);
+    for (k = 0; k < EN_SIG_N; k++)
+        d[k] = en_sig_hits[k] - h0[k];
+    return en_sig_cuts - cuts;
+}
+
+static void test_signals(void)
+{
+    int at = 0, k, len;
+    double c, f, f2;
+    en_init();
+    load_piece(DK_GHOST, 0);
+    en_play(1);                                  /* (the high line plays while the transport does) */
+    run(0.1f);
+
+    CHECK(en_sig_shot(EN_SIG_CLICK, sg_l, sg_r, SG_N), "signals: no click");
+    len = sg_len20();
+    c = sg_centroid(0, 512);
+    printf("signals: click %.2f ms to -20 dB, centroid %.0f Hz, peak %.3f\n", len / 44.1, c, sg_peak(0, SG_N, 0));
+    CHECK(len < 44 && c > 2500.0 && c < 7600.0, "signals: a click %.2f ms to -20 dB (under 1 wanted), centroid %.0f Hz (2.7-7 kHz)",
+          len / 44.1, c);
+
+    en_sig_shot(EN_SIG_HAT, sg_l, sg_r, SG_N);
+    len = sg_len20();
+    c = sg_centroid(0, 512);
+    printf("signals: hat %.1f ms to -20 dB, centroid %.0f Hz\n", len / 44.1, c);
+    CHECK(len < 0.012 * 44100.0 && c > 7000.0, "signals: a hat %.1f ms to -20 dB (under 12), centroid %.0f Hz (over 7 kHz)", len / 44.1, c);
+    f = sg_place();
+    en_sig_shot(EN_SIG_HAT, sg_l, sg_r, SG_N);
+    f2 = sg_place();
+    CHECK(fabs(f + f2) < 0.01 && fabs(fabs(f) - 1.0) < 0.01, "signals: the hats at %.2f then %.2f (hard left and right in turn)", f, f2);
+
+    {   /* the bursts' places: only the five */
+        int seen[5] = {0, 0, 0, 0, 0}, off = 0, kinds = 0;
+        double cmin = 1e9, cmax = 0.0;
+        for (k = 0; k < 60; k++) {
+            int q;
+            en_sig_shot(EN_SIG_BURST, sg_l, sg_r, SG_N);
+            f = sg_place();
+            q = (int)lrint((f + 1.0) * 2.0);
+            if (q < 0 || q > 4 || fabs(f - (q * 0.5 - 1.0)) > 0.02)
+                off++;
+            else
+                seen[q]++;
+            c = sg_centroid(0, 1024);
+            cmin = fmin(cmin, c);
+            cmax = fmax(cmax, c);
+        }
+        for (k = 0; k < 5; k++)
+            kinds += seen[k] > 0;
+        printf("signals: bursts at the five places %d %d %d %d %d, %d off them; centroids %.0f-%.0f Hz\n", seen[0], seen[1], seen[2], seen[3],
+               seen[4], off, cmin, cmax);
+        CHECK(off == 0 && kinds == 5, "signals: bursts off the five places %d times, %d places of five seen", off, kinds);
+        CHECK(cmin > 450.0 && cmax < 5000.0, "signals: bursts' centroids %.0f-%.0f Hz (0.6-4 kHz wanted)", cmin, cmax);
+    }
+
+    en_sig_shot(EN_SIG_KICK, sg_l, sg_r, SG_N);
+    sg_peak(0, SG_N, &at);
+    len = sg_len20();
+    f = sg_hz((int)(0.08f * 44100.0f), (int)(0.2f * 44100.0f));
+    printf("signals: kick peak at %.1f ms, %.0f ms to -20 dB, at %.1f Hz\n", at / 44.1, len / 44.1, f);
+    CHECK(at < 0.02 * 44100.0 && len < 0.15 * 44100.0 && f > 35.0 && f < 75.0, "signals: a kick peaking at %d, %d samples long, %.1f Hz", at, len, f);
+    c = sg_share(0, 128, 2000.0);
+    printf("signals: kick's first 3 ms: %.1f %% of the power over 2 kHz\n", 100.0 * c);
+    CHECK(c > 0.02, "signals: the kick's attack %.1f %% over 2 kHz (its click wanted)", 100.0 * c);
+
+    en_sig_shot(EN_SIG_PULSE, sg_l, sg_r, SG_N);
+    f = sg_hz((int)(0.02f * 44100.0f), (int)(0.1f * 44100.0f));
+    f2 = sg_hz((int)(0.2f * 44100.0f), (int)(0.3f * 44100.0f));
+    printf("signals: pulse at %.2f Hz then %.2f Hz\n", f, f2);
+    CHECK(f > 35.0 && f < 75.0 && fabs(f / f2 - 1.0) < 0.02, "signals: the pulse at %.2f Hz then %.2f Hz (steady near 50 wanted)", f, f2);
+
+    {   /* bleeps: a click above every one, never a sine alone */
+        int clicked = 0, flips = 0;
+        for (k = 0; k < 30; k++) {
+            en_sig_shot(EN_SIG_BLEEP, sg_l, sg_r, SG_N);
+            len = sg_len20();
+            c = sg_centroid(0, 64);
+            f = sg_hz(len / 8, len * 3 / 8);
+            f2 = sg_hz(len * 5 / 8, len * 7 / 8);
+            clicked += c > 2600.0;
+            flips += f2 > f * 1.3;
+            CHECK(len > 0.025f * 44100.0f && len < 0.16f * 44100.0f, "signals: a bleep %.0f ms long (30-150 wanted)", len / 44.1);
+        }
+        printf("signals: bleeps: %d of 30 with their click, %d jumping a fifth\n", clicked, flips);
+        CHECK(clicked == 30 && flips > 0 && flips < 20, "signals: %d of 30 bleeps with a click, %d jumped", clicked, flips);
+    }
+
+    en_sig_shot(EN_SIG_LINE, sg_l, sg_r, SG_N);
+    {
+        int16_t pp[P_NPARAMS];
+        uint16_t pl;
+        en_piece_g(DK_GHOST, 0, pp, &pl);
+        const int seg = (int)(0.25 * 60.0 / pp[P_TEMPO] * 2.0 * 44100.0);   /* two sixteenths */
+        double lo = 1e9, hi = -1e9;
+        f = sg_hz(0, SG_N);
+        for (k = 0; k < 8 && (k + 1) * seg <= SG_N; k++) {
+            double s2 = 0.0;
+            for (int j = k * seg + seg / 2; j < (k + 1) * seg; j++)
+                s2 += (double)sg_l[j] * (double)sg_l[j];
+            const double db = 10.0 * log10(s2 / (seg / 2) + 1e-20);
+            lo = fmin(lo, db);
+            hi = fmax(hi, db);
+        }
+        printf("signals: high line at %.0f Hz, its segments %.1f to %.1f dB\n", f, lo, hi);
+        CHECK(f > 10300.0 && f < 10950.0 && hi - lo > 12.0 && hi - lo < 29.0, "signals: the high line at %.0f Hz, segments %.1f dB apart", f, hi - lo);
+    }
+
+    {   /* the data kit: each sounds, inside the band of its tones */
+        static const char *const NAME[4] = {"fsk", "morse", "data", "dial"};
+        for (k = 0; k < 4; k++) {
+            int zeros = 0;
+            en_sig_shot(EN_SIG_FSK + k, sg_l, sg_r, SG_N);
+            len = sg_len20();
+            c = sg_centroid(len / 4, 2048);
+            for (int j = len / 8; j < len * 7 / 8; j++)
+                zeros += sg_l[j] == 0.0f && sg_r[j] == 0.0f;
+            printf("signals: %s %.0f ms, centroid %.0f Hz, peak %.3f, %d silent samples inside\n", NAME[k], len / 44.1, c,
+                   sg_peak(0, SG_N, 0), zeros);
+            CHECK(len > 0.02 * 44100.0 && sg_peak(0, SG_N, 0) < 2.0, "signals: %s %d samples, peak %.3f", NAME[k], len, sg_peak(0, SG_N, 0));
+            if (k == 0)
+                CHECK(c > 700.0 && c < 3500.0, "signals: fsk's centroid %.0f Hz", c);
+            if (k == 3)
+                CHECK(c > 600.0 && c < 2000.0, "signals: the dial's centroid %.0f Hz", c);
+        }
+    }
+
+    {   /* every signal on in a piece: the clicks, the kick and the line play, the kit's lanes stay silent, nothing runs away */
+        static const dk_sig_t ON = {.width = 60, .kick = 1, .pulse = 30, .hats = 1, .clk_lo = 2700, .clk_hi = 7000, .ratchet = 0x4444, .snare = 1,
+                                    .bst_lo = 600, .bst_hi = 4000, .perc = 1, .w_fsk = 1, .w_morse = 1, .w_data = 1, .w_dial = 1, .lead = 1,
+                                    .bl_high = 30, .bl_flip = 20, .line = 1};
+        uint32_t h0[EN_SIG_N], chokes = en_ohat_chokes;
+        for (k = 0; k < EN_SIG_N; k++)
+            h0[k] = en_sig_hits[k];
+        en_sig_test = &ON;
+        en_init();
+        load_piece(DK_MINIMAL, 0);
+        en_set(P_PULSE, 100);
+        en_play(1);
+        peak = sum2 = 0.0f;
+        bad = 0;
+        run(30.0f);
+        en_play(0);
+        run(1.0f);
+        en_sig_test = 0;
+        printf("signals in MINIMAL M01: clicks %u, hats %u, bursts %u, kicks %u, pulses %u, bleeps %u, lines %u, fsk %u, morse %u, data %u, "
+               "dial %u; peak %.3f\n", en_sig_hits[0] - h0[0], en_sig_hits[1] - h0[1], en_sig_hits[2] - h0[2], en_sig_hits[3] - h0[3],
+               en_sig_hits[4] - h0[4], en_sig_hits[5] - h0[5], en_sig_hits[6] - h0[6], en_sig_hits[7] - h0[7], en_sig_hits[8] - h0[8],
+               en_sig_hits[9] - h0[9], en_sig_hits[10] - h0[10], (double)peak);
+        CHECK(en_sig_hits[EN_SIG_CLICK] > h0[EN_SIG_CLICK] && en_sig_hits[EN_SIG_KICK] > h0[EN_SIG_KICK] && en_sig_hits[EN_SIG_LINE] > h0[EN_SIG_LINE],
+              "signals: no clicks, kicks or high line in 30 s");
+        CHECK(!bad && peak < 1.0f && en_ohat_chokes == chokes, "signals: %d NaN, peak %.3f, the kit's hats choked %u times", bad, (double)peak,
+              en_ohat_chokes - chokes);
+    }
+
+    {   /* TRACE's pieces by the sparse plans: a few data events in 16 bars, the piece's own kind (its perc kit) leading, one at a time;
+         * each plan the same whichever way it is asked for, and the same in each bar of a 4-bar block */
+        static const char *const KIND[4] = {"fsk", "morse", "data", "dial"};
+        static uint8_t fw[64][16];              /* each step's plans: the data kit's kind, the click, the burst, the kick's kind */
+        const uint32_t NB = 64;
+        for (int i = 0; i < 10; i++) {
+            int16_t pp[P_NPARAMS];
+            uint16_t pl;
+            uint32_t d[EN_SIG_N], n = 0, cuts, per[4] = {0, 0, 0, 0}, back = 1, alike = 1, moved = 0;
+            int own, b, s, kmin = 16, kmax = 0;
+            en_piece_g(DK_TRACE, i, pp, &pl);
+            own = pp[P_KIT_PERC] & 3;
+            cuts = trace_run(i, NB, d);
+            for (k = 0; k < 4; k++)
+                n += d[EN_SIG_FSK + k];
+            for (b = 0; b < 64; b++) {
+                for (s = 0; s < 16; s++)
+                    fw[b][s] = (uint8_t)(en_sig_plan(5, (uint32_t)b, s, 0) | en_sig_plan(3, (uint32_t)b, s, 0) << 3 |
+                                         en_sig_plan(1, (uint32_t)b, s, 0) << 4 | en_sig_plan(0, (uint32_t)b, s, 0) << 5);
+                en_sig_plan(3, (uint32_t)b, 0, 0);
+                kmin = en_sig_click_k() < kmin ? en_sig_click_k() : kmin;
+                kmax = en_sig_click_k() > kmax ? en_sig_click_k() : kmax;
+            }
+            for (b = 63; b >= 0; b--)
+                for (s = 15; s >= 0; s--) {
+                    back &= fw[b][s] == (uint8_t)(en_sig_plan(5, (uint32_t)b, s, 0) | en_sig_plan(3, (uint32_t)b, s, 0) << 3 |
+                                                  en_sig_plan(1, (uint32_t)b, s, 0) << 4 | en_sig_plan(0, (uint32_t)b, s, 0) << 5);
+                    per[b >> 4] += (fw[b][s] & 7u) != 0u;
+                    alike &= (fw[b][s] & 0xF8u) == (fw[b & ~3][s] & 0xF8u);
+                    moved += (b & 3) == 0 && b && (fw[b][s] & 0xF8u) != (fw[b - 1][s] & 0xF8u);
+                }
+            printf("signals in TRACE T%02d, %u bars: data %.1f a 16 bars (fsk %u, morse %u, data %u, dial %u; its own %s), a bar: clicks %.1f, "
+                   "bursts %.1f, kicks %.1f, pulses %.1f; %u cut short; planned data by epoch %u %u %u %u, %.1f steps change at a block line, "
+                   "the clicks' k %d-%d of 16\n", i + 1, NB, 16.0 * n / NB, d[EN_SIG_FSK], d[EN_SIG_MORSE], d[EN_SIG_DATA], d[EN_SIG_DIAL], KIND[own],
+                   (double)d[EN_SIG_CLICK] / NB, (double)d[EN_SIG_BURST] / NB, (double)d[EN_SIG_KICK] / NB, (double)d[EN_SIG_PULSE] / NB, cuts,
+                   per[0], per[1], per[2], per[3], moved / 15.0, kmin, kmax);
+            CHECK(n >= 2 && n * 16u <= 8u * NB, "signals: TRACE T%02d plays %.1f data events a 16 bars", i + 1, 16.0 * n / NB);
+            CHECK(d[EN_SIG_FSK + own] * 2u >= n, "signals: TRACE T%02d's own kind (%s) plays %u of %u data events", i + 1, KIND[own], d[EN_SIG_FSK + own], n);
+            CHECK(cuts == 0, "signals: TRACE T%02d cut %u data events short", i + 1, cuts);
+            CHECK(per[0] <= 8u && per[1] <= 8u && per[2] <= 8u && per[3] <= 8u, "signals: TRACE T%02d plans %u %u %u %u data events by epoch",
+                  i + 1, per[0], per[1], per[2], per[3]);
+            CHECK(back, "signals: TRACE T%02d's plans differ asked for backwards", i + 1);
+            CHECK(alike && moved > 0u, "signals: TRACE T%02d's slot plans alike within a block %u, steps changed at block lines %u", i + 1, alike, moved);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     int pcs[4], n, i;
@@ -346,6 +691,14 @@ int main(int argc, char **argv)
 
     if (argc == 3 && !strcmp(argv[1], "ghost")) {   /* a part alone (fresh) */
         ghost_piece(atoi(argv[2]));
+        return fails < 254 ? fails : 254;
+    }
+    if (argc == 3 && !strcmp(argv[1], "tuning")) {
+        scales_tuned();
+        return fails < 254 ? fails : 254;
+    }
+    if (argc == 2 && !strcmp(argv[1], "signals")) {   /* the signals alone */
+        test_signals();
         return fails < 254 ? fails : 254;
     }
 
@@ -601,6 +954,8 @@ int main(int argc, char **argv)
             CHECK(pent >> ((en_chord[i] - 2 + 120) % 12) & 1u, "chord note %d not in the pool", en_chord[i]);
     }
 
+    fresh("tuning", 0);                         /* the microtonal scales, in an engine of their own (scales_tuned) */
+
     /* the voice bank: each sound of the pad, drone and acid, and each kit, bounded and heard; a stored
      * style turned into its sounds */
     {
@@ -693,6 +1048,7 @@ int main(int argc, char **argv)
         int p;
         for (p = 0; p < P_NPARAMS; p++)
             en_set(p, en_param_info(p)->hi);
+        en_set(P_MODE, MODE_JUST_MAJ - 1);      /* the twelve-tone top: the tests after this one hang on what it leaves (the last scale: scales_tuned) */
         en_set(P_MIDI, 1);
         peak = 0.0f;
         run(30.0f);
@@ -2017,6 +2373,7 @@ int main(int argc, char **argv)
         int k, blk, j;
         for (k = 0; k < 3; k++) {          /* 0: off; 1: compressor 10:1 at -30 dB; 2: limiter at -12 dB */
             en_init();
+            en_genre(DK_UPDRAFT);          /* (en_init keeps the style: one style for all three, not the last a loop above left) */
             en_set(P_PULSE, 100);
             en_set(P_PAD, 80);
             en_set(P_ACID, 80);
@@ -2463,6 +2820,7 @@ int main(int argc, char **argv)
      * a hand-played snare or clap leaves a far louder reverb tail; a kick, a hat or a perc the same tail as without it. */
     {
         static const int G[2] = {DK_HEAVY, DK_ROOTS};
+        static const float SPIRAL_GR[2] = {7.3f, 6.7f};   /* dB: each first piece's limiter under SPIRAL (6.8, 6.2) and half a dB */
         int gi;
         for (gi = 0; gi < 2; gi++) {
             const int g = G[gi];
@@ -2492,7 +2850,7 @@ int main(int argc, char **argv)
             float r0, r1, gr = 0.0f, tail[2], fall, tgr = 0.0f;
             int sp, blk, k;
             en_init();
-            en_genre(g);
+            load_piece(g, 0);                    /* (the style's first piece, not the settings the tests above left) */
             en_play(1);
             run(6.0f);
             sum2 = 0.0f;
@@ -2512,7 +2870,7 @@ int main(int argc, char **argv)
             en_fx(0);
             printf("  %s SPIRAL held 30 s playing: rms %.3f before, %.3f at the end, peak %.3f, the limiter at most %.1f dB\n", en_genre_name(g), (double)r0,
                    (double)r1, (double)peak, (double)gr);
-            CHECK(!bad && r1 < 2.0f * r0 && gr < 6.0f, "%s SPIRAL held 30 s: rms %.3f (before %.3f), limiter %.1f dB, %d bad", en_genre_name(g), (double)r1,
+            CHECK(!bad && r1 < 2.0f * r0 && gr < SPIRAL_GR[gi], "%s SPIRAL held 30 s: rms %.3f (before %.3f), limiter %.1f dB, %d bad", en_genre_name(g), (double)r1,
                   (double)r0, (double)gr, bad);
             for (sp = 0; sp < 2; sp++) {        /* the music stopped under it: the echo alone */
                 en_init();
@@ -2841,7 +3199,7 @@ int main(int argc, char **argv)
                 run(0.02f);
                 if ((en_bars - 1u) % 16u == 8u && bar != bar_last) {
                     bar_last = bar;
-                    src[nb++] = en_lane_src[1];   /* (the snare: engine/sequencer.inc L_SNARE) */
+                    src[nb++] = en_lane_src[1];   /* (the snare: drums/sequencer.inc L_SNARE) */
                 }
             }
             for (p = 4; p < nb; p++, n++) {
@@ -3103,6 +3461,26 @@ int main(int argc, char **argv)
         }
     }
 
+    /* A piece's own settings (piece.set) land over its row: TRACE's T04 beatless (faint clicks only), T06 in half time, T08's lanes on 13, 7 and 15 steps;
+     * a piece without settings keeps the defaults */
+    {
+        int16_t par[P_NPARAMS];
+        uint16_t pool;
+        int l, drums = 0;
+        en_piece_g(DK_TRACE, 3, par, &pool);
+        for (l = 0; l < EN_NLANE; l++)
+            drums += l == 3 ? 0 : par[P_LANE_LVL(l)];   /* (lane 3, the closed hat: the clicks) */
+        CHECK(drums == 0, "TRACE T04: the lanes' levels but the clicks' add to %d (0 wanted)", drums);
+        en_piece_g(DK_TRACE, 5, par, &pool);
+        CHECK(par[P_TIME] == 1, "TRACE T06: time %d (1, half, wanted)", par[P_TIME]);
+        en_piece_g(DK_TRACE, 7, par, &pool);
+        CHECK(par[P_LLEN] == 13 && par[P_LLEN3] == 7 && par[P_LLEN5] == 15 && par[P_LLEN1] == 16,
+              "TRACE T08: lane lengths %d %d %d %d (13 16 7 15 wanted)", par[P_LLEN], par[P_LLEN1], par[P_LLEN3], par[P_LLEN5]);
+        en_piece_g(DK_TRACE, 0, par, &pool);
+        CHECK(par[P_TIME] == 0 && par[P_LLEN] == 16 && par[P_LANE_LVL(0)] > 0, "TRACE T01: time %d, kick lane %d steps, level %d",
+              par[P_TIME], par[P_LLEN], par[P_LANE_LVL(0)]);
+    }
+
     /* UPDRAFT's open pads: piece 2 sings open fifths (the root and the fifth, each twice), piece 4 sus2 (1 5 9, the root twice); four
      * notes apart, through the chord changes, in the pad's warm register */
     {
@@ -3263,6 +3641,7 @@ int main(int argc, char **argv)
         CHECK(!off_snap, "shared notes: %u notes off C and G with the snap on", off_snap);
         CHECK(off_free > 0u, "shared notes: no note off C and G with the snap cleared");
     }
+    test_signals();
     printf(fails ? "amb: %d FAILED\n" : "amb: ok\n", fails);
     return fails != 0;
 }

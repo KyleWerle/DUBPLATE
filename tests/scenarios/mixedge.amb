@@ -39,11 +39,12 @@ turn PRESET 1
 until mixbars 16 4000
 expect mixing 1
 until mixing 2 8000
-# LOCKED gave the header back to the mix; the section line counts the OUTRO down to the landing on A (SR_A 1)
+# LOCKED gave the header back to the mix; the section line counts the OUTRO down to the landing on A (SR_A 1): mixn 4 comes on the bar's last
+# step, so until the bar line the landing is still 13 bars on
 expect msgon 0
 until mixn 4 12000
 expect nextkind 1
-expect nextat 12
+expect nextat 13
 until mixing 0 40000
 expect piece 8
 expect mixmatch 1

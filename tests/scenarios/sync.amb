@@ -1,0 +1,95 @@
+# MIDI clock and the SETTINGS page's Sync: a start from outside plays at the outside tempo, PLAY waits for the master's bar, a clock
+# that goes silent is held for 10 s before the piece's tempo is back, INT follows nothing, and the setting is back at the next power-on
+seed 0
+wait 3000
+adv 1
+tap PLAY
+wait 300
+expect playing 0
+expect sync 0
+# a clock, then its start
+clock 100
+wait 1000
+expect ext 1
+expect playing 0
+midi FA 0 0
+wait 3000
+expect playing 1
+expect tempoheard 100
+# the unit's own stop, then PLAY: it waits for the bar (2.4 s at 100 bpm)
+tap PLAY
+wait 200
+expect playing 0
+tap PLAY
+wait 100
+expect cued 1
+expect playing 0
+shot sync_wait.png
+wait 2500
+expect cued 0
+expect playing 1
+shot sync_follow.png
+# the clock gone: its tempo is held, then the piece's is back
+clock 0
+wait 9000
+expect ext 1
+expect tempoheard 100
+expect playing 1
+wait 2000
+expect ext 0
+expect playing 1
+# INT: the clock and its start are left alone
+press HOME
+wait 900
+release HOME
+wait 100
+expect fxpage 18
+spin K4 1
+wait 100
+expect sync 1
+shot sync_setting.png
+clock 100
+wait 1500
+expect ext 0
+midi FC 0 0
+wait 200
+expect playing 1
+# USB with no clock: PLAY waits for one
+clock 0
+wait 1500
+tap PLAY
+wait 100
+spin K4 1
+wait 100
+expect sync 2
+tap PLAY
+wait 400
+shot sync_none.png
+wait 3000
+expect cued 1
+expect playing 0
+clock 110
+wait 1500
+expect playing 1
+expect tempoheard 110
+# the clock cut: the sequencer stops and waits, and goes on when it is back
+clock 0
+wait 600
+expect playing 0
+expect cued 2
+shot sync_cut.png
+clock 110
+wait 1500
+expect playing 1
+spin K4 -1
+wait 200
+expect sync 1
+expect playing 1
+# written once the music stops
+tap PLAY
+wait 3000
+expect playing 0
+reboot
+adv 1
+wait 3000
+expect sync 1

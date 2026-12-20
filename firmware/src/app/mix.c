@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Part of ui.c (included in place, next to the auto-DJ). */
+/* Part of the unity build: dj.c includes it, next to the auto-DJ. */
 
 /* THE MIX: the next piece comes in over one section of the piece playing, never by a cut. The old piece plays its OUTRO, or
  * its breakdown and build; the new piece's parts come over a style group at a time on phrase lines, and the new piece lands alone on its
@@ -137,8 +137,29 @@ static void mx_land(void)                      /* the rest comes over, and the n
     label_show();
 }
 
-/* A mix into style g's piece `to` over `bars` bars of the span (at least 8), from the next phrase line. A breakdown's span is its bars and
- * the build's, the drop on a phrase line. dj: the auto-DJ's (Key: WALK steps with it). */
+static int mx_jumps(int t0, int t1) { return t1 - t0 > MX_TEMPO_JUMP || t0 - t1 > MX_TEMPO_JUMP; }   /* tempos too far apart to glide */
+/* A mix's span from tempo t0 to t1 over `bars` bars (at least 8): tempos a jump apart go by the breakdown; a breakdown's span is its bars
+ * and the build's, the drop on a phrase line */
+static mx_shape_t mx_shape(int t0, int t1, int span, int bars)
+{
+    mx_shape_t s;
+    s.span = (uint8_t)(mx_jumps(t0, t1) ? MX_BREAK : span);
+    bars = bars < 8 ? 8 : bars > 128 ? 128 : bars & ~3;
+    s.blen = 0;
+    if (s.span == MX_BREAK) {
+        const int build = en_build_bars();
+        int blen = bars - build < 4 ? 4 : bars - build;
+        blen += (4 - (blen + build) % 4) % 4;  /* (the drop on a phrase line) */
+        s.blen = (uint8_t)blen;
+        bars = blen + build;
+    }
+    s.bars = (uint8_t)bars;
+    return s;
+}
+static int mx_tempo_now(void) { return proj.par[P_TEMPO] + ui.dj_toff; }
+
+/* A mix into style g's piece `to` over `bars` bars of the span, from the next phrase line (mx_shape). dj: the auto-DJ's (Key: WALK steps
+ * with it). */
 static void mx_start_g(int g, int to, int span, int bars, int dj)
 {
     if ((mixing() && !mx_open_to(dj)) || (g == proj.genre && to == proj.piece) || (unsigned)to >= NPIECES || (unsigned)g >= EN_NGENRE)
@@ -162,19 +183,15 @@ static void mx_start_g(int g, int to, int span, int bars, int dj)
         say(en_genre_name(proj.genre), "NOT WRITTEN");   /* (a piece saved in the old style that the flash did not take) */
     mx.g = (uint8_t)g;
     mx.to = (uint8_t)to, mx.dj = (uint8_t)(dj != 0), mx.over = mx.old = 0, mx.n0 = 0;
-    mx.t0 = (int16_t)(proj.par[P_TEMPO] + ui.dj_toff);
+    mx.t0 = (int16_t)mx_tempo_now();
     mx.t1 = proj.slot[to].par[P_TEMPO];
-    mx.tjump = (uint8_t)(mx.t1 - mx.t0 > MX_TEMPO_JUMP || mx.t0 - mx.t1 > MX_TEMPO_JUMP);
-    mx.span = (uint8_t)(mx.tjump ? MX_BREAK : span);
-    bars = bars < 8 ? 8 : bars > 128 ? 128 : bars & ~3;
-    if (mx.span == MX_BREAK) {
-        const int build = en_build_bars();
-        int blen = bars - build < 4 ? 4 : bars - build;
-        blen += (4 - (blen + build) % 4) % 4;  /* (the drop on a phrase line) */
-        mx.blen = (uint8_t)blen;
-        bars = blen + build;
+    mx.tjump = (uint8_t)mx_jumps(mx.t0, mx.t1);
+    {
+        const mx_shape_t s = mx_shape(mx.t0, mx.t1, span, bars);
+        mx.span = s.span, mx.bars = s.bars;
+        if (s.span == MX_BREAK)
+            mx.blen = s.blen;
     }
-    mx.bars = (uint8_t)bars;
     mx.snap = mx_shared();
     mx_plan();
     mx.state = MX_WAIT;
@@ -194,7 +211,7 @@ static void mx_retarget_now(int to)
     mx_snap_send();
     mx.t0 = (int16_t)(proj.par[P_TEMPO] + ui.dj_toff);
     mx.t1 = proj.slot[to].par[P_TEMPO];
-    mx.tjump = (uint8_t)(mx.t1 - mx.t0 > MX_TEMPO_JUMP || mx.t0 - mx.t1 > MX_TEMPO_JUMP);
+    mx.tjump = (uint8_t)mx_jumps(mx.t0, mx.t1);
     mx.n0 = mx.state == MX_RUN ? mx.n : 0;
 }
 static void mx_retarget(int to)
@@ -255,7 +272,7 @@ static void mx_key_name(char *t)               /* the incoming piece's key, as t
 {
     const slot_t *s = &proj.slot[mx.to];
     const int m = s->par[P_MODE];
-    const char *mn = s->pool == EN_MODE_POOL[m] ? EN_MODE_NAME[m] : "Custom";
+    const char *mn = mode_short(m, s->pool);
     int j = 0, k;
     for (k = 0; k < 3 && EN_NOTE_NAME[s->par[P_ROOT] % 12][k]; k++)
         t[j++] = EN_NOTE_NAME[s->par[P_ROOT] % 12][k];
@@ -265,7 +282,12 @@ static void mx_key_name(char *t)               /* the incoming piece's key, as t
     t[j] = 0;
 }
 
-static int mx_start_at(void) { return mx.state == MX_WAIT ? 4 - en_phrase_bar() : -(int)mx.n; }   /* the span's first bar, in bars from the start of this bar */
+static int mx_start_at(void)                   /* the span's first bar, in bars from the start of this bar (mx_tick counts a bar on its last step: until
+                                                * the bar line, a bar less) */
+{
+    const int counted = mx.last_pos == EN_NSTEP - 1 && en_drum_pos == EN_NSTEP - 1;
+    return mx.state == MX_WAIT ? 4 - en_phrase_bar() : counted - (int)mx.n;
+}
 
 static int mx_flip(void)                      /* FLIP during a running mix: the next wave not yet over or on its way comes on the next bar line; 0 when none is left */
 {

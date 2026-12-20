@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* FM-1 LCD wiring: SPI1 on PC9 CLK, PC10 DO, PC7 CS,
- * PC8 D/C; backlight PA2, active low. The panel protocol is src/lcd.c.
+ * PC8 D/C; backlight PA2, active low. The panel protocol is src/drivers/lcd.c.
  *
  *   fm1_lcd_hw_init()          pins, backlight on, SPI1 master at BAUD 4
  *   fm1_lcd_baud(b)            SPI1 clock = lsb / (b + 1)

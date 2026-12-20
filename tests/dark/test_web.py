@@ -12,7 +12,7 @@ def check(c, m):
 wasm = open(os.path.join(d, 'amb.wasm'), 'rb').read()
 page = open(os.path.join(d, 'index.html')).read()
 solo = open(solo_path).read()
-presets = open(os.path.join(here, '..', '..', 'firmware', 'src', 'dsp', 'dk_styles.h')).read()
+presets = open(os.path.join(here, '..', '..', 'firmware', 'src', 'resources', 'dk_styles.h')).read()
 styles = re.findall(r'DK_GENRE\(\d+, "([A-Z]+)"', presets)
 # 1. the standalone page embeds exactly this wasm
 m = re.search(r'const \w+_WASM_B64 = "([A-Za-z0-9+/=]+)"', solo)

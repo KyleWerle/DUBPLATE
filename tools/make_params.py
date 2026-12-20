@@ -3,8 +3,8 @@
 """The web editor's data (build/params.json), from the firmware itself so it cannot drift from it:
 
   * every parameter (name, range, default, the names of its values): tests/host/gparams.c compiled against the engine
-  * the unit's own pages and what their four knobs are: firmware/src/app/ui.c (VIEW_NAME, VIEW_KNOB, KNOB_LABEL)
-  * the DX7 algorithms' routing: firmware/src/dsp/fm6_core.inc (FM6_ALG)
+  * the unit's own pages and what their four knobs are: firmware/src/app/pages.c (VIEW_NAME, VIEW_KNOB, KNOB_LABEL)
+  * the DX7 algorithms' routing: firmware/src/dsp/voices/fm6_core.inc (FM6_ALG)
 
     python3 tools/make_params.py            (needs cc; run it where the release is built)
 """
@@ -17,8 +17,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 AMB_H = os.path.join(ROOT, "firmware", "src", "dsp", "amb.h")
-UI_C = os.path.join(ROOT, "firmware", "src", "app", "ui.c")
-FM6 = os.path.join(ROOT, "firmware", "src", "dsp", "fm6_core.inc")
+UI_C = os.path.join(ROOT, "firmware", "src", "app", "pages.c")
+FM6 = os.path.join(ROOT, "firmware", "src", "dsp", "voices", "fm6_core.inc")
 OUT = os.path.join(ROOT, "build", "params.json")
 
 LANES = ["Kick", "Snare", "Clap", "Hat", "Open hat", "Perc"]
@@ -140,7 +140,7 @@ def main():
             {"name": "Levels", "knobs": pl(("P_PAD", "Pad"), ("P_BASS", "Bass"), ("P_ACID", "Lead"), ("P_CM_LVL", "Pluck"), ("P_PULSE", "Drums"), ("P_NOISE", "Vinyl"))},
             {"name": "Pan", "knobs": [ls("P_PAN", k, LAYERS[k]) for k in range(5)]},
             {"name": "Send (echo and reverb)", "knobs": [ls("P_SEND", k, LAYERS[k]) for k in range(5)]},
-            {"name": "Vinyl", "knobs": pl(("P_NZ_COLOR", "Wear"), ("P_NZ_PUMP", "Pump (the kick ducks it)"))}]},
+            {"name": "Vinyl", "knobs": pl(("P_NZ_COLOR", "Wear (the vinyl's; on a copy style also the copy pad's level and the floor)"), ("P_NZ_PUMP", "Pump (the kick ducks it)"))}]},
     ]
     placed = {k["p"] for tb in tabs for s in tb["sections"] for k in s["knobs"]}
     unused = set()                     # kept for the saved banks' layout, nothing reads them

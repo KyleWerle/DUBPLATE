@@ -1,0 +1,33 @@
+# A microtonal scale on Global's Scale knob: it plays, SAVE (on Global) stores its place on the knob, and after a power
+# cycle the piece comes back in it. The knob stops at the last scale (Pelog); three back is Rast, written on Ionian's notes.
+splash 3000
+seed 5
+reboot
+wait 5000
+tap PLAY
+wait 300
+expect playing 1
+tap GLO
+wait 100
+spin K2 100
+expect par72 24
+spin K2 -3
+expect par72 21
+expect pool 0xAB5
+peakreset
+wait 8000
+expect peak_db_max >-30
+shot rast.png
+# SAVE on Global stores the piece as it is
+tap SAVE
+wait 4000
+expect saved >0
+seed 77
+reboot
+wait 300
+expect playing 1
+expect par72 21
+expect pool 0xAB5
+peakreset
+wait 4000
+expect peak_db_max >-30

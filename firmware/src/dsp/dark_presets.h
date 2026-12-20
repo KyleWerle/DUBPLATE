@@ -3,7 +3,7 @@
  *
  * Each style lives in one file, presets/styles/<style>.toml, every value under a named key (docs/PRESETS.md tells what each
  * means). tools/presets/gen.py (`just presets`) checks the files and writes dk_styles.h, the tables every build reads:
- * amb.c (recipes, drum patterns, chord habits, sections, bass figures, ghosts, step tricks), app/ui.c (the style line on the
+ * amb.c (recipes, drum patterns, chord habits, sections, bass figures, ghosts, step tricks), app/draw/canvas.c and app/pool.c (the style line on the
  * screen, the style's latched effects) and the web page (style and piece lists via the web_genre_name / web_piece_name
  * exports). This header holds what the engine and the generated tables share: the tables' C types and the engine's
  * constants. No other file may carry a style name or a factory recipe. The engine calls a style a genre.
@@ -14,7 +14,7 @@
  * Based on DARK-1 by Polystellarflow and PERF-1 by deamonSLINKY (GPL-3.0-only). */
 #pragma once
 #include <stdint.h>
-#include "dk_styles.h"
+#include "../resources/dk_styles.h"
 
 _Static_assert(DK_NSTYLE == DK_NGENRE, "a name for every style");
 #define DK_NPIECE 10
@@ -68,10 +68,22 @@ typedef struct { int8_t hat, perc; uint8_t pad; } dk_pan_t;                /* sp
 typedef struct { uint16_t gh_perc, gh_hat; uint8_t ghost, drop, fill_end, fill_any, swap, drop_pat; uint16_t pair_out; uint8_t kick_out, figure; } dk_var_t;   /* drums.variation */
 typedef struct { int8_t phrase, head, half, beat, eighth, sixteenth, ghost; uint8_t ghost_pct; } dk_pdyn_t;   /* pluck.dynamics */
 typedef struct { uint8_t open, mute, twice; } dk_pluck_art_t;               /* pluck.articulation */
+typedef struct { uint8_t soft_db, loud_pct, tone_pct, tone_bars, tone_db; } dk_psparse_t;   /* pluck.sparse */
 #define DK_BM_NROW 8
 typedef struct { uint8_t beat[DK_BM_NROW][4]; uint8_t nhome, nans, nturn, end, any, oct, res, code; } dk_bm_t;   /* bass.motion */
 typedef struct { uint8_t beat[DK_BM_NROW][4]; uint8_t nhome, nans, nturn, dive, bend, swell, fade, dip, gate, pulse, close, close_t; } dk_sm_t;   /* bass.sub_motion (dive, bend: tenths of a semitone; close: tenths of an octave down, close_t: tens of ms) */
 typedef struct { uint8_t lo, hi; } dk_roam_t;                               /* roam, tempo */
+typedef struct {
+    uint8_t width, kick, pulse, hats;
+    uint16_t clk_lo, clk_hi, ratchet;
+    uint8_t snare;
+    uint16_t bst_lo, bst_hi;
+    uint8_t perc, w_fsk, w_morse, w_data, w_dial, lead, bl_high, bl_flip, line, loose;
+} dk_sig_t;                                                                 /* signals */
+#ifdef EN_HOST
+extern const dk_sig_t *en_sig_test;             /* the host's tests: these signals for every style (0: each style's own) */
+#endif
+typedef struct { uint8_t levels, pump, pad_verb, floor, mood; int8_t swing; } dk_copy_t;   /* copy (mood: a P_*, 255 none) */
 
 /* ------------------------------------------------------------------------- the engine's constants --- */
 /* the tracks, a bit each (EN_TR_*'s order): arrangement.parts' out, drums.mix_fader */

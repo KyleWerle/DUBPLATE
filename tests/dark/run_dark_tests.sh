@@ -13,7 +13,7 @@ step build-host    sh host/build_host.sh
 step build-tools   sh tests/dark/build_tools.sh
 step build-wasm    sh web/emu/build_clang.sh
 step build-html    python3 -I tools/make_standalone.py build/emu build/emu/DUBPLATE.html
-step fm-voices     sh -c 'python3 -I tools/gen_dark_fm.py build/dark/fm6_dark_check.h && cmp build/dark/fm6_dark_check.h firmware/src/dsp/fm6_dark.h'
+step fm-voices     sh -c 'python3 -I tools/gen_dark_fm.py build/dark/fm6_dark_check.h && cmp build/dark/fm6_dark_check.h firmware/src/resources/fm6_dark.h'
 step recipes       sh -c 'build/dark/recipe_dump > build/dark/recipes.jsonl && python3 -I tests/dark/test_recipes.py build/dark/recipes.jsonl'
 step web-static    python3 -I tests/dark/test_web.py build/emu build/emu/DUBPLATE.html
 if command -v node >/dev/null 2>&1; then

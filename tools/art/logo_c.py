@@ -1,7 +1,7 @@
 """Write the wrong count symbol as firmware data: each piece of assets/branding/wrong-count.svg as its ring (inner and
 outer radius) and its two edges (unit vectors from the centre), so the firmware draws it at any size with no bitmap.
 
-    py -3.11 tools/art/logo_c.py assets/branding/wrong-count.svg firmware/src/app/logo_data.h
+    py -3.11 tools/art/logo_c.py assets/branding/wrong-count.svg firmware/src/resources/logo_data.h
 
 Each path in the SVG is one piece: M outer start, A to outer end, L inner end, A to inner start, Z. The ink pieces
 are #141213 and the red ones #d71926; the header keeps which is which, and the firmware picks the colours.

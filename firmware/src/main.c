@@ -20,9 +20,9 @@
 #include "fm1_probe.h"
 #include "fm1_rand.h"
 
-#include "libc.c"
-#include "lcd.c"
-#include "gfx.c"
+#include "drivers/libc.c"
+#include "drivers/lcd.c"
+#include "drivers/gfx.c"
 
 static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIMER5 ISR) */
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
@@ -49,12 +49,14 @@ static uint32_t fm1_ent[32];      /* what power-on read (tools/fm1log.py --entro
 #define FELUCCA_ID "FM-1_38000000"     /* package identity (tools/build.py) */
 #endif
 #define USB_DX 1                    /* the DX7's SysEx: the player's voices (dx_service) */
-#include "usb.c"
+static void clock_in(uint32_t src, uint32_t st, uint32_t v);   /* main_fm1.c */
+#define MIDI_CLOCK(src, st, v) clock_in(src, st, v)
+#include "drivers/usb.c"
 #ifndef EN_TRS
 #define EN_TRS 1                  /* MIDI IN on the TRS jack */
 #endif
 #if EN_TRS
-#include "midi_uart.c"
+#include "drivers/midi_uart.c"
 #endif
 
 static uint8_t flash_ok;          /* JEDEC id matched at boot */
@@ -111,11 +113,11 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
         return -8;
     return fl_write(off, src, n);
 }
-#include "storage.c"
+#include "drivers/storage.c"
 
 struct bootguard_s { uint32_t magic, failed, pending; };
 extern struct bootguard_s bootguard;
-#include "ota.c"
+#include "drivers/ota.c"
 static uint32_t ota_now_ms(void) { return fm1_ms; }
 static void ota_idle(void) { fm1_wdt_feed(); }
 static int ota_in_area(uint32_t off, uint32_t n) { return FL_IN(off, n, OTA_AREA, OTA_AREA + OTA_AREA_LEN); }
@@ -156,10 +158,10 @@ static void ota_commit(const uint8_t *parm)
 }
 
 #include "app/app.h"
-#include "app/panel.c"
+#include "drivers/panel.c"
 #include "dx_proto.h"
 #include "backup_proto.h"
-#include "app/plat_fm1.c"
+#include "drivers/plat_fm1.c"
 #include "app/project.c"
 #include "app/ui.c"
 #include "app/main_fm1.c"

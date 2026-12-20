@@ -4,7 +4,7 @@ seed 5
 reboot
 wait 5000
 dj 0
-spin K4 -2
+spin K4 -3
 wait 1500
 expect genre 10
 # a new style starts on its intro: SAVE steps on to A, though Play from the top still opens drumless and rolls into A

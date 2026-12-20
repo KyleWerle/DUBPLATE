@@ -94,7 +94,7 @@ uint64_t project_core_digest(const uint8_t *core);   /* a core's digest (0: this
 const uint8_t *project_core_cells(void); /* the core's 256 bytes */
 int project_boot_write(void);            /* the count and the core into flash (stopped): 0 = written */
 uint64_t project_pressing(void);         /* the playing piece's pressing: the streams' root its material came from (0: root 0) */
-void project_press(uint64_t p);          /* the playing piece's pressing now (ui.c): a save keeps it with the piece */
+void project_press(uint64_t p);          /* the playing piece's pressing now (app/wander.c): a save keeps it with the piece */
 uint64_t project_saved_pressing(int i);  /* saved piece i's pressing (0: not saved, or saved before pressings were kept) */
 
 void ui_init(void);

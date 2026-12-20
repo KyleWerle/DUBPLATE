@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# The pressing (ui.c), on the host: tests/scenarios/pressing.amb run three ways.
+# The pressing (app/wander.c), on the host: tests/scenarios/pressing.amb run three ways.
 #   twice on root 5: the same render after the power-on and the same FLIP
 #   with root 6 from the last power-on (another day, another root): piece 1 loads with its own pressing, so the 64 bars after
 #   the power-on are sample-identical to root 5's; FLIP climbs from the session's root, so it lands elsewhere

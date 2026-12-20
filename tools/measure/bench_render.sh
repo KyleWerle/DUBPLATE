@@ -9,7 +9,7 @@ REV=${1:-HEAD}
 mkdir -p build/bench build/gen
 [ -f build/gen/felucca_font.h ] || python3 tools/gen_font.py build/gen/felucca_font.h >/dev/null
 rm -rf build/bench/old && mkdir -p build/bench/old
-git archive "$REV" firmware/src/dsp | tar -x -C build/bench/old   # the whole engine: amb.c and every file it includes
+git archive "$REV" firmware/src | tar -x -C build/bench/old   # the engine and the tables it includes
 for v in old new; do
     dsp=firmware/src/dsp
     [ $v = old ] && dsp=build/bench/old/firmware/src/dsp

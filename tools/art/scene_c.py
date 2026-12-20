@@ -1,7 +1,7 @@
 """Write the scenes as firmware data: the packed scenes (assets/scenes/scenes.js, the scenes' source: palette and pixels) graded as the board
 grades them, run-length coded, as a C header.
 
-    py -3.11 tools/art/scene_c.py assets/scenes/scenes.js firmware/src/app/scenes_data.h
+    py -3.11 tools/art/scene_c.py assets/scenes/scenes.js firmware/src/resources/scenes_data.h
 
 Each style gets: its 16 colours (graded: one black for every scene, the midtones lifted, the shadows toward the
 style's colour; the lights keep their own), a mask of which colours are lights, the picture as runs (a byte a
@@ -15,10 +15,10 @@ import pathlib
 import sys
 
 W, H = 120, 65
-STYLES = [   # the firmware's order (presets/styles: index): the scene, the style's colour (STYLE_ACC in ui.c)
+STYLES = [   # the firmware's order (presets/styles: index): the scene, the style's colour (STYLE_ACC in app/draw/canvas.c)
     ("heavy", (255, 59, 47)), ("minimal", (207, 232, 255)), ("ghost", (255, 154, 60)), ("footwork", (167, 123, 255)),
     ("battle-dancer", (255, 212, 0)), ("drill", (61, 123, 255)), ("atmos", (127, 224, 208)), ("grime", (57, 255, 106)),
-    ("daybreak", (255, 180, 150)), ("roots", (176, 200, 64)), ("updraft", (90, 200, 255)),
+    ("daybreak", (255, 180, 150)), ("roots", (176, 200, 64)), ("updraft", (90, 200, 255)), ("trace", (236, 226, 204)),
 ]
 TINT = 0.2
 DAYLIGHT = {"daybreak", "updraft"}   # the scenes in daylight: their own darkest colour kept (no black floor), the lights as drawn, half the tint

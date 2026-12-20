@@ -101,6 +101,28 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     en_dbg.in_audio = 0;
 }
 
+/* The outside clock's messages, timed on the frames the DAC plays. When a half is due the DAC begins the one rendered before it: that
+ * place and its time, and the timer's ticks since, give any moment's. Two marks, so the timer interrupt never reads half of one. */
+static struct { uint32_t at, pos; } heard[2];
+static volatile uint32_t heard_n;
+static void heard_mark(void)
+{
+    const uint32_t i = (heard_n + 1u) & 1u;
+    heard[i].at = fm1_ticks();
+    heard[i].pos = en_frames - HALF_FRAMES;
+    RING_PUBLISH();
+    heard_n = i;
+}
+static uint32_t usb_rx_t;                           /* when the packet waiting in EP1 was first seen */
+static uint8_t usb_rx_seen;
+static void clock_in(uint32_t src, uint32_t st, uint32_t v)
+{
+    const uint32_t i = heard_n, t = src == MIDI_USB && usb_rx_seen ? usb_rx_t : fm1_ticks();
+    en_clock((int)src, st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : st == 0xFCu ? EN_CLK_STOP : EN_CLK_POS, (int)v,
+             heard[i].pos + (uint32_t)(int32_t)((float)(int32_t)(t - heard[i].at) * ((float)FS / (1000000.0f * (float)FM1_TICKS_PER_US))));
+}
+_Static_assert((int)MIDI_USB == (int)EN_CLK_USB && (int)MIDI_TRS == (int)EN_CLK_TRS, "the inputs' numbers are the engine's");
+
 static uint32_t last_half = 2u;                     /* the half rendered last (2: none yet) */
 void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_isr.S) */
 {
@@ -116,6 +138,7 @@ void fm1_alnk0_irq(void)                            /* via isr_alnk0 (hal/fm1_is
         if (half == last_half)
             audio_xruns++;                          /* two ends went by in one render, or the interrupts were off: a half was never rendered */
         last_half = half;
+        heard_mark();
         render_block(&abuf[half * HALF_WORDS]);
         if (fm1_audio_free_half() != half) {
             en_dbg.late++;                         /* the DMA moved on while we rendered: the next render is due already, nothing is lost */
@@ -153,7 +176,9 @@ void fm1_timer5_irq(void)
     fm1_input_tick();
     /* 2 kHz: all USB SIE traffic lives here. This ISR now nests into the audio render (so the key
      * matrix keeps its rhythm, below); USB shares the MIDI queues with the audio ISR, so a poll that
-     * falls inside the render waits for the first tick outside it, as it did before the nesting. */
+     * falls inside the render waits for the first tick outside it. A packet that comes meanwhile is
+     * only noted, with its time: it may be a clock tick. The TRS jack shares nothing with the render
+     * and is always read. */
     if (sub % 5u == 0u) {
         usb_due = 1;
 #if FELUCCA_UAC
@@ -163,13 +188,18 @@ void fm1_timer5_irq(void)
         if (en_dbg.in_audio)
             uac_service();
 #endif
+        if (en_dbg.in_audio && !usb_rx_seen && usb.config && ep1_waiting()) {
+            usb_rx_t = fm1_ticks();
+            usb_rx_seen = 1;
+        }
+#if EN_TRS
+        uart_midi_poll();
+#endif
     }
     if (usb_due && !en_dbg.in_audio) {
         usb_due = 0;
         usb_poll();
-#if EN_TRS
-        uart_midi_poll();                           /* the TRS jack: same context, same queue */
-#endif
+        usb_rx_seen = 0;
     }
     if (++sub == 10u)
         sub = 0;
@@ -648,7 +678,7 @@ static void tel_service(void)
     }
 #endif
 #if EN_DIAG
-    if (extra == 2) {                               /* the third frame (F0 7D 50 5B): the diagnostic pieces (engine/render_mix.inc en_diag), us and counts; EN_DIAG=1 builds only */
+    if (extra == 2) {                               /* the third frame (F0 7D 50 5B): the diagnostic pieces (render/render_mix.inc en_diag), us and counts; EN_DIAG=1 builds only */
         uint32_t w[36], i, o = 4;
         uint8_t f[4 + 36 * 5 + 2], b[36 * 4];
         _Static_assert(4 + (36 * 4 * 8 + 6) / 7 + 1 <= 4 + 36 * 5 + 2, "the frame fits its buffer");

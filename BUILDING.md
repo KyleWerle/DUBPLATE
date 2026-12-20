@@ -49,7 +49,7 @@ The build fails if a soft-double routine is linked (a `double` crept in), and it
 Each style lives in one file, `presets/styles/<style>.toml`: its name and place on the knob, its base parameters, sound pools, chords, drums, bass, lead, pluck, arrangement, space, FLIP's ranges and its ten pieces, every value under a named key. `docs/PRESETS.md` tells what each key means, and how to change or add a style.
 
 ```
-just presets                       # check the style files and write firmware/src/dsp/dk_styles.h and docs/PRESETS.md
+just presets                       # check the style files and write firmware/src/resources/dk_styles.h and docs/PRESETS.md
 just style GRIME                   # one style's every value with its meaning
 just set E03:bass_sound=Square     # set keys (a piece's, or a style's: GRIME:bass.width_pct=40) and regenerate
 ```
@@ -85,7 +85,43 @@ The installer's checks (identity read from the package's own markers, the loader
 
 ## Where things are
 
-- `firmware/src/dsp/` the engine (`amb.c`: voices, drums, effects, the master bus; `fm6*.inc`: the DX7-style FM engine; `dark_presets.h` and the generated `dk_styles.h`: the styles and pieces, from `presets/styles/` (docs/PRESETS.md); `dubplate/`: DUBPLATE's own engine sections).
-- `firmware/src/app/` the UI and the project: `ui.c` (pages, buttons, FLIP, CHANGE, the auto-DJ), `play.c` (the Play and PERFORM screens), `scene.c` (the styles' scenes), `boot.c` (the boot card), `project.c` (stored pieces and settings).
-- `firmware/hal/` the hardware layer, `firmware/loader/` the update loader, `firmware/src/storage.c` the A/B sector objects and the flash map.
-- `web/` the installer, emulator and editor; `tools/` build, package, install, telemetry (`fm1log.py`, `fm1sum.py`) and DUBPLATE's measuring, sound and art tools; `docs/MANUAL.md` the manual.
+The firmware is laid out the way Mutable Instruments lays out a module: the hardware in `drivers/`, the sound in `dsp/`
+sorted by what each part does, the generated tables in `resources/`, and the UI in `app/` as small modules with a header
+each. It builds as two units. `main.c` includes the drivers, then `app/ui.c`, which includes every app module in order.
+`dsp/amb.c` includes every engine file in order. So a module's `static` functions are private to the firmware, not to the
+file, and each module's `.h` lists what it offers.
+
+- `firmware/src/drivers/` the hardware: the LCD, USB, MIDI on the TRS jack, the flash store (`storage.c`: the A/B sector
+  objects and the flash map), the update path (`ota.c`), the panel map and `plat_fm1.c` (the platform `app/plat.h`
+  describes), and `gfx.c`, the drawing under every screen.
+- `firmware/src/resources/` the generated tables: the styles and pieces (`dk_styles.h`, from `presets/styles/` by
+  `just presets`), the sine table, the FM tables and voices, the scenes, the boot card and the logo. Each says where it
+  comes from in its first lines (the FM tables are Dexed's, made outside this repository).
+- `firmware/src/dsp/` the engine. `amb.h` is its API, `amb.c` its state and the order of its parts, `dark_presets.h` the
+  styles' types:
+  - `core/` the parameters, commands, transport and seeds
+  - `voices/` the voice bank, the pad, the drone (the bass's voice), the acid, the noise, the drum voices, the string, the
+    FM6 engine
+  - `lines/` what plays the notes: harmony, the bass line and its motion, the acid line, the expansion, the pluck
+  - `drums/` the sequencer, the kick, the groove's variation, the fills
+  - `song/` the phrase (`tick.inc`) and the arrangement
+  - `fx/` space, reverb, echo, the black keys' effects, the performance effects, the master bus
+  - `render/` the render stages, a chunk at a time
+- `firmware/src/app/` the UI. `ui.c` includes the headers, then the modules, then holds `ui_init` and `ui_frame`.
+  `state.c` holds `ui`, the theme and the message line. A behaviour has a file of its own: FLIP (`flip.c`), CHANGE
+  (`change.c`), what both share (`wander.c`: the pressing and wander), the auto-DJ (`dj.c`) and its mixes (`mix.c`),
+  the knobs' values (`knobs.c`), the keys (`jam.c`, `arp.c`, `keys.c`), recording (`takes.c`), what is stored
+  (`settings.c`). The panel is
+  `input.c`, `buttons.c`, `shift.c`, `help.c` and `remote.c`. The screen is `draw/` (the header, the pages, the scopes,
+  the main area), `play.c` (the Play and PERFORM screens), `scene.c`, `rec.c`, `logo.c` and the boot card (`card.c`,
+  `boot.c`). `project.c` stores the pieces; `main_fm1.c` is the main loop.
+- `firmware/hal/` the hardware registers, `firmware/loader/` the update loader.
+- `web/` the installer, emulator and editor; `tools/` build, package, install, telemetry (`fm1log.py`, `fm1sum.py`) and
+  DUBPLATE's measuring, sound and art tools; `docs/MANUAL.md` the manual.
+
+Where to start:
+- **A sound:** its voice in `dsp/voices/`, its notes in `dsp/lines/` or `dsp/drums/`, its place in the mix in
+  `dsp/render/render_mix.inc`. A style's settings are in `presets/styles/<style>.toml`.
+- **A screen:** `app/draw/main.c` picks what the main area draws for each page; the Play screen is `app/play.c`.
+- **A button or a key:** `app/input.c` reads the panel each frame and hands each press to `buttons.c`, `shift.c` or the
+  keys' modules.

@@ -50,7 +50,7 @@ emu:
 emu-errors:
     {{wsl}} sh {{here}}/tools/dev/emu_errors.sh | tr -d '\r'
 
-# Check presets/styles/*.toml and write firmware/src/dsp/dk_styles.h and docs/PRESETS.md from them
+# Check presets/styles/*.toml and write firmware/src/resources/dk_styles.h and docs/PRESETS.md from them
 presets:
     py -3.11 tools/presets/gen.py
 
@@ -91,6 +91,14 @@ test:
 # The engine's unit tests alone (tests/host/amb_test.c), with the suite's flags: failures and the count
 test-amb:
     {{wsl}} bash -c '{{env}} && cd {{here}} && mkdir -p build/host && cc -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ifirmware/src/dsp -o build/host/amb_test tests/host/amb_test.c firmware/src/dsp/amb.c -lm && build/host/amb_test 2>&1 | grep -E "FAIL|DRILL|passed|failed" | head -20' | tr -d '\r'
+
+# The copy pad's tests alone (tests/host/copy_test.c): the levels, the floor, the pump, a piece with them on
+test-copy:
+    {{wsl}} bash -c '{{env}} && cd {{here}} && mkdir -p build/host && cc -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Werror -DEN_HOST -Ifirmware/src/dsp -o build/host/copy_test tests/host/copy_test.c firmware/src/dsp/amb.c -lm && build/host/copy_test' | tr -d '\r'
+
+# The outside clock's tests alone (tests/host/sync_test.c): a jittered master against the grid, starts, stops, the Sync setting
+test-sync:
+    {{wsl}} bash -c '{{env}} && cd {{here}} && mkdir -p build/host && cc -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ifirmware/src/dsp -o build/host/sync_test tests/host/sync_test.c -lm && build/host/sync_test' | tr -d '\r'
 
 # A release: tools/release.sh in WSL (a clean tree, the package, the tests with the update path on that package, the emulator,
 # the manifest), then the checks that need node on the same package and emulator, then the tag (tools/release_tag.sh).
@@ -138,6 +146,10 @@ fuzz minutes="30" seeds="1 2 3 4" *flags: emu
 demos *pieces: emu
     node tests/dark/render_wav.mjs build/emu/amb.wasm build/demos 40 {{pieces}}
 
+# FOG PIANO and the steady tone: their test's curves, and the listen renders in build/listen/piano/ (a velocity sweep, a sparse phrase with steady tones)
+piano-listen:
+    {{wsl}} bash -c 'cd {{here}} && mkdir -p build/host build/listen/piano && cc -O2 -ffp-contract=off -std=c99 -Wall -Wextra -DEN_HOST -Ifirmware/src/dsp -o build/host/felt_test tests/host/felt_test.c -lm && build/host/felt_test build/listen/piano' | tr -d '\r'
+
 # How far under the mix each piece's pluck sits (style:piece ...): the RMS of the whole and of the pluck alone
 pluck-mix *pieces: emu
     bash tools/measure/pluck_vs_mix.sh build/pluckmix {{pieces}}
@@ -159,14 +171,35 @@ slot-drums style:
 same before after *pieces:
     bash tools/measure/ab_identical.sh {{before}} {{after}} build/same 40 {{pieces}}
 
+# Shoot the screens from two emulators (BEFORE.wasm AFTER.wasm) and say which frames differ (default pieces: 0:0 6:3)
+same-screens before after *pieces:
+    bash tools/measure/screens_identical.sh {{before}} {{after}} build/same-screens {{pieces}}
+
 # Run one host-simulator scenario: tests/scenarios/<name>.amb, output in build/scenarios/<name>/
 scenario name:
     {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/{{name}} && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tests/scenarios/{{name}}.amb build/scenarios/{{name}} 2>&1 | tail -3' | tr -d '\r'
 
-# Twenty minutes of the auto-DJ in the host: each frame where PERFORM's route moves a station other than a bar nearer on a bar line
+# The auto-DJ in the host, twenty minutes on a fresh unit and ten mixing piece to piece: each frame where the route moves a station other
+# than a bar nearer on a bar line
 routecheck:
-    {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/route_dj && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tools/measure/route_dj.amb build/scenarios/route_dj 2>&1 | tail -1' | tr -d '\r'
+    {{wsl}} bash -c 'cd {{here}} && mkdir -p build/scenarios/route_dj build/scenarios/route_mix && host/build_host.sh >/dev/null 2>&1 && build/host/amb_host tools/measure/route_dj.amb build/scenarios/route_dj 2>&1 | tail -1 && build/host/amb_host tools/measure/route_mix.amb build/scenarios/route_mix 2>&1 | tail -1' | tr -d '\r'
     py -3.11 tools/route_check.py build/route_dj.txt | tail -20
+    py -3.11 tools/route_check.py build/route_mix.txt | tail -20
+
+# TRACE's listen set in the host: each piece SECS long with the auto-DJ on, GHOST into TRACE and TRACE into DAYBREAK: build/listen/trace/.
+# MAIN: a checkout to copy the WAVs to as well (its build/listen/trace/), as a worktree's set goes to the main one
+trace-listen secs="150" main="":
+    {{wsl}} bash -c 'cd {{here}} && host/build_host.sh >/dev/null 2>&1 && bash tools/measure/trace_listen.sh {{secs}}' | tr -d '\r'
+    {{ if main != "" { "mkdir -p " + main + "/build/listen/trace && cp build/listen/trace/*.wav " + main + "/build/listen/trace/" } else { "true" } }}
+
+# TRACE's ten pieces, 60 s each, each in its own engine: build/trace/T01.wav ..
+trace-render secs="60": emu
+    bash tools/measure/trace_render.sh {{secs}} build/trace
+
+# The microtonal scales' listen set in the host: pieces in their own mode, Just maj, Septimal and Rast, and a mix out of Just min
+# (G:I pieces, default ATMOS A01, DAYBREAK Y01, ROOTS R01): build/listen/scales/
+scale-listen secs="75" *pieces:
+    {{wsl}} bash -c 'cd {{here}} && host/build_host.sh >/dev/null 2>&1 && bash tools/measure/scale_listen.sh {{secs}} {{pieces}}' | tr -d '\r'
 
 # How a scenario's break moves bar to bar (ghosts a bar, bars that differ, different bars in 32), after its run by `just scenario`
 vary name bpm skip="0" bars="64":
@@ -186,9 +219,9 @@ docshots: emu
 brand:
     py -3.11 tools/art/brand.py
 
-# Write the boot card's picture (assets/startup: needle-plate.png, needle-NN.png) as firmware/src/app/boot_data.h
+# Write the boot card's picture (assets/startup: needle-plate.png, needle-NN.png) as firmware/src/resources/boot_data.h
 bootart:
-    py -3.11 tools/art/boot_art.py assets/startup firmware/src/app/boot_data.h
+    py -3.11 tools/art/boot_art.py assets/startup firmware/src/resources/boot_data.h
 
 # Screenshot the boot card across its time in each style's piece named: build/bootshots/sheet.png
 bootshots *sels="0:0 5:0": emu

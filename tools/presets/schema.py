@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DSP = ROOT / "firmware" / "src" / "dsp"
+RES = ROOT / "firmware" / "src" / "resources"
 STYLES = ROOT / "presets" / "styles"
 
 
@@ -21,7 +22,7 @@ RANGE = {"u8": (0, 255), "i8": (-128, 127), "u16": (0, 65535), "i16": (-32768, 3
 
 
 # ------------------------------------------------------------------------------------------------ the names ---
-ENGINE_SOURCES = [DSP / "amb.c", *sorted((DSP / "engine").glob("*.inc")), *sorted((DSP / "dubplate").glob("*.inc"))]
+ENGINE_SOURCES = [DSP / "amb.c", *sorted(DSP.glob("*/*.inc"))]
 
 
 def c_names(array):
@@ -39,6 +40,24 @@ def roam_knobs():
     return [k[2:] for k in re.findall(r"\bP_\w+", re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S))]
 
 
+def param_names():
+    """amb.h's parameters in enum order, lower case without P_ (a run the enum skips over, as the lanes', named lane1, lane2 ..)."""
+    text = re.sub(r"/\*.*?\*/", "", (DSP / "amb.h").read_text(encoding="utf-8"), flags=re.S)
+    body = re.search(r"enum \{\s*(P_PAD,.*?)P_NPARAMS", text, re.S).group(1)
+    nlane = int(re.search(r"#define EN_NDRUM (\d+)", text).group(1))
+    out = []
+    for item in [t.strip() for t in body.split(",") if t.strip()]:
+        name, _, expr = (x.strip() for x in item.partition("="))
+        if expr:
+            m = re.fullmatch(r"P_(\w+) \+ (\d+) \* EN_NLANE", expr)
+            if not m:
+                raise PresetError(f"amb.h: {item}: an enum value this reader does not know")
+            at, base = out.index(m.group(1).lower()) + int(m.group(2)) * nlane, out[-1]
+            out += [f"{base}{k}" for k in range(1, at - len(out) + 1)]
+        out.append(name[2:].lower())
+    return out
+
+
 class Names:
     """The engine's name lists, read once from its sources."""
     _cache = {}
@@ -54,6 +73,7 @@ class Names:
                 "mode": lambda: [n.lower() for n in c_names("EN_MODE_NAME")],
                 "chord": lambda: [n.lower() for n in c_names("EN_CHORD_NAME")],
                 "knob": roam_knobs,
+                "param": param_names,
             }[key]()
         return self._cache[key]
 
@@ -66,7 +86,7 @@ LANES = ["kick", "snare", "clap", "hat", "open_hat", "perc"]                  # 
 PARTS = ["intro", "a", "b", "c", "outro"]
 BUILDS = ["sub_out", "sweep", "riser", "stutter", "strip", "call", "close"]   # EN_BM_* (DK_B_*)
 DROPS = ["slam", "dropout", "tapestop", "half", "bloom", "new_bass"]          # EN_DM_* (DK_D_*)
-SLOW_LANES = ["bass", "wobble", "pluck"]                                      # SL_* (engine/sequencer.inc lane_at)
+SLOW_LANES = ["bass", "wobble", "pluck"]                                      # SL_* (drums/sequencer.inc lane_at)
 STEP_MODS = ["soft_offhat", "accent_backbeat", "accent_one", "late_snare", "hat_roll", "ghost_hats", "flam_perc",
              "accent_offhat", "drill_hats", "stutter", "late_kick", "soft_snare", "accent_three",
              "written_ghosts"]   # DKM_*
@@ -565,6 +585,8 @@ TABLES = [
     Table("DK_PLUCK_DYN_TABLE", "pluck.dynamics", Struct(
         *[(n, I8()) for n in ("phrase", "head", "half", "beat", "eighth", "sixteenth", "ghost")], ("ghost_pct", U8()))),
     Table("DK_PLUCK_ART_TABLE", "pluck.articulation", ints("u8", "open", "mute", "twice")),
+    Table("DK_PLUCK_SPARSE_TABLE", "pluck.sparse", Struct(
+        ("soft_db", U8(), 0), ("loud_pct", U8(), 0), ("tone_pct", U8(), 0), ("tone_bars", U8(), 0), ("tone_db", U8(), 0))),
     Table("DK_COMP_TABLE", "pad.stab_steps", Steps()),
 
     Table("DK_SECT_TABLE", "arrangement.breakdown", Struct(
@@ -582,9 +604,22 @@ TABLES = [
     Table("DK_ETIME_TABLE", "space.echo_times", Bits("u8", ["1/8", "3/16", "1/4", "3/8", "1/2", "bar"])),
     Table("DK_RV_TYPE_TABLE", "space.reverb_types", Bits("u8", ["plate", "shimmer", "gated"])),
 
+    Table("DK_COPY_TABLE", "copy", Struct(
+        ("levels", U8(), 0), ("pump_pct", U8(), 0), ("reverb", Name("u8", ["all", "pad"]), 0), ("floor", Name("u8", ["off", "on"]), 0),
+        ("mood", Name("u8", lambda: NAMES.param, special={255: "none"}), 255), ("mood_swing", I8(), 0))),
+
     Table("DK_TEMPO_TABLE", "tempo", Struct(("lo", U8()), ("hi", U8()), tuple_form=True)),
     Table("DK_SLOW_TABLE", "slow", Bits("u8", SLOW_LANES), default=0),
     Table("DK_ROAM_TABLE", "roam", Named(lambda: NAMES.knob, Struct(("lo", U8()), ("hi", U8()), tuple_form=True))),
+
+    Table("DK_SIG_TABLE", "signals", Struct(
+        ("width_pct", U8(), 0), ("kick", Name("u8", ["kit", "sine"]), 0), ("pulse_pct", U8(), 0),
+        ("hats", Name("u8", ["kit", "clicks"]), 0), ("click_lo_hz", U16(), 2700), ("click_hi_hz", U16(), 7000),
+        ("ratchet_steps", Steps(), 0),
+        ("snare", Name("u8", ["kit", "bursts"]), 0), ("burst_lo_hz", U16(), 600), ("burst_hi_hz", U16(), 4000),
+        ("perc", Name("u8", ["kit", "data"]), 0), ("fsk", U8(), 1), ("morse", U8(), 1), ("data", U8(), 1), ("dial", U8(), 1),
+        ("lead", Name("u8", ["synth", "bleeps"]), 0), ("bleep_high_pct", U8(), 30), ("bleep_flip_pct", U8(), 20),
+        ("high_line_bars", U8(), 0), ("loose_pct", U8(), 0))),
 ]
 TABLE = {t.macro: t for t in TABLES}
 

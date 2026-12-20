@@ -1,15 +1,23 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The TRS MIDI IN parser (midi_uart.c): bytes as the UART DMA leaves them in, USB-MIDI packets out,
- * into the queue USB fills. */
+ * into the queue USB fills (here the clock's messages too, in their order). */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 static void fm1_delay_ms(uint32_t ms) { (void)ms; }
-#include "usb.c"
-#include "midi_uart.c"
+static void clock_in(uint32_t src, uint32_t st, uint32_t v);
+#define MIDI_CLOCK(src, st, v) clock_in(src, st, v)
+#include "drivers/usb.c"
+#include "drivers/midi_uart.c"
 
 static int fails;
+static void clock_in(uint32_t src, uint32_t st, uint32_t v)
+{
+    if (src != MIDI_TRS)
+        fails++;
+    midi_in_q[mi_w++ % MQ] = 0xFu | st << 8 | v << 16;
+}
 static void feed(const uint8_t *b, uint32_t n)
 {
     uint32_t i, w = (um.rd + um.pend) & (UM_RING - 1u);
@@ -53,6 +61,12 @@ int main(void)
         static const uint32_t p[] = {RT(0xFA), RT(0xFB), RT(0xFC)};
         feed(b, sizeof b);
         want("start, continue, stop (active sensing ignored)", p, 3);
+    }
+    {   /* the song position, 14 bits, low first; no running status after it */
+        static const uint8_t b[] = {0xF2, 0x10, 0xF8, 0x02, 5, 6, 0x90, 60, 1};
+        static const uint32_t p[] = {RT(0xF8), RT(0xF2) | 0x110u << 16, PK(0x90, 60, 1)};
+        feed(b, sizeof b);
+        want("the song position", p, 3);
     }
     {   /* SysEx is skipped and ends running status; a clock inside it still counts */
         static const uint8_t b[] = {0x90, 60, 1, 0xF0, 0x7D, 0xF8, 1, 2, 0xF7, 61, 1, 0x80, 61, 0};

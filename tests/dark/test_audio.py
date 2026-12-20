@@ -4,7 +4,7 @@
 #   test_audio.py render_stats.json
 import json, sys, itertools, math, statistics as st, os, re
 d = json.load(open(sys.argv[1])); R = d['results']
-NG = len(re.findall(r'DK_GENRE\(\d+, "',open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'firmware', 'src', 'dsp', 'dk_styles.h')).read()))
+NG = len(re.findall(r'DK_GENRE\(\d+, "',open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'firmware', 'src', 'resources', 'dk_styles.h')).read()))
 fails = []
 def check(c, m):
     if not c: fails.append(m)

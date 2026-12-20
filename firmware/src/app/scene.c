@@ -8,25 +8,20 @@
  * unpacks the rows it needs, one at a time.
  *
  * The picture never moves. The beat shows inside it: rain on the water, the tube light stuttering, the train's
- * windows, the dancer, the snow, the glints, the pirate signal. */
+ * windows, the dancer, the snow, the glints, the pirate signal, the sensor sweeping the tunnel. */
 
-#include "scenes_data.h"
+#include "../resources/scenes_data.h"
 
 static int scn_g;                              /* the scene being drawn */
 static int32_t scn_y0;                         /* the canvas row its top is on */
 static const uint16_t *scn_pal;                /* its colours: the style's, or a darkened copy */
 
-typedef struct {
-    float t;                                   /* seconds (wrapping hourly) */
-    float beat, in_beat, in_bar;               /* beats since the start, and how far into the beat and the bar */
-    int bar, playing;
-} scn_clock_t;
 
 static void scn_clock(scn_clock_t *c)         /* the beat between the engine's sixteenths: from when the last one came, at the tempo */
 {
     static uint32_t seen = 0xFFFFFFFFu, at;
     const uint32_t now = plat_ms(), s = en_bars;
-    const int bpm = proj.par[P_TEMPO] > 20 ? proj.par[P_TEMPO] : 120;
+    const int bpm = en_par_now(P_TEMPO) > 20 ? en_par_now(P_TEMPO) : 120;
     float frac;
     if (s != seen)
         seen = s, at = now;
@@ -129,14 +124,6 @@ static void scn_wobble(int x0, int x1, int y0, int y1, float t, float speed)   /
     }
 }
 
-/* rain on standing water, in perspective: per drops a beat, each ring growing for life of them; far rings (near y0,
- * the horizon) small and faint, near ones wide; the ring lit toward col. inside: where a ring may show (0: anywhere) */
-typedef struct {
-    int per, life;
-    float x, w, y, h, horizon, depth;
-    uint16_t col;
-    int (*inside)(float x, float y);
-} scn_rain_t;
 static void scn_ripples(const scn_clock_t *c, const scn_rain_t *r)
 {
     int k, a;
@@ -271,22 +258,6 @@ static void scn_battle(const scn_clock_t *c)
     scn_dancer(move, f);
 }
 
-/* DRILL's snow: a few flecks at three depths, in screen pixels. Far ones are single pixels, faint and slow; near ones
- * are 3 pixels across, bright and quick, and blow a little to the left. A fleck catches the light where it passes
- * through the glow of the street lamp, its pool on the pavement, the lit window or the transom over the door: it
- * brightens and takes on the light's colour. Everywhere else it stays a dim cold white, over the dark too. */
-typedef struct {
-    uint8_t n;                                 /* how many flecks */
-    uint8_t size;                              /* pixels across: 1, 2, or 3 (a plus) */
-    float fall, fall_spread;                   /* pixels a second, and how much more for some */
-    float sway, drift;                         /* side to side, pixels; blown left, pixels a second */
-    float dark_a, lit_a;                       /* how strong, in the dark and full in a light */
-} scn_flecks_t;
-
-typedef struct {
-    float x, y, rx, ry;                        /* the glow's centre and reach, scene cells */
-    uint16_t col;
-} scn_glow_t;
 
 static const scn_glow_t SCN_DRILL_GLOW[5] = {
     {109.0f, 16.0f, 15.0f, 13.0f, RGB(255, 236, 196)},   /* the lamp's head */
@@ -475,8 +446,201 @@ static void scn_updraft(const scn_clock_t *c)
     }
 }
 
+/* TRACE's tunnel, measured from the picture by tools/art/trace_geometry.py: the vanishing point, how far the right wall and
+ * the ceiling stand per cell of depth (the cells from the vanishing point to the left wall), the water line, and the four
+ * arches' lit bands, outer to inner. Coordinates are cells, a cell's centre on its index. */
+#define TR_VX 45.4f
+#define TR_VY 40.1f
+#define TR_RIGHT 1.69f
+#define TR_UP 1.12f
+#define TR_WATER 44.5f
+#define TR_MIRROR 0.4f                           /* the water shows a wall this much of its height (the posts' reflections as drawn) */
+#define TR_FOOT 0.6f                             /* the floor under the vanishing point per cell of depth: at the water by the inner arch */
+static const scn_arch_t SCN_ARCH[4] = {{4, 5, 12, 14, 98, 103}, {15, 17, 24, 26, 78, 81}, {25, 25, 32, 32, 66, 67}, {32, 33, 38, 38, 59, 59}};
+#define TR_NEAR 32.4f                            /* the outer arch's depth */
+#define TR_PING0 2.0f                            /* the ping's depth on the beat, and a beat later (past the screen's edges) */
+#define TR_PING1 48.0f
+#define TR_LIT 0.5f                              /* an arch's band as the ping passes, toward the style's colour */
+#define TR_TRACE 0.6f                            /* the trace's lines; its newest starts 1.6 times as strong */
+#define TR_HELD 0.3f                             /* the trace and the bracket held while stopped */
+
+static uint8_t scn_trace_n = 16;                 /* the trace's lines drawn so far this bar (stopped: the bar's last, held) */
+static uint32_t scn_trace_phrase;                /* the phrase the bracket locked in (stopped: held) */
+
+static float scn_mid(uint8_t a, uint8_t b) { return 0.5f * (float)(a + b); }
+static float scn_arch_at(int k)                  /* when in the beat the ping passes arch k: its depth on the ping's curve */
+{
+    const float d = TR_VX - scn_mid(SCN_ARCH[k].left0, SCN_ARCH[k].left1);
+    return fm_logf(d * (1.0f / TR_PING0)) / fm_logf(TR_PING1 / TR_PING0);
+}
+
+static void scn_tint_px(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, float a)   /* a rect of the scene's pixels, a of the way to c */
+{
+    const int t = (int)(a * 16.0f + 0.5f);
+    if (x < 0)
+        w += x, x = 0;
+    if (y < 0)
+        h += y, y = 0;
+    if (x + w > SCN_W * 2)
+        w = SCN_W * 2 - x;
+    if (y + h > SCN_H * 2)
+        h = SCN_H * 2 - y;
+    if (t > 0 && w > 0 && h > 0)
+        cv_tint(x, scn_y0 + y, w, h, c, t > 16 ? 16 : t);
+}
+static int32_t scn_px(float v) { return (int32_t)fm_floorf(v * 2.0f + 1.0f); }   /* a cell coordinate's pixel */
+
+static void scn_line(float x0, float y0, float x1, float y1, uint16_t c, float a)   /* a pixel-wide line between two cell points */
+{
+    const int32_t px0 = scn_px(x0), py0 = scn_px(y0), px1 = scn_px(x1), py1 = scn_px(y1);
+    const int32_t dx = px1 - px0, dy = py1 - py0, n = dx * dx > dy * dy ? (dx < 0 ? -dx : dx) : (dy < 0 ? -dy : dy);
+    int32_t i;
+    if (!dx || !dy) {                            /* level or plumb: one rect */
+        scn_tint_px(dx < 0 ? px1 : px0, dy < 0 ? py1 : py0, (dx < 0 ? -dx : dx) + 1, (dy < 0 ? -dy : dy) + 1, c, a);
+        return;
+    }
+    for (i = 0; i <= n; i++)
+        scn_tint_px(px0 + dx * i / n, py0 + dy * i / n, 1, 1, c, a);
+}
+
+/* the wireframe's sixteen lines, in the order the sweep draws them: on each beat the ping passes the four arches, inner to
+ * outer, and each passing draws that arch's left post (the first beat), its top (the second), its right post (the third),
+ * or the rails along the ceiling's corners and the water out to it (the fourth) */
+static void scn_trace_line(int n, uint16_t c, float a)
+{
+    const int k = 3 - (n & 3);
+    const scn_arch_t *A = &SCN_ARCH[k];
+    const float l = scn_mid(A->left0, A->left1), r = scn_mid(A->right0, A->right1), t = scn_mid(A->top0, A->top1);
+    float l1, r1, t1;
+    switch (n >> 2) {
+    case 0:
+        scn_line(l, t, l, TR_WATER, c, a);
+        return;
+    case 1:
+        scn_line(l, t, r, t, c, a);
+        return;
+    case 2:
+        scn_line(r, t, r, TR_WATER, c, a);
+        return;
+    }
+    if (k == 3) {                                /* the inner arch: the rails half way on toward the vanishing point */
+        l1 = 0.5f * (l + TR_VX), r1 = 0.5f * (r + TR_VX), t1 = 0.5f * (t + TR_VY);
+    } else {
+        l1 = scn_mid(A[1].left0, A[1].left1), r1 = scn_mid(A[1].right0, A[1].right1), t1 = scn_mid(A[1].top0, A[1].top1);
+    }
+    scn_line(l, t, l1, t1, c, a);
+    scn_line(r, t, r1, t1, c, a);
+    scn_line(l, TR_WATER, l1, TR_WATER, c, a);
+    scn_line(r, TR_WATER, r1, TR_WATER, c, a);
+}
+
+static int scn_reflect(int top) { return (int)TR_WATER + 1 + (int)((TR_WATER - (float)top) * TR_MIRROR); }   /* where the water's reflection of a wall from row top ends */
+static void scn_trace_lit(const float *lit, uint16_t c)   /* the arches' bands lit, and their posts' reflections in the water; the pipes in front stay dark */
+{
+    uint8_t row[SCN_W];
+    int x, y, k;
+    for (y = SCN_ARCH[0].top0; y < scn_reflect(SCN_ARCH[0].top0); y++) {   /* (the outer arch reaches highest and lowest) */
+        scn_row(y, row);
+        for (k = 0; k < 4; k++) {
+            const scn_arch_t *A = &SCN_ARCH[k];
+            const float a = y > (int)TR_WATER ? lit[k] * 0.4f : lit[k];   /* (the reflection dimmer, as the picture draws it) */
+            if (lit[k] <= 0.03f || y < A->top0 || y >= scn_reflect(A->top0))
+                continue;
+            if (y <= A->top1) {
+                for (x = A->left0; x <= A->right1; x++)
+                    if (row[x] >= 2)
+                        scn_tint((float)x, (float)y, c, a);
+                continue;
+            }
+            for (x = A->left0; x <= A->left1; x++)
+                if (row[x] >= 2)
+                    scn_tint((float)x, (float)y, c, a);
+            for (x = A->right0; x <= A->right1; x++)
+                if (row[x] >= 2)
+                    scn_tint((float)x, (float)y, c, a);
+        }
+    }
+}
+
+static void scn_ping(float u, uint16_t c)        /* the ping u of a beat out from the vanishing point: a ring on the tunnel's walls, its reflection under it */
+{
+    const float d = TR_PING0 * fm_expf(u * fm_logf(TR_PING1 / TR_PING0));
+    const float l = TR_VX - d, r = TR_VX + d * TR_RIGHT, t = TR_VY - d * TR_UP, b = fm_minf(TR_WATER, TR_VY + d * TR_FOOT);
+    const float a = fm_clampf(u * 12.0f, 0.0f, 1.0f) * (0.4f + 0.5f * fm_clampf(d / TR_NEAR, 0.0f, 1.0f));
+    scn_line(l, t, r, t, c, a);
+    scn_line(l, t, l, b, c, a);
+    scn_line(r, t, r, b, c, a);
+    if (b < TR_WATER) {                          /* deep in, under the water's line: closed */
+        scn_line(l, b, r, b, c, a);
+    } else {                                     /* out at the walls: the water shows it, shorter and dimmer */
+        const float rb = TR_WATER + (TR_WATER - t) * TR_MIRROR;
+        scn_line(l, TR_WATER + 0.5f, l, rb, c, a * 0.35f);
+        scn_line(r, TR_WATER + 0.5f, r, rb, c, a * 0.35f);
+        scn_line(l, rb, r, rb, c, a * 0.35f);
+    }
+}
+
+/* the IFF bracket: a return deep in the tunnel, a new one each phrase. Through the phrase's first beat it searches, a sixteenth at a
+ * time closing in, the readout running; then it holds, the return's range beside it. */
+static void scn_bracket(const scn_clock_t *c, float a)
+{
+    static const float SPOT[3][2] = {{42.0f, 40.0f}, {52.5f, 41.0f}, {47.0f, 42.5f}};   /* clear of the chord's sign over the tunnel */
+    const uint16_t col = STYLE_ACC[scn_g];
+    const float *s = SPOT[scn_trace_phrase % 3u];
+    const int step = c->playing && (c->bar & 3) == 0 ? (int)(c->in_bar * 16.0f) : 4;
+    const uint32_t seed = scn_trace_phrase * 8u + (uint32_t)step;
+    const float spread = step < 4 ? (float)(4 - step) * 2.5f : 0.0f;
+    const float x = s[0] + (scn_rnd(seed) - 0.5f) * spread * 2.0f, y = s[1] + (scn_rnd(seed + 3u) - 0.5f) * spread;
+    const int32_t px = scn_px(x), py = scn_px(y), h = 5 + (int32_t)spread;   /* the bracket's half size, pixels */
+    const int range = 140 + (int)(scn_rnd(scn_trace_phrase * 8u + 7u) * 260.0f);
+    char t[5] = {'R', '-', '-', '-', 0};
+    if (step >= 4 || step == 3) {
+        const int v = step >= 4 ? range : (int)(scn_rnd(seed + 5u) * 999.0f);
+        t[1] = (char)('0' + v / 100), t[2] = (char)('0' + v / 10 % 10), t[3] = (char)('0' + v % 10);
+    }
+    a *= step < 4 ? 0.6f : 1.0f;
+    scn_tint_px(px - h, py - h, 3, 1, col, a), scn_tint_px(px - h, py - h, 1, 3, col, a);
+    scn_tint_px(px + h - 2, py - h, 3, 1, col, a), scn_tint_px(px + h, py - h, 1, 3, col, a);
+    scn_tint_px(px - h, py + h, 3, 1, col, a), scn_tint_px(px - h, py + h - 2, 1, 3, col, a);
+    scn_tint_px(px + h - 2, py + h, 3, 1, col, a), scn_tint_px(px + h, py + h - 2, 1, 3, col, a);
+    cv_text(px + h + 4, scn_y0 + py - 6, &FONT_XS, t, mix(RGB(0, 0, 0), col, (int)(a * 16.0f + 0.5f)));
+}
+
+/* TRACE: an old sensor tracing the tunnel. On each beat a ping comes out of the vanishing point along the walls, as a ring in
+ * perspective (slow far in, quicker as it nears); each arch's band lights as it passes and falls back over the beat. Each passing
+ * also draws a line of the sensor's wireframe, so the picture builds over the bar and clears on the downbeat. Stopped, the last
+ * trace and the bracket hold, dimmed. */
+static void scn_trace(const scn_clock_t *c)
+{
+    const uint16_t col = STYLE_ACC[scn_g];
+    float lit[4];
+    int k, n;
+    if (!c->playing) {
+        for (n = 0; n < scn_trace_n; n++)
+            scn_trace_line(n, col, TR_HELD);
+        scn_bracket(c, TR_HELD * 2.0f);
+        return;
+    }
+    n = (int)(c->in_bar * 4.0f) * 4;
+    for (k = 3; k >= 0; k--) {
+        const float at = scn_arch_at(k), age = c->in_beat - at;
+        lit[k] = c->beat < at ? 0.0f : TR_LIT * (1.0f - (age < 0.0f ? age + 1.0f : age));
+        n += age >= 0.0f;
+    }
+    scn_trace_lit(lit, col);
+    scn_ping(c->in_beat, col);
+    for (k = 0; k < n; k++) {
+        float age = c->in_beat - scn_arch_at(3 - (k & 3));   /* the newest line fades down to the rest over a sixteenth */
+        age += age < 0.0f ? 1.0f : 0.0f;
+        scn_trace_line(k, col, k == n - 1 ? TR_TRACE * (1.6f - 0.6f * fm_clampf(age * 4.0f, 0.0f, 1.0f)) : TR_TRACE);
+    }
+    scn_trace_n = (uint8_t)n;
+    scn_trace_phrase = (uint32_t)c->bar >> 2;
+    scn_bracket(c, 0.85f);
+}
+
 static void (*const SCN_ANIM[])(const scn_clock_t *) = {scn_heavy, scn_minimal, scn_ghost, scn_footwork, scn_battle, scn_drill, scn_atmos, scn_grime,
-                                                        scn_daybreak, scn_roots, scn_updraft};
+                                                        scn_daybreak, scn_roots, scn_updraft, scn_trace};
 STYLE_ROWS(SCN_ANIM);
 STYLE_ROWS(SCN_PAL);
 STYLE_ROWS(SCN_LIGHTS);

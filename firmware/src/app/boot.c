@@ -12,7 +12,7 @@
  * strobe dots on the platter's rim, which crawl while the platter comes up to speed and stand still at 33. The lamp's
  * light and the strobe take the style's colour. */
 
-#include "boot_data.h"
+#include "../resources/boot_data.h"
 
 #define BOOT_SWING_MS 220u                       /* each swing frame's time; the last one holds */
 #define BOOT_LOWER_MS 130u                       /* each lowering frame's time, ending as the piece is loaded */
@@ -26,9 +26,6 @@
 #define BOOT_STROBE_CRAWL (4.0f * BOOT_STROBE_STEP)   /* how far the dots crawl back while the platter comes up to speed */
 #define BOOT_STROBE_COL BOOT_NCOL                /* the strobe's colour in boot_pal (the slot after the picture's colours) */
 
-typedef struct {
-    uint8_t x, y, size, t;                       /* a mote: where (pixels), its pixels square, how far toward the light (of 16) */
-} boot_mote_t;
 
 static uint16_t boot_pal[16];
 

@@ -22,7 +22,8 @@ static inline void *en_far(void *p) { void *volatile q = p; return q; }
 const char *const EN_NOTE_NAME[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
 const char *const EN_MODE_NAME[EN_NMODES] = {"Ionian", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Aeolian",
                                              "Pent maj", "Pent min", "Locrian", "Harm min", "Phryg dom", "Dbl harm", "Wholetone", "Blues min",
-                                             "Hung min", "Neapol. m", "Dim W-H", "Persian"};
+                                             "Hung min", "Neapol. m", "Dim W-H", "Persian",
+                                             "Just maj", "Just min", "Septimal", "Rast", "Bayati", "Slendro", "Pelog"};
 #define B(a, b, c, d, e, f, g) (1u << (a) | 1u << (b) | 1u << (c) | 1u << (d) | 1u << (e) | 1u << (f) | 1u << (g))
 const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 9, 10), B(0, 1, 3, 5, 7, 8, 10), B(0, 2, 4, 6, 7, 9, 11),
@@ -31,8 +32,21 @@ const uint16_t EN_MODE_POOL[EN_NMODES] = {
     B(0, 1, 3, 5, 6, 8, 10), B(0, 2, 3, 5, 7, 8, 11), B(0, 1, 4, 5, 7, 8, 10), B(0, 1, 4, 5, 7, 8, 11),
     B(0, 2, 4, 6, 8, 10, 10), B(0, 3, 5, 6, 7, 10, 10),
     /* 1.0.2: Hungarian minor, Neapolitan minor, diminished whole-half (eight notes), Persian */
-    B(0, 2, 3, 6, 7, 8, 11), B(0, 1, 3, 5, 7, 8, 11), B(0, 2, 3, 5, 6, 8, 9) | 1u << 11, B(0, 1, 4, 5, 6, 8, 11)};
+    B(0, 2, 3, 6, 7, 8, 11), B(0, 1, 3, 5, 7, 8, 11), B(0, 2, 3, 5, 6, 8, 9) | 1u << 11, B(0, 1, 4, 5, 6, 8, 11),
+    /* the microtonal scales, each on the twelve-tone mode it is played as (a neutral note on the side it is written on) */
+    B(0, 2, 4, 5, 7, 9, 11), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 4, 5, 7, 9, 11),
+    B(0, 2, 3, 5, 7, 8, 10), B(0, 2, 5, 7, 10, 10, 10), B(0, 1, 3, 5, 7, 8, 10)};
 #undef B
+/* the microtonal scales' tuning: cents off the twelve-tone note, by pitch class from the root. The notes out of the scale
+ * are tuned too, for the keys and the passing notes: in the just scales to the nearest ratio of their limit */
+static const float MODE_CENTS[EN_NMODES - MODE_JUST_MAJ][12] = {
+    {0, 11.73f, 3.91f, 15.64f, -13.69f, -1.96f, -9.78f, 1.96f, 13.69f, -15.64f, 17.60f, -11.73f},       /* 1 9/8 5/4 4/3 3/2 5/3 15/8 */
+    {0, 11.73f, 3.91f, 15.64f, -13.69f, -1.96f, -9.78f, 1.96f, 13.69f, -15.64f, 17.60f, -11.73f},       /* 1 9/8 6/5 4/3 3/2 8/5 9/5 */
+    {0, 19.44f, 31.17f, -33.13f, 35.08f, -1.96f, -17.49f, 1.96f, -35.08f, 33.13f, -31.17f, -11.73f},    /* 1 8/7 7/6 4/3 3/2 14/9 7/4 */
+    {0, 0, 0, 0, -50.0f, 0, 0, 0, 0, 0, 0, -50.0f},                  /* 0 200 350 500 700 900 1050 */
+    {0, 0, -50.0f, 0, 0, 0, 0, 0, 0, 0, 0, 0},                       /* 0 150 300 500 700 800 1000 */
+    {0, 0, 40.0f, 0, 0, -20.0f, 0, 20.0f, 0, 0, -40.0f, 0},          /* 0 240 480 720 960 */
+    {0, 20.0f, 0, -30.0f, 0, 40.0f, 0, -30.0f, -15.0f, 0, -50.0f, 0}};   /* 0 120 270 540 670 785 950 */
 const char *const EN_LANE_NAME[EN_NLANE] = {"Kick", "Snare", "Clap", "Hat", "Open hat", "Perc"};
 
 static const en_param_t PARAMS[P_NPARAMS] = {
@@ -133,9 +147,12 @@ static const char *const BL_FIG_NAME[EN_NBLFIG] = {"Octaves", "Two-step", "One-d
 #endif
 static const int16_t DKB_0[] = {DK_B_HEAVY, -1}, DKB_1[] = {DK_B_MINIMAL, -1}, DKB_2[] = {DK_B_GHOST, -1}, DKB_3[] = {DK_B_FOOTWORK, -1},
     DKB_4[] = {DK_B_BATTLE, -1}, DKB_5[] = {DK_B_DRILL, -1}, DKB_6[] = {DK_B_ATMOS, -1}, DKB_7[] = {DK_B_GRIME, -1},
-    DKB_8[] = {DK_B_DAYBREAK, -1}, DKB_9[] = {DK_B_ROOTS, -1}, DKB_10[] = {DK_B_UPDRAFT, -1};
-static const int16_t *const DK_BASE[] = {DKB_0, DKB_1, DKB_2, DKB_3, DKB_4, DKB_5, DKB_6, DKB_7, DKB_8, DKB_9, DKB_10};
+    DKB_8[] = {DK_B_DAYBREAK, -1}, DKB_9[] = {DK_B_ROOTS, -1}, DKB_10[] = {DK_B_UPDRAFT, -1}, DKB_11[] = {DK_B_TRACE, -1};
+static const int16_t *const DK_BASE[] = {DKB_0, DKB_1, DKB_2, DKB_3, DKB_4, DKB_5, DKB_6, DKB_7, DKB_8, DKB_9, DKB_10, DKB_11};
 STYLE_ROWS(DK_BASE);
+static const int16_t DK_PSET[] = DK_PIECE_SET_LIST;             /* the pieces' own settings (piece.set), each piece's pairs ended by -1 */
+static const uint16_t DK_PSET_AT[][DK_NPIECE] = DK_PIECE_SET_TABLE;   /* each piece's first pair in DK_PSET (0: none) */
+STYLE_ROWS(DK_PSET_AT);
 static const dk_pat_t DK_PATS[] = DK_PAT_TABLE;
 STYLE_ROWS(DK_PATS);
 #undef LV
@@ -275,7 +292,8 @@ STYLE_ROWS(PLUCK_RATE);
 static const dk_pharm_t PIECE_HARM[][DK_NPIECE] = DK_PIECE_HARM_TABLE;   /* a piece's harmonic pace, bass register, wobble and pluck rate, where it sets its own */
 STYLE_ROWS(PIECE_HARM);
 
-/* A recipe: the engine's defaults, the genre's base list, then the piece's row.  Nothing else touches a factory piece. */
+/* A recipe: the engine's defaults, the genre's base list, the piece's row, then the piece's own settings.  Nothing else touches a factory
+ * piece. */
 void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
 {
     int p;
@@ -325,6 +343,8 @@ void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
     par[P_CM_STYLE] = (int16_t)((i * 2 + g) % EN_NCMSTYLE);
     par[P_PAN3] = (int16_t)(50 + ((i & 1) ? -14 : 14));    /* the pluck a little off the middle, the lead line the other way */
     par[P_PAN2] = (int16_t)(50 + ((i & 1) ? 8 : -8));
+    for (c = DK_PSET + DK_PSET_AT[g][i]; c[0] >= 0; c += 2)
+        par[c[0]] = c[1];
     for (p = 0; p < P_NPARAMS; p++) {                      /* every value inside its range (clamped here so a table typo cannot reach the engine) */
         if (par[p] < PARAMS[p].lo)
             par[p] = PARAMS[p].lo;
@@ -363,7 +383,7 @@ void en_piece_pats_g(int g, int i, uint16_t pats[EN_NPAT][EN_NLANE])
             pats[p][4] = 0;
             pats[p][2] = 0;
         }
-        if (p == 5 && !(DK_DRUMLESS >> g & 1u)) {           /* the build: the snare rolls, the hats run */
+        if (p == 5 && !(DK_DRUMLESS >> g & 1u) && g != DK_TRACE) {   /* the build: the snare rolls, the hats run (TRACE's builds take away) */
             pats[p][1] |= (uint16_t)(g == DK_DRILL ? 0x5555 : 0x8888 | 0x2020);
             pats[p][3] |= 0x5555;
         }
@@ -710,9 +730,9 @@ void en_param_text(int i, int v, char *b)
     itoa_s(v, b);
 }
 
-#include "engine/pure.inc"
+#include "core/pure.inc"
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_ARPCFG, C_MOVES, C_FLIPSEQ, C_CHSEED, C_MIX, C_ACKEPT, C_BFILT, C_BHOME, C_ROOT, C_SITOUT, C_TAKE, C_PROG, C_BLINE, C_SUBM, C_OPEN, C_MIXIN, C_SNAP };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_ARPCFG, C_MOVES, C_FLIPSEQ, C_CHSEED, C_MIX, C_ACKEPT, C_BFILT, C_BHOME, C_ROOT, C_SITOUT, C_TAKE, C_PROG, C_BLINE, C_SUBM, C_OPEN, C_MIXIN, C_SNAP, C_SYNC };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -751,7 +771,23 @@ void en_mute(int on) { post(C_MUTE, on, 0); }
 void en_hush(int on) { post(C_HUSH, on, 0); }
 void en_note(int voice, int note, int on) { post(C_NOTE, voice, (note & 0x7F) | (on ? 0x100 : 0)); }
 void en_arp_cfg(int what, int v) { post(C_ARPCFG, what, v); }
-void en_clock(int msg) { post(C_CLOCK, msg, 0); }
+void en_sync(int mode) { post(C_SYNC, mode, 0); }
+/* the outside clock's messages, beside the queue: they come from the MIDI inputs' interrupt, each with its time (core/sync.inc) */
+#define CK_Q 64u
+static struct { uint32_t t; int16_t v; uint8_t src, msg; } ck_q[CK_Q];
+static volatile uint32_t ck_w, ck_r;
+void en_clock(int src, int msg, int v, uint32_t t)
+{
+    const uint32_t w = ck_w;
+    if (w - ck_r >= CK_Q)
+        return;
+    ck_q[w % CK_Q].t = t;
+    ck_q[w % CK_Q].v = (int16_t)v;
+    ck_q[w % CK_Q].src = (uint8_t)src;
+    ck_q[w % CK_Q].msg = (uint8_t)msg;
+    BARRIER();
+    ck_w = w + 1;
+}
 void en_regrow(void) { post(C_REGROW, 0, 0); }
 void en_section(int cmd) { post(C_SECTION, cmd, 0); }
 void en_open(void) { post(C_OPEN, 0, 0); }
@@ -804,7 +840,8 @@ static int32_t intro_len, intro_t;              /* the intro's length and how fa
 volatile float en_drift_bars = 99.0f;
 
 /* -------------------------------------------------------------- state --- */
-volatile uint8_t en_playing, en_frozen, en_ext;
+volatile uint8_t en_playing, en_frozen, en_ext, en_cued, en_master;
+volatile uint32_t en_frames;
 volatile uint8_t en_chord[EN_NPAD], en_chord_root, en_chord_n;
 volatile float en_drift, en_pad_level, en_bass_level;
 volatile float en_acid_level;
@@ -823,7 +860,8 @@ volatile uint8_t en_pad_note[EN_NPAD];
 volatile float en_pad_amp[EN_NPAD];
 
 static int16_t par[P_NPARAMS];
-int en_par_now(int p) { return (unsigned)p < (unsigned)P_NPARAMS ? par[p] : 0; }
+static float tempo;                             /* the tempo played: the piece's, or the outside clock's */
+int en_par_now(int p) { return p == P_TEMPO ? (int)(tempo + 0.5f) : (unsigned)p < (unsigned)P_NPARAMS ? par[p] : 0; }
 static int links_on(void) { return par[P_LK_KICK] || par[P_LK_SNARE] || par[P_LK_HAT] || par[P_LK_PERC]; }   /* the amounts are the switch (P_LINKS: 1, kept for the record) */
 static uint32_t pool = 0xAADu;                  /* Ionian until told */
 static int nsteps, steps[12];                   /* the scale */
@@ -937,11 +975,31 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
         en_midi_out(st, d1, d2);
 }
 
-EN_INL float mtof(float n) { return 440.0f * tunefac * fm_exp2f((n - 69.0f) * (1.0f / 12.0f)); }
+static float mt_semi[13];                       /* a microtonal scale's tuning by absolute pitch class, in semitones ([12]: C again) */
+static uint8_t mt_on;                           /* the scale is microtonal: mtof reads mt_semi */
+static void mt_set(void)                        /* the scale's tuning turned to the root: at a new scale or root */
+{
+    const int m = par[P_MODE], r = par[P_ROOT];
+    int k;
+    mt_on = m >= MODE_JUST_MAJ && m < EN_NMODES;
+    for (k = 0; k < 13; k++)
+        mt_semi[k] = mt_on ? MODE_CENTS[m - MODE_JUST_MAJ][(k - r + 24) % 12] * 0.01f : 0.0f;
+}
+EN_INL float mtof(float n)
+{
+    if (mt_on) {                                /* the note's pitch class retuned; between two (a glide, a bend) the tuning glides too */
+        const float x = n + 120.0f;
+        const int k = (int)x, pc = k - 12 * ((k * 2731) >> 15);   /* k % 12 without a division (exact below 8000) */
+        n += mt_semi[pc] + (mt_semi[pc + 1] - mt_semi[pc]) * (x - (float)k);
+    }
+    return 440.0f * tunefac * fm_exp2f((n - 69.0f) * (1.0f / 12.0f));
+}
+float en_note_hz(float note) { return mtof(note); }
+static float mt_cents(int n) { return mt_on ? 100.0f * mt_semi[(n + 120) % 12] : 0.0f; }   /* a whole note's retuning, for the voices that take a key number */
 
 /* a sine table: 1024 points a turn, plus one */
 #define SN 1024
-#include "sint_tab.h"                   /* SINT: the table, in flash (filled at init it would take 4 KB of RAM) */
+#include "../resources/sint_tab.h"                   /* SINT: the table, in flash (filled at init it would take 4 KB of RAM) */
 EN_INL float sine(float ph)              /* ph in turns, any value >= 0 */
 {
     float x = (ph - (float)(int)ph) * (float)SN;
@@ -958,31 +1016,34 @@ EN_INL float sine_any(float ph)          /* ph in turns, any value (FM's phases 
     return sine(ph - fl);
 }
 
-#include "engine/voices.inc"
-#include "engine/pad.inc"
-#include "engine/drone.inc"
-#include "engine/acid_voice.inc"
-#include "engine/noise.inc"
-#include "engine/drum_voices.inc"
-#include "engine/space.inc"
-#include "engine/harmony.inc"
-#include "engine/acid_line.inc"
-#include "engine/sequencer.inc"
-#include "engine/pluck.inc"
-#include "engine/bass_line.inc"
-#include "engine/tick.inc"
-#include "engine/reverb.inc"
-#include "engine/echo.inc"
-#include "engine/key_fx.inc"
-#include "engine/params.inc"
-#include "engine/transport.inc"
-#include "engine/perf_fx.inc"
-#include "engine/master.inc"
-#include "engine/seeds.inc"
-#include "engine/commands.inc"
-#include "engine/render_pad.inc"
-#include "engine/render_bass.inc"
-#include "engine/render_tonal.inc"
-#include "engine/render_noise.inc"
-#include "engine/render_drums.inc"
-#include "engine/render_mix.inc"
+#include "voices/voices.inc"
+#include "voices/pad.inc"
+#include "voices/drone.inc"
+#include "voices/acid_voice.inc"
+#include "voices/noise.inc"
+#include "voices/drum_voices.inc"
+#include "fx/space.inc"
+#include "lines/harmony.inc"
+#include "fx/copy.inc"
+#include "lines/acid_line.inc"
+#include "drums/sequencer.inc"
+#include "lines/pluck.inc"
+#include "lines/bass_line.inc"
+#include "song/tick.inc"
+#include "fx/reverb.inc"
+#include "fx/echo.inc"
+#include "fx/key_fx.inc"
+#include "core/params.inc"
+#include "core/transport.inc"
+#include "core/sync.inc"
+#include "fx/perf_fx.inc"
+#include "fx/master.inc"
+#include "core/seeds.inc"
+#include "core/commands.inc"
+#include "render/render_pad.inc"
+#include "render/render_bass.inc"
+#include "render/render_tonal.inc"
+#include "render/render_noise.inc"
+#include "render/render_signals.inc"
+#include "render/render_drums.inc"
+#include "render/render_mix.inc"

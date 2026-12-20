@@ -1,6 +1,6 @@
 """Write the boot card's picture as firmware data: the needle-drop plate and arm frames, run-length coded, as a C header.
 
-    py -3.11 tools/art/boot_art.py [assets/startup] [firmware/src/app/boot_data.h]
+    py -3.11 tools/art/boot_art.py [assets/startup] [firmware/src/resources/boot_data.h]
 
 Input, all 120 x 120 (drawn 2 x 2 on the 240 x 240 screen), in the folder:
     needle-plate.png      the turntable without the arm
@@ -92,7 +92,7 @@ def block(decl, vals, per=24):
 
 def main():
     src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "assets/startup")
-    out_path = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "firmware/src/app/boot_data.h")
+    out_path = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "firmware/src/resources/boot_data.h")
     plate = load(src / "needle-plate.png")
     frames = [load(p) for p in sorted(src.glob("needle-[0-9]*.png"))]
     if not frames:

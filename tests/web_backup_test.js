@@ -40,7 +40,7 @@ check("a backup from another firmware is not ours", M.bkFromHere({ app: M.BK_APP
 
 // the objects: the panel's calibration (1) is never among them, every other store is, each once
 // the styles are the firmware's (dk_styles.h DK_GENRES, from presets/styles), in its order: a style left out of BK_STYLES is left out of every backup
-const presets = fs.readFileSync(path.join(__dirname, "..", "firmware", "src", "dsp", "dk_styles.h"), "utf8");
+const presets = fs.readFileSync(path.join(__dirname, "..", "firmware", "src", "resources", "dk_styles.h"), "utf8");
 const styles = [...presets.matchAll(/DK_GENRE\(\d+, "([A-Z]+)"/g)].map((m) => m[1]);
 const OBJ_BANK = 5, OBJ_RECS = 21;   // plat.h: OBJ_BANK, OBJ_RECS = OBJ_BANK + PLAT_NSTYLE (16)
 const ids = M.BK_OBJECTS.map((o) => o.id);

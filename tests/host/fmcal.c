@@ -46,15 +46,15 @@ static float level(int sn)
 
 int main(void)
 {
-    float r[EN_NCMSND], mean = 0.0f;
+    float r[EN_NCMDRAW], mean = 0.0f;
     int i;
-    for (i = 0; i < EN_NCMSND; i++)
+    for (i = 0; i < EN_NCMDRAW; i++)
         r[i] = level(i);
     for (i = 0; i < 12; i++)
         mean += r[i];
     mean /= 12.0f;
     printf("static const float FM_GAIN[EN_NCMFM] = {");
-    for (i = 12; i < EN_NCMSND; i++) {
+    for (i = 12; i < EN_NCMDRAW; i++) {   /* (the DX voices: FOG PIANO has its own FL_G) */
         float g = r[i] > 1e-6f ? mean / r[i] : 1.0f;
         g = g < 0.15f ? 0.15f : g > 6.0f ? 6.0f : g;
         printf("%s%.2ff", i > 12 ? ", " : "", g);

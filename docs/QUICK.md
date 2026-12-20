@@ -6,7 +6,7 @@
 
 <div class="cols">
 
-**What it is.** DUBPLATE turns the M-VAVE FM-1 into a bass music groovebox. Eleven styles of ten pieces each play by themselves: drums, sub and bass, lead, pluck, pads and percussion, with their own drops and breakdowns and their own scene on the screen. You steer: choose the style and piece, run the auto-DJ, FLIP the parts, throw effects, mute and solo, play along, save. A modification of DARK-1 by Polystellarflow. GPL-3.0-only, no warranty.
+**What it is.** DUBPLATE turns the M-VAVE FM-1 into a bass music groovebox. Twelve styles of ten pieces each play by themselves: drums, sub and bass, lead, pluck, pads and percussion, with their own drops and breakdowns and their own scene on the screen. You steer: choose the style and piece, run the auto-DJ, FLIP the parts, throw effects, mute and solo, play along, save. A modification of DARK-1 by Polystellarflow. GPL-3.0-only, no warranty.
 
 ## Install
 
@@ -81,7 +81,7 @@ With Advanced on (hold **HOME**, knob 2), the buttons and **SELECT** also reach 
 
 **FLIP and CHANGE stay in the style.** Each style has a range for each part. Nothing they do touches the saved piece until you save; a new piece starts clean; a recorded part is left alone.
 
-**Mood** (**ALGORITHM**): toward peak the lead, pluck and hats get busier and brighter, the bass opens and the drums drive; toward chill they thin out and the reverb grows. 50 leaves the piece as it is.
+**Mood** (**ALGORITHM**): toward peak the lead, pluck and hats get busier and brighter, the bass opens and the drums drive; toward chill they thin out and the reverb grows. 50 leaves the piece as it is. On TRACE it also steps the copy pad through its levels of wear, and the floor and the crackle follow.
 
 </div>
 
@@ -102,6 +102,7 @@ With Advanced on (hold **HOME**, knob 2), the buttons and **SELECT** also reach 
 | ATMOS | A | Long pads in a wide reverb, a held sub, glass and bells far off, no drums. | 130‑140 |
 | UPDRAFT | U | The amen rebuilt, late ghost snares, open pads held long, bells far back. | 155‑174 |
 | DAYBREAK | Y | Bright major pads in the low mids, a soft house kick, swung hats, a small moving sub. | 120‑130 |
+| TRACE | T | Test tones: a clean sine sub, clicks, bleeps and data, silence between. Quieter than the rest. | 78‑128 |
 
 <div class="cols">
 
@@ -258,6 +259,8 @@ Each part's button opens its group; each press goes to the next page; from elsew
 | Mixer | dial | Track | Level | Pan | Send |
 | Global | GLO | Root | Scale | Tune | Chord len |
 
+**Scale** (Global): 18 twelve-tone modes, then 7 microtonal scales, each note tuned off the twelve-tone note: `JMA` Just maj and `JMI` Just min (pure ratios), `SEP` Septimal (ratios with 7), `RAS` Rast and `BAY` Bayati (quarter tones), `SLE` Slendro and `PEL` Pelog (gamelan). Every voice plays the tuning; MIDI out sends the nearest twelve-tone note.
+
 <div class="cols">
 
 **Step pages** (Lead steps, Pluck steps, Steps): a white key chooses the step, the knobs edit it. An edit to a lead or pluck step freezes the line.
@@ -289,7 +292,7 @@ Each part's button opens its group; each press goes to the next page; from elsew
 
 | Page | Knobs |
 |---|---|
-| SETTINGS | **Saver** (OFF, 1, 3, 10 MIN: the screen goes dark while playing), **Advanced** (ON: every page), **Composer** (OFF: you record every part). |
+| SETTINGS | **Saver** (OFF, 1, 3, 10 MIN: the screen goes dark while playing), **Advanced** (ON: every page), **Composer** (OFF: you record every part), **Sync** (the MIDI clock followed: AUTO, the first to come; INT, none; USB; TRS). |
 | AUTO DJ | Pieces, Ramp, Intro, Key (page 2). |
 | USB & MIDI | **Level** (KNOB: USB audio follows MASTER; FIXED: the limiter's output), **MIDI out**, **Lights** (keys light to the music), **Voices** (DX or DY: the thirty built-in DX7 voices). |
 | CHANGE | Tone, Drums, Parts, Effects (page 2). |

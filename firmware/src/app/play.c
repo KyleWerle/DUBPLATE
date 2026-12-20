@@ -20,7 +20,7 @@
 #define PL_PLAN_Y 15
 #define PARTS_ROW_H 13                         /* the parts over the scene's top (rec.c), the chord's sign under them */
 
-/* the sections, as SAVE's ring names and colours them (ui.c): the groove is A until a part is chosen */
+/* the sections, as SAVE's ring names and colours them (buttons.c): the groove is A until a part is chosen */
 #define PS_GROOVE SR_A
 #define PS_BREAK SR_BREAK
 #define PS_BUILD SR_BUILD
@@ -46,14 +46,6 @@ static int32_t isqrt(int32_t v)                /* the integer square root, for t
         }
     }
     return r;
-}
-static void cv_big_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* a filled circle of any radius */
-{
-    int32_t j;
-    for (j = -r; j <= r; j++) {
-        const int32_t w = isqrt(r * r - j * j);
-        cv_rect(cx - w, cy + j, 2 * w + 1, 1, c);
-    }
 }
 static void cv_ring(int32_t cx, int32_t cy, int32_t r, uint16_t c)      /* a circle's outline (the midpoint way) */
 {
@@ -88,33 +80,35 @@ static void cv_tint(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c, int 
         }
 }
 
-/* ------------------------------------------------------------- the metro --- */
-typedef struct {
-    int16_t at;                                /* bars from the start of this bar */
-    uint8_t kind;                              /* the section that starts there: PS_* */
-} station_t;
 
+/* ------------------------------------------------------------- the metro --- */
 #define PS_MAX 6                                 /* stations at most: a part asked for, two planned, the breakdown, the build, the drop */
 #define NEXT_PART(r) ((r) == SR_A ? SR_B : (r) == SR_B ? SR_C : SR_A)   /* (as dj_next_part) */
 
-static int mix_stations(station_t *s)           /* a mix's sections: its OUTRO or breakdown from the phrase line, the build, the landing */
+static int span_stations(station_t *s, int from, mx_shape_t sh)   /* a mix's sections from bar `from`: its OUTRO or breakdown, the build, the landing */
 {
-    const int wait = mx.state == MX_WAIT, from = mx_start_at();
     int n = 0;
+    if (from >= 1)
+        s[n].at = (int16_t)from, s[n++].kind = sh.span == MX_BREAK ? PS_BREAK : SR_OUTRO;
+    if (sh.span == MX_BREAK) {
+        if (from + sh.blen >= 1)
+            s[n].at = (int16_t)(from + sh.blen), s[n++].kind = PS_BUILD;
+        s[n].at = (int16_t)(from + sh.bars), s[n++].kind = PS_DROP;
+    } else {
+        s[n].at = (int16_t)(from + sh.bars), s[n++].kind = SR_A;
+    }
+    return n;
+}
+
+static int mix_stations(station_t *s)           /* the mix's sections, from the phrase line it starts on */
+{
+    mx_shape_t sh;
     if (mx.cut) {
         s[0].at = 1, s[0].kind = SR_A;
         return 1;
     }
-    if (wait)
-        s[n].at = (int16_t)from, s[n++].kind = mx.span == MX_BREAK ? PS_BREAK : SR_OUTRO;
-    if (mx.span == MX_BREAK) {
-        if (from + mx.blen >= 1)
-            s[n].at = (int16_t)(from + mx.blen), s[n++].kind = PS_BUILD;
-        s[n].at = (int16_t)(from + mx.bars), s[n++].kind = PS_DROP;
-    } else {
-        s[n].at = (int16_t)(from + mx.bars), s[n++].kind = SR_A;
-    }
-    return n;
+    sh.span = mx.span, sh.bars = mx.bars, sh.blen = mx.blen;
+    return span_stations(s, mx_start_at(), sh);
 }
 
 static int play_stations(station_t *s)          /* the sections sure to come, nearest first */
@@ -122,7 +116,7 @@ static int play_stations(station_t *s)          /* the sections sure to come, ne
     const int k = ring_queued(), part = k == SR_A || k == SR_B || k == SR_C;
     const int plan = ui.dj_on && ui.dj_len != 4 && en_sec == EN_SEC_GROOVE && (k == PS_BREAK || part);
     int n = 0;
-    if (mixing() && k < 0)
+    if (mixing() && !ui.save_q)                /* (a section the mix asked for is in its own plan) */
         return mix_stations(s);
     if (k >= 0 && !plan) {                     /* asked for: it starts on the next bar (a build's drop four bars on) */
         s[n].at = 1, s[n++].kind = (uint8_t)k;
@@ -149,6 +143,8 @@ static int play_stations(station_t *s)          /* the sections sure to come, ne
                     if (shown++ < 2)
                         s[n].at = (int16_t)(b - (int)ui.dj_n + 1), s[n++].kind = (uint8_t)from;
                 }
+        if (en_sec == EN_SEC_GROOVE && k != PS_BREAK && dj_mix_due())   /* the piece's last groove: the mix it ends in */
+            return n + span_stations(s + n, at, dj_mix_shape());
         if (en_sec == EN_SEC_GROOVE && way == DJ_WAY_ON) {   /* no breakdown: the groove goes on in its next part (dj_next_part) */
             s[n].at = (int16_t)at, s[n++].kind = (uint8_t)NEXT_PART(from);
             return n;
@@ -526,7 +522,7 @@ static void draw_label(void)
     const int cued = piece_cued(), lp = cued ? ui.piece_q - 1 : proj.piece;
     const int16_t *par = cued ? proj.slot[lp].par : proj.par;   /* (a piece cued: as it was left; the one playing: as it is) */
     const uint16_t pool = cued ? proj.slot[lp].pool : proj.pool;
-    const char *nm = piece_name(lp), *mn = pool == EN_MODE_POOL[par[P_MODE]] ? EN_MODE_NAME[par[P_MODE]] : "Custom";
+    const char *nm = piece_name(lp), *mn = mode_short(par[P_MODE], pool);
     char ln[2][24], m[24];
     int n, j, k = 0;
     int32_t w;
@@ -659,11 +655,6 @@ enum { PF_FILL, PF_SPECIAL, PF_FLIP, PF_WAVE };
 #define PF_NITEM 6                             /* the most next-bar items at once: a fill, a special, the pooled FLIPs, the auto-DJ's fill; in a mix, its
                                                 * next waves */
 
-typedef struct {
-    int8_t rel;                                /* bars from the start of this bar: 0 playing now, 1 on the next bar line */
-    uint8_t kind;                              /* PF_* */
-    const char *name;
-} pf_item_t;
 
 static int32_t text_ring(int32_t x, int32_t y, const char *s, uint16_t c)   /* small text over the scene, ringed in dark */
 {
@@ -849,7 +840,7 @@ static void pf_route(void)
         }
     if (ui.dj_on && en_sec == EN_SEC_GROOVE && !mixing()) {   /* how the groove ends, and the round: "FULL BREAKDOWN R1/2" (a mix ends it its own way) */
         int m = 0;
-        append(t, &m, WAY[ui.dj_way & 3]);
+        append(t, &m, dj_mix_due() ? "MIX INTO NEXT" : WAY[ui.dj_way & 3]);
         if (ui.dj_nr > 1)
             t[m++] = ' ', t[m++] = 'R', t[m++] = (char)('1' + (ui.dj_round < 8 ? ui.dj_round : 7)), t[m++] = '/', t[m++] = (char)('0' + ui.dj_nr), t[m] = 0;
         if (qx < 232 - text_w(&FONT_XS, t))

@@ -31,7 +31,7 @@ static uint8_t image[PLAT_STORE_MAX];        /* the playing style's bank, as it 
 /* THE RECORDINGS. What the piece record has no room for: what the player recorded (RECD_*), the pluck's steps past sixteen and the
  * bass filter's type and the bass's figures, and each piece's pressing. Each style's are a small object of their own (OBJ_RECS +
  * style), written with the bank; a piece not saved has zeros there.
- * THE PRESSINGS (ui.c) follow the ten records, 8 bytes a piece: the streams' root its material came from (0: none). THE BASS LINES
+ * THE PRESSINGS (wander.c) follow the ten records, 8 bytes a piece: the streams' root its material came from (0: none). THE BASS LINES
  * follow them, with each piece's drum slots kept (edited in the sequencer), RECS_XLEN bytes a piece. THE SUB MOTION'S FLATTENING
  * follows them, a byte a piece (0: the style's whole motion). What comes before each is as it was, so an object written before
  * pressings (RECS_LEN_OLD bytes), before bass lines (RECS_LEN_PRS) or before the sub motion (RECS_LEN_BLL) loads with none, and an
@@ -53,7 +53,7 @@ static uint8_t image[PLAT_STORE_MAX];        /* the playing style's bank, as it 
 typedef char styles_fit[EN_NGENRE <= PLAT_NSTYLE ? 1 : -1];   /* a style past PLAT_NSTYLE has nowhere to be saved */
 typedef char recs_fit[RECS_LEN <= PLAT_STORE_MAX ? 1 : -1];
 static uint8_t recs[RECS_LEN] EN_POOL;      /* the playing style's, as the next save writes it */
-static uint64_t press_now;                  /* the playing piece's pressing (ui.c): what a save keeps with it */
+static uint64_t press_now;                  /* the playing piece's pressing (wander.c): what a save keeps with it */
 static uint16_t saved;                       /* bit i: piece i is in the image */
 static uint8_t pending, pending_glob;        /* the pieces; the player's three (theme, Tune, MIDI out) */
 static uint8_t bass_home = 255;              /* the bass sound the piece's level is set for: the engine's home (en_bass_home) */

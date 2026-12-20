@@ -1,4 +1,4 @@
-"""Write firmware/src/dsp/dk_styles.h from presets/styles/*.toml (the styles, their pieces and every per-style table),
+"""Write firmware/src/resources/dk_styles.h from presets/styles/*.toml (the styles, their pieces and every per-style table),
 docs/PRESETS.md (every key's meaning) and the style names the tools read (tools/dk_styles.py, the BK_STYLES line of
 web/fm1backup.js).
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import schema as S                       # noqa: E402
 from docs import DOCS                    # noqa: E402
 
-OUT = S.DSP / "dk_styles.h"
+OUT = S.RES / "dk_styles.h"
 REF = S.ROOT / "docs" / "PRESETS.md"
 NAMES_PY = S.ROOT / "tools" / "dk_styles.py"
 NAMES_JS = S.ROOT / "web" / "fm1backup.js"
@@ -102,7 +102,7 @@ def cvals(styles):
     S.style_list = lambda: [{k: d[k] for k in S.IDENTITY} for d in styles]
     known = known_paths()
     out = {t.macro: [] for t in S.TABLES}
-    piece_keys = {"title", "note"}
+    piece_keys = {"title", "note", "set"}
     for t in S.TABLES:
         if t.kind == "piece" and isinstance(t.node, S.Struct):
             piece_keys |= {m[0] for m in t.node.members}
@@ -141,19 +141,67 @@ def cvals(styles):
     return out
 
 
-def base_list(d, valid):
+RANGES = {}
+
+
+def param_ranges():
+    """Each parameter's lo and hi from amb.c's PARAMS, keyed as param_list names them (P_KEY, LV(l), DE(l)); a bound
+    written as an enum's count reads as None and goes unchecked."""
+    if not RANGES:
+        amb_h = (S.DSP / "amb.h").read_text(encoding="utf-8")
+
+        def bound(e):
+            e = e.strip()
+            if re.fullmatch(r"-?\d+", e):
+                return int(e)
+            m = re.fullmatch(r"(\w+) - (\d+)", e)
+            d = m and re.search(rf"#define {m.group(1)} (\d+)\b", amb_h)
+            return int(d.group(1)) - int(m.group(2)) if d else None
+        lane = {"LANE_LVL": "LV", "LANE_DEC": "DE", "LANE_TUNE": "TU"}
+        row = re.compile(r'\[P_(\w+?)(?:\((\d)\))?\] = \{"[^"]*", ([^,]+), ([^,]+),')
+        for name, l, lo, hi in row.findall((S.DSP / "amb.c").read_text(encoding="utf-8")):
+            RANGES[f"{lane.get(name, name)}({l})" if l else "P_" + name] = (bound(lo), bound(hi))
+    return RANGES
+
+
+def param_list(pairs, where, valid):
+    """KEY = number pairs (base, a piece's set) as C tokens, "P_KEY, number" each, each inside its parameter's range."""
     toks = []
-    for k, v in d.get("base", {}).items():
+    for k, v in pairs.items():
         if k in LANE_PARAM:
             name = LANE_PARAM[k]
         elif k in valid:
             name = "P_" + k
         else:
-            fail(f"{d['_file']}: base: {k} is not a parameter (amb.h P_*, or LV_/DE_ and a lane: {', '.join(LANE_PARAM)})")
+            fail(f"{where}: {k} is not a parameter (amb.h P_*, or LV_/DE_ and a lane: {', '.join(LANE_PARAM)})")
         if isinstance(v, bool) or not isinstance(v, int):
-            fail(f"{d['_file']}: base.{k}: a whole number wanted")
+            fail(f"{where}.{k}: a whole number wanted")
+        lo, hi = param_ranges().get(name, (None, None))
+        if (lo is not None and v < lo) or (hi is not None and v > hi):
+            fail(f"{where}.{k} = {v}: outside its range {lo} .. {hi} (amb.c PARAMS)")
         toks.append(f"{name}, {v}")
     return toks
+
+
+def base_list(d, valid):
+    return param_list(d.get("base", {}), f"{d['_file']}: base", valid)
+
+
+def piece_sets(styles, valid):
+    """The pieces' own settings as one list, each piece's pairs ended by -1 (the list opens on a lone -1, where every
+    piece without settings points), and each piece's place in it, a row a style."""
+    toks, at = ["-1"], []
+    for d in styles:
+        row = []
+        for i, p in enumerate(d["piece"]):
+            where = f"{d['_file']}: piece {i + 1}: set"
+            if not isinstance(p.get("set", {}), dict):
+                fail(f"{where}: KEY = number pairs wanted")
+            pairs = param_list(p.get("set", {}), where, valid)
+            row.append(len(toks) if pairs else 0)
+            toks += [x for pair in pairs for x in pair.split(", ")] + (["-1"] if pairs else [])
+        at.append(row)
+    return toks, at
 
 
 def c(v):
@@ -226,6 +274,12 @@ def render(styles):
         out.append(f"#define DK_B_{i[3:]} \\")
         out += ["    " + ", ".join(toks[j:j + 8]) + ("," if j + 8 < len(toks) else "") + (" \\" if j + 8 < len(toks) else "")
                 for j in range(0, len(toks), 8)]
+    toks, at = piece_sets(styles, valid)
+    out += [""] + c_comment(f"piece.set: {DOCS['piece.set']} DK_PIECE_SET_TABLE: each piece's first pair in DK_PIECE_SET_LIST.")
+    out.append("#define DK_PIECE_SET_LIST { \\")
+    out += ["    " + ", ".join(toks[j:j + 12]) + ("," if j + 12 < len(toks) else "") + " \\" for j in range(0, len(toks), 12)]
+    out.append("}")
+    out.append(define("DK_PIECE_SET_TABLE", [c(r) for r in at], names))
     for t in S.TABLES:
         v = vals[t.macro]
         out += [""] + c_comment(f"{t.path or 'piece'}: {table_doc(t)}")
@@ -285,8 +339,8 @@ def reference():
            "`just presets`.", "",
            "Each style lives in one file, `presets/styles/<style>.toml`. The file holds everything the style sets: its",
            "name and place on the knob, its base parameters, its sound pools, chords, drums, bass, lead, pluck,",
-           "arrangement, space, the ranges FLIP may roam, and its ten pieces. `just presets` reads the ten files, checks",
-           "every key and writes `firmware/src/dsp/dk_styles.h`, which every build uses. `just test` fails when the",
+           "arrangement, space, the ranges FLIP may roam, and its ten pieces. `just presets` reads every style's file, checks",
+           "every key and writes `firmware/src/resources/dk_styles.h`, which every build uses. `just test` fails when the",
            "header and the files differ.", "",
            "## Change a style", "",
            "1. Edit `presets/styles/<style>.toml`.",
@@ -298,7 +352,7 @@ def reference():
            "1. Copy the nearest style's file to `presets/styles/<newname>.toml`.",
            "2. Set `name`, `letter` and `index` (the next free number), and give `knob` a place (move the others).",
            "3. Change what makes it the new style, then run `just presets` and `just test`.",
-           "4. The engine still has per-style code outside the presets (the screen's colour and scene in `ui.c`,",
+           "4. The engine still has per-style code outside the presets (the screen's colour and scene in `app/`,",
            "   `tools/art/scene_c.py`, the web page's backup list): `just test` and `just test-web` point to them.", "",
            "## Every key", "",
            "| key | value | what it means |", "|---|---|---|"]
@@ -321,6 +375,7 @@ def reference():
                     row(f"{t.path}.{m}", node, DOCS[f"{t.path}.{m}"])
     out.append(f"| `[[piece]]` | ten tables | {DOCS['piece']} |")
     out.append(f"| `piece.note` | text | {DOCS['piece.note']} |")
+    out.append(f"| `piece.set` | `KEY = number` pairs | {DOCS['piece.set']} |")
     for t in S.TABLES:
         if t.kind != "piece":
             continue

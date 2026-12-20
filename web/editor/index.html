@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only
      DUBPLATE editor: every parameter of the engine on the unit's own pages, and a DX7 voice editor for the voices the unit keeps. The parameter data is the
      firmware's own (tools/make_params.py -> build/params.json, put in at /*PARAMS*/ by the site scripts). It talks to the FM-1 over WebMIDI SysEx
-     (F0 7D 50 ...: see firmware/src/usb.c and main_fm1.c px_service / dx_service). -->
+     (F0 7D 50 ...: see firmware/src/drivers/usb.c and main_fm1.c px_service / dx_service). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -271,7 +271,7 @@ function paramRow(k) {
 }
 
 /* ===================================================================== DX7 voices: the two formats */
-/* the 155-byte voice: six operators of 21 bytes (OP6 first), then the voice; the 128-byte packed record is what a bank holds (firmware/src/dsp/fm6.inc) */
+/* the 155-byte voice: six operators of 21 bytes (OP6 first), then the voice; the 128-byte packed record is what a bank holds (firmware/src/dsp/voices/fm6.inc) */
 const FP = { R1: 0, L1: 4, BP: 8, LD: 9, RD: 10, LC: 11, RC: 12, RS: 13, AMS: 14, KVS: 15, OL: 16, MODE: 17, FC: 18, FF: 19, DET: 20, OP: 21,
   PR1: 126, PL1: 130, ALG: 134, FB: 135, OKS: 136, LFS: 137, LFD: 138, LPMD: 139, LAMD: 140, LKS: 141, LFW: 142, LPMS: 143, TRNSP: 144, NAME: 145, SIZE: 155 };
 const OPMAX = [99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 3, 3, 7, 3, 7, 99, 1, 31, 99, 14];

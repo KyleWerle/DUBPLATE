@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# DARK-1: generates firmware/src/dsp/fm6_dark.h: forty-eight original six-operator FM voices as 128-byte packed DX7 records.
+# DARK-1: generates firmware/src/resources/fm6_dark.h: forty-eight original six-operator FM voices as 128-byte packed DX7 records.
 # Written for DARK-1 (no third-party patch data).  Operators are given as op1..op6; the record stores op6 first.
 import sys, os
 ENV = {  # (rates R1-R4, levels L1-L4)
@@ -143,6 +143,6 @@ for i, (n, b) in enumerate(V):
         out.append('      ' + ', '.join('%3d' % x for x in b[k:k + 16]) + ',')
     out.append('    },')
 out.append('};')
-dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'firmware', 'src', 'dsp', 'fm6_dark.h')
+dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'firmware', 'src', 'resources', 'fm6_dark.h')
 open(dst, 'w', newline='').write('\n'.join(out) + '\n')
 print('wrote', dst)

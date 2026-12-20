@@ -4,7 +4,7 @@ One page. Everything you need in the first ten minutes.
 
 ## What it does
 Switch on, press **PLAY**, and a piece of bass music plays by itself: drums, sub and bass, a lead, a pluck, pads and
-percussion. You steer it. You do not have to play a note. There are eleven styles, with ten pieces each.
+percussion. You steer it. You do not have to play a note. There are twelve styles, with ten pieces each.
 
 Or make your own: turn the composer off, and every part stays empty until you record it (below).
 

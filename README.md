@@ -4,8 +4,8 @@
 
 **Bass music firmware for the M-VAVE FM-1: a fork of [DARK-1](https://github.com/sparky480v/Dark-1) by Polystellarflow (GPL-3.0-only).**
 
-DUBPLATE turns the FM-1 into a bass music groovebox. Eleven styles, each with ten factory pieces, in the order of a night
-from dusk to dawn: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, UPDRAFT and DAYBREAK. Each style has its own drums, sub and bass, lead, plucks,
+DUBPLATE turns the FM-1 into a bass music groovebox. Twelve styles, each with ten factory pieces, in the order of a night
+from dusk to the day after: ROOTS, GHOST, MINIMAL, GRIME, DRILL, HEAVY, FOOTWORK, BATTLE, ATMOS, UPDRAFT, DAYBREAK and TRACE. Each style has its own drums, sub and bass, lead, plucks,
 pads and percussion, its own phrasing, drops and breakdowns, and its own scene on the screen. The auto-DJ plays a set
 by itself, and mixes one piece into the next like a DJ's records. FLIP and CHANGE move every part inside the style's range, so a piece keeps moving without leaving its
 style. Each power-on presses a new record: the same piece grows its own way each time, and a saved piece replays
@@ -31,8 +31,8 @@ Perform pages.
 
 ## What is in the repository
 
-* `firmware/` the FM-1 firmware: the engine (`src/dsp/`, DUBPLATE's own sections in `src/dsp/dubplate/`), the app
-  and screens (`src/app/`), the platform layer.
+* `firmware/` the FM-1 firmware: the engine (`src/dsp/`, sorted by what each part does), the app
+  and screens (`src/app/`), the drivers (`src/drivers/`), the generated tables (`src/resources/`).
 * `web/` the browser version, the installer page and the editor.
 * `docs/` the manual (its screenshots come from the firmware itself, in the simulator) and the changelog.
 * `tests/` the automated tests and the scenarios in `tests/scenarios/`.

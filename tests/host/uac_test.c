@@ -12,7 +12,7 @@
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 #define FELUCCA_UAC 1
 static void fm1_delay_ms(uint32_t ms) { (void)ms; }
-#include "usb.c"
+#include "drivers/usb.c"
 
 static int16_t outL[44100 * 40];
 

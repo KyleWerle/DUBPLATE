@@ -1,5 +1,5 @@
-/* Prints dsp/sint_tab.h: the engine's sine table (1025 points a turn, plus one), computed with the engine's own fm_sinf, so a table in
- * flash is the table the init loop made in RAM (4 KB of RAM back). Build and run: gcc -O0 -I firmware/src/dsp tools/gen_sint.c -o /tmp/gs && /tmp/gs > firmware/src/dsp/sint_tab.h */
+/* Prints resources/sint_tab.h: the engine's sine table (1025 points a turn, plus one), computed with the engine's own fm_sinf, so a table in
+ * flash is the table the init loop made in RAM (4 KB of RAM back). Build and run: gcc -O0 -I firmware/src/dsp tools/gen_sint.c -o /tmp/gs && /tmp/gs > firmware/src/resources/sint_tab.h */
 #include <stdio.h>
 #include <stdint.h>
 #include "fastmath.h"

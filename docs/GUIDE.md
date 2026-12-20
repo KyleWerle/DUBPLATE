@@ -60,8 +60,9 @@ key, its kick and snare last. The header counts it: `MIX IN 3`, then `MIX>H02 3/
 ![A piece mixing in: three of its six groups have come over](img/screen-mixing.png)
 
 **4. Turn the fourth knob one click.** This is **STYLE**. It changes the whole style the same way: drums, sounds,
-tempo and scene. There are eleven styles, a night from dusk to dawn: deep dub, garage, minimal, grime, drill, heavy half-step,
-footwork, juke, ambient, floating jungle and dawn house. After the last, the knob comes round to the first again.
+tempo and scene. There are twelve styles, a night from dusk to dawn and into the day: deep dub, garage, minimal,
+grime, drill, heavy half-step, footwork, juke, ambient, floating jungle, dawn house and test tones. After the last,
+the knob comes round to the first again.
 
 ## Make it move
 

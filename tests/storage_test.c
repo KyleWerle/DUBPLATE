@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
-/* Host test of firmware/src/storage.c against a simulated NOR flash:
+/* Host test of firmware/src/drivers/storage.c against a simulated NOR flash:
  * erase -> 0xFF, program can only clear bits, page writes must not wrap. */
 #include <stdint.h>
 #include <stdio.h>
@@ -29,7 +29,7 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
     return 0;
 }
 #include "../firmware/src/app/plat.h"     /* AMB-1: the object map */
-#include "../firmware/src/storage.c"
+#include "../firmware/src/drivers/storage.c"
 #define OBJ_PROJECT0 OBJ_PROJ                  /* AMB-1 has two objects: the project and the panel */
 #define OBJ_SETTINGS OBJ_PANEL
 

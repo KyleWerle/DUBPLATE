@@ -13,6 +13,7 @@
  *   spin ENC N                   N detents at once, exactly N (no acceleration)
  *   master N                     MASTER pot 0..4096
  *   midi B0 B1 B2                incoming USB MIDI message (hex bytes)
+ *   clock BPM                    MIDI clock ticks on USB at BPM from now on (0: none)
  *   wav FILE | wavstop           start / stop recording the output
  *   peakreset                    restart the output peak (expect peak_db_min / peak_db_max)
  *   shot FILE.png                save the screen
@@ -78,7 +79,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
             if (x + i < 240u && y + j < 240u)
                 fb[(y + j) * 240u + x + i] = px[j * w + i];
 }
-#include "../firmware/src/gfx.c"
+#include "../firmware/src/drivers/gfx.c"
 
 
 /* ---------------------------------------------------------- platform --- */
@@ -316,6 +317,11 @@ static void wav_close(void)
 
 /* --------------------------------------------------------- the device --- */
 static double audio_due_ms, render_ns_total, render_budget_ns_total;
+static double clk_per_ms, clk_due_ms;          /* the clock command's ticks */
+static void host_clock(int msg, int v, double ms)   /* a clock message that came at ms */
+{
+    en_clock(EN_CLK_USB, msg, v, en_frames - (uint32_t)(int32_t)((audio_due_ms - ms) * 44.1));
+}
 static uint32_t ui_due;
 static double now_ns(void)
 {
@@ -384,6 +390,10 @@ static void run_ms(uint32_t ms)
     uint32_t i, k;
     for (i = 0; i < ms; i++) {
         now_ms++;
+        while (clk_per_ms > 0.0 && clk_due_ms <= (double)now_ms) {
+            host_clock(EN_CLK_TICK, 0, clk_due_ms);
+            clk_due_ms += clk_per_ms;
+        }
         while (audio_due_ms <= (double)now_ms) {      /* 256-frame blocks, as the device renders them */
             double t0 = now_ns(), dt;
             en_render(blk, 256, master);
@@ -677,6 +687,10 @@ static int expect(const char *what, const char *val)
         got = (int)en_bars;
     else if (!strcmp(what, "ext"))
         got = en_ext;
+    else if (!strcmp(what, "cued"))               /* a start waiting for the outside clock */
+        got = en_cued;
+    else if (!strcmp(what, "sync"))               /* the Sync setting */
+        got = ui.sync;
     else if (!strcmp(what, "midi_out"))
         got = (int)midi_out_count;
     else if (!strcmp(what, "pad_level"))
@@ -1277,7 +1291,14 @@ int main(int argc, char **argv)
         else if (!strcmp(cmd, "midi")) {
             uint32_t s = (uint32_t)strtoul(a, 0, 16), d1 = (uint32_t)strtoul(b, 0, 16), d2 = (uint32_t)strtoul(c, 0, 16);
             uint32_t cin = s >= 0xF0 ? 0x0F : s >> 4;
-            min_q[mi_w++ % MQ] = cin | s << 8 | d1 << 16 | d2 << 24;
+            if (s == 0xFA || s == 0xFB || s == 0xFC || s == 0xF8 || s == 0xF2)
+                host_clock(s == 0xF8 ? EN_CLK_TICK : s == 0xFA ? EN_CLK_START : s == 0xFB ? EN_CLK_CONTINUE : s == 0xFC ? EN_CLK_STOP : EN_CLK_POS,
+                           (int)(d1 | d2 << 7), (double)now_ms);
+            else
+                min_q[mi_w++ % MQ] = cin | s << 8 | d1 << 16 | d2 << 24;
+        } else if (!strcmp(cmd, "clock")) {
+            clk_per_ms = atof(a) > 0.0 ? 2500.0 / atof(a) : 0.0;
+            clk_due_ms = (double)now_ms;
         } else if (!strcmp(cmd, "wav")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             wav_open(out);

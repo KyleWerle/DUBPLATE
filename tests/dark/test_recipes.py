@@ -5,7 +5,7 @@
 import json, sys, hashlib, itertools, collections, os, re
 here = os.path.dirname(os.path.abspath(__file__))
 R = [json.loads(l) for l in open(sys.argv[1])]
-NG = len(re.findall(r'DK_GENRE\(\d+, "', open(os.path.join(here, '..', '..', 'firmware', 'src', 'dsp', 'dk_styles.h')).read()))
+NG = len(re.findall(r'DK_GENRE\(\d+, "', open(os.path.join(here, '..', '..', 'firmware', 'src', 'resources', 'dk_styles.h')).read()))
 fails = []
 def check(c, msg):
     if not c: fails.append(msg)

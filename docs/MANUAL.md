@@ -6,7 +6,7 @@ have to play a note. You steer: pick a style and a piece, let the auto-DJ run a 
 mute and solo, play along on the keys, record your own parts into the piece, and save what you like. Switch the
 composer off and a piece starts empty: you build it part by part, and the auto-DJ arranges what you recorded.
 
-There are eleven styles with ten pieces each. Every style has its own sounds, its own phrasing and its own scene on the
+There are twelve styles with ten pieces each. Every style has its own sounds, its own phrasing and its own scene on the
 screen. FLIP and CHANGE move each part inside the style's range, so a piece keeps moving and stays in its style.
 Each power-on presses a new record: the same piece grows its own way, and a saved piece replays exactly.
 
@@ -216,7 +216,7 @@ The Play screen is the first page and the one **HOME** goes to.
 - **The parts row** runs along the top of the scene: PAD, BASS, LEAD, PLUCK, DRUMS. A part you recorded has a
   red dot. A part in your hand (section 10) has a frame in its colour.
 - **The scene** is the style's picture. One thing in it moves to the music: rain on the water, a tube light, a
-  train's windows, a dancer, snow, glints, a pirate signal.
+  train's windows, a dancer, snow, glints, a pirate signal, a sensor's sweep down a tunnel.
 - **The chord sign** hangs under the parts row with the chord's name.
 - **The label**: when a piece comes in, its record label shows its name, its code, its tempo and its key.
 
@@ -230,7 +230,7 @@ Each piece has a code: the style's letter and the piece's number, for example `H
 
 ## 5. Styles and pieces
 
-The table lists the styles in the order of the **STYLE** knob: a night from dusk to dawn, from ROOTS to DAYBREAK.
+The table lists the styles in the order of the **STYLE** knob: a night from dusk to dawn and into the day, from ROOTS to TRACE.
 
 | Style | Letter | What it is | Tempo |
 |---|---|---|---|
@@ -245,6 +245,7 @@ The table lists the styles in the order of the **STYLE** knob: a night from dusk
 | ATMOS | A | Atmospheric: long pads in a wide reverb, a held sub, glass and bells far off, no drums. | 130-140 |
 | UPDRAFT | U | Floating jungle: the amen rebuilt, its ghost snares written in and late, open pads held long, a sparse warm sub, bells and mallets far back. | 155-174 |
 | DAYBREAK | Y | Dawn over the lake: bright major pads in the low mids, a soft house kick, swung hats, a small moving sub. | 120-130 |
+| TRACE | T | Test tones in an empty tunnel: a clean sine sub at the bottom, clicks, bleeps and data at the top, little in between, and silence between the events. It plays quieter than the other styles. | 78-128 |
 
 Each style has ten pieces. Each piece has a name, its own settings and six drum patterns. Some styles start with
 a few of their own effects latched on (vinyl, tape, pump or phaser).
@@ -253,7 +254,7 @@ a few of their own effects latched on (vinyl, tape, pump or phaser).
 
 - **PRESETS** chooses the piece.
 - **STYLE**, the fourth knob on the Play screen, chooses the style. A new style plays its piece of the same number.
-  The knob goes round: one click right from DAYBREAK is ROOTS, and one click left from ROOTS is DAYBREAK.
+  The knob goes round: one click right from TRACE is ROOTS, and one click left from ROOTS is TRACE.
 
 ![A piece cued](img/screen-cue.png)
 
@@ -458,6 +459,12 @@ peak the lead, the pluck and the hats get busier and brighter, the bass opens an
 chill they thin out and the reverb grows. The mood moves what the engine hears, not the piece's own settings, and
 the knobs on the pages keep showing the piece's values. A save folds the mood into the piece and sets the mood to
 50 (section 6).
+
+TRACE plays its pad as a copy of a copy, and there the mood also steps the pad through its levels of wear. At 50 the
+pad plays at the piece's own level. Toward chill it steps toward the clean pad; toward peak it steps toward the
+most worn copy, with more drive, a coarser grain on the chord's harmonics and a darker top. The pad stays
+on the chord at every level. The floor (a faint noise under the mix) and the vinyl's crackle rise and fall with the
+wear.
 
 ---
 
@@ -775,6 +782,10 @@ high-pass to the right, off in the middle), **Crush**, **Throw** and **Wash**.
 | **C4** | TALK | **A4** | M:HATS | **F#5** | FLIP |
 | **C#4** | PHASER | **A#4** | PUMP | **G5** | HIPASS |
 
+VINYL plays a record's surface: pops that come in bursts and calms as a real record's do, most of them quiet and
+now and then a loud one with a duller thump, over fine dust and a faint hiss. Its settings page sets the level, the
+crackle (how many pops a second), the hiss and the tone.
+
 `M:` keys mute a drum while held or latched. The colours group the effects: repeats cyan, filters green, gates and
 the pump yellow, mutes red, colour effects pink, transport moves orange, builds violet.
 
@@ -878,6 +889,11 @@ CHANGE leave it as it is.
 
 Rate sets how often the pluck plays: 1/4, 3/16, 1/8 or 1/16, and past 1/16, 1/2, a note every half bar.
 
+FOG PIANO is a felt piano, the last of the pluck's sounds: a soft hammer, a muted top and a short warm body. How hard
+a note plays changes its level, its brightness, how fast the hammer strikes and how long the note rings. A soft note
+is a dark tone that blooms in; a hard one is brighter and rings longer. **SEL** + **ALGORITHM** comes to FOG PIANO
+after your own DX7 voices. FLIP and CHANGE bring it only in a style that has it in its pool.
+
 ![The Pluck page](img/screen-pluck.png)
 
 ### Drums (SEQ)
@@ -917,6 +933,26 @@ The Space and Mix pages are on the **SELECT** dial only. Global is on **GLO**.
 On the Mixer, **Track** chooses a layer and the other knobs set its level, its place and its send. Global holds the
 song's root, its scale, the tuning and how long a chord lasts.
 
+The Scale knob has eighteen twelve-tone modes, then seven microtonal scales. A microtonal scale tunes each note a few
+cents off the twelve-tone note, counted from the root, so the chords and the lines play as before on notes tuned
+another way. The tuning turns with the root: a key change keeps it. Every voice plays the tuning, the drums' tuned
+notes too. MIDI out sends the nearest twelve-tone note. The header and the piece's label show a scale by its
+three-letter tag.
+
+| Scale | Tag | What it is | Notes, in cents from the root |
+|---|---|---|---|
+| Just maj | JMA | A major scale in pure ratios (1, 9/8, 5/4, 4/3, 3/2, 5/3, 15/8). The thirds and sixths are still and clean. | 0, 204, 386, 498, 702, 884, 1088 |
+| Just min | JMI | A minor scale in pure ratios (1, 9/8, 6/5, 4/3, 3/2, 8/5, 9/5). | 0, 204, 316, 498, 702, 814, 1018 |
+| Septimal | SEP | Ratios with 7 in them (1, 8/7, 7/6, 4/3, 3/2, 14/9, 7/4): a wide second, a narrow minor third, a low seventh. | 0, 231, 267, 498, 702, 765, 969 |
+| Rast | RAS | A maqam: the third and the seventh are neutral, a quarter tone between major and minor. | 0, 200, 350, 500, 700, 900, 1050 |
+| Bayati | BAY | A maqam: the second is a quarter tone flat, between a minor and a major second. | 0, 150, 300, 500, 700, 800, 1000 |
+| Slendro | SLE | A gamelan tuning: five nearly equal steps to the octave. | 0, 240, 480, 720, 960 |
+| Pelog | PEL | A gamelan tuning: seven unequal steps, small and large. | 0, 120, 270, 540, 670, 785, 950 |
+
+In a pure-ratio scale, some chords that stack thirds have a fifth or a third a little off. That beat is part of the
+tuning's sound. In a mix, the tuning comes over with the key, on the bass's line: until then the incoming parts play
+in the tuning of the piece that plays.
+
 ---
 
 ## 13. The sequencer
@@ -951,7 +987,7 @@ the style's own figures.
 - **The top**, its hats, open hat and perc, mixes the style's figures, and part of it is generated. Each style sets
   the generated share's range, and CHANGE moves the share inside it for each piece: ROOTS 0 to 15 percent, GHOST 10
   to 35, MINIMAL 15 to 45, GRIME 0 to 20, DRILL 15 to 40, HEAVY 5 to 25, FOOTWORK 20 to 50, BATTLE 10 to 40, ATMOS
-  20 to 60, DAYBREAK 10 to 30.
+  20 to 60, UPDRAFT 10 to 35, DAYBREAK 10 to 30, TRACE 0 to 10.
 
 A refill keeps the pattern's role: pattern 4, the breather, has no hats, open hat or clap, and pattern 6, the build,
 rolls.
@@ -984,7 +1020,7 @@ goes to USB & MIDI, CHANGE, KEYS and FLEX; to the left it goes to AUTO DJ, then 
 
 | Page | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| SETTINGS | **Saver**: the screen goes dark when left alone while playing (OFF, 1, 3 or 10 MIN) | **Advanced**: ON shows every page | **Composer**: ON, the style's parts play. OFF, every part is empty until you record into it, and the harmony holds the home chord (section 10) | |
+| SETTINGS | **Saver**: the screen goes dark when left alone while playing (OFF, 1, 3 or 10 MIN) | **Advanced**: ON shows every page | **Composer**: ON, the style's parts play. OFF, every part is empty until you record into it, and the harmony holds the home chord (section 10) | **Sync**: the MIDI clock to follow (AUTO, INT, USB, TRS; see MIDI below) |
 | AUTO DJ | **Pieces** | **Ramp** | **Intro** | **Key** (section 7) |
 | USB & MIDI | **Level**: the USB audio's volume follows MASTER (KNOB) or stays FIXED (the limiter's output; MASTER's drive over three quarters of its turn still counts) | **MIDI out**: send the notes over USB | **Lights**: the keys light to the music | **Voices**: which set of thirty DX7 voices plays (DX or DY) |
 | CHANGE | **Tone** | **Drums** | **Parts** | **Effects** (section 8) |
@@ -1005,8 +1041,28 @@ A change to a piece that you did not save is lost when you choose another piece 
 
 ### MIDI
 
-MIDI clock and start and stop, in on USB or the TRS jack, drive the grid. A note in on channel 1 adds or removes
-that note from the scale.
+DUBPLATE follows MIDI clock on USB or the TRS jack. The header's tempo reads **EXT** and the master's BPM, and the
+swing and the echo keep that tempo too.
+
+- The master's start plays from the top on its first beat. Its stop stops, and its continue goes on from the same place.
+- **PLAY** while the master runs waits for the master's next bar (`NEXT BAR`, the **PLAY** light blinks). **PLAY** again
+  cancels the wait.
+- When the clock goes silent on AUTO, the sequencer plays on at the master's last tempo for 10 seconds, then at the
+  piece's own. On USB and TRS the sequencer stops, and goes on when the clock is back.
+
+**Sync**, knob 4 on the SETTINGS page (hold **HOME**), chooses the clock:
+
+| Sync | What it follows |
+|---|---|
+| AUTO | The input whose clock comes first, USB or TRS |
+| INT | No clock: the piece's own tempo, always |
+| USB | The clock on USB, and nothing else |
+| TRS | The clock on the TRS jack, and nothing else |
+
+On USB and TRS the sequencer runs on that clock alone. Until it comes, the header reads **EXT** `--` and **PLAY** waits
+(`NO CLOCK`). The keys play with or without it.
+
+A note in on channel 1 adds or removes that note from the scale.
 
 ---
 
